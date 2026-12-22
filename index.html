@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,6 +7,7 @@
 <title>Mangrove Light Watch</title>
 <meta name="claude:search" content="A landing page and prototype that screens night-light readings near mangrove coasts and drafts alert reports for marine agencies. Includes sample data, CSV upload and an explanation of the API key, in bright blue and yellow.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
 :root{--blue:#0057ff;--yellow:#ffd60a;--bg:#eef5ff;--card:#fff;--ink:#062a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}}
@@ -24,6 +26,7 @@ main{padding:0 16px 48px}
 .box{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:16px;margin:12px 0}
 button,select,input,.cta{font:inherit;border-radius:8px;border:2px solid var(--blue);padding:10px 14px;background:var(--card);color:var(--ink);max-width:100%}
 button,.cta{background:var(--yellow);color:#062a66;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .cta{display:inline-block;text-decoration:none;border-color:var(--yellow);margin:4px 8px 0 0}
 :focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
 .site{display:flex;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left;background:var(--card);color:var(--ink)}
@@ -32,7 +35,6 @@ pre{white-space:pre-wrap;font:inherit}
 a{color:inherit;font-weight:700}
 li{margin-bottom:10px}
 summary{font-weight:700;cursor:pointer}
-
 header{padding:0 16px 72px;overflow:hidden}
 nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:16px 0}
 nav b{margin-right:auto;font-family:'Bricolage Grotesque',system-ui,sans-serif}
@@ -55,29 +57,70 @@ section h2{margin-top:0;font-size:clamp(2rem,6vw,3rem)}
 section[id]{scroll-margin-top:0}
 footer{background:var(--blue);color:#fff;padding:56px 16px;text-align:center}
 footer h2{color:var(--yellow);margin-top:0}
-.hero-img{border-radius:24px;overflow:hidden;background:#041638;min-height:320px;display:grid;place-items:center}.hero-img img{width:100%;height:auto;display:block}.pill{display:inline-block;padding:8px 18px;border-radius:999px;background:var(--yellow);color:#062a66;border:2px solid var(--yellow);font-weight:700;text-decoration:none}
+.hero-img{border-radius:24px;overflow:hidden;background:#041638;min-height:320px;display:grid;place-items:center}
+.hero-img img{width:100%;height:auto;display:block}
+.pill{display:inline-block;padding:8px 18px;border-radius:999px;background:var(--yellow);color:#062a66;border:2px solid var(--yellow);font-weight:700;text-decoration:none}
+#check-status{overflow-wrap:anywhere}
+#answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
+#source-list{overflow-wrap:anywhere}
 </style>
 </head>
+
 <body>
-<header><div class="w">
-<nav><b>Mangrove Light Watch</b><a href="#agencies">For agencies</a><a href="#how">How it works</a><a href="#api">API key</a><a href="#try">Demo</a><a class="pill" href="/app">Open app</a></nav>
-<div class="hero"><div>
+<header>
+<div class="w">
+<nav>
+<b>Mangrove Light Watch</b>
+<a href="#agencies">For agencies</a>
+<a href="#how">How it works</a>
+<a href="#api">API key</a>
+<a href="#try">Demo</a>
+<a class="pill" href="/app">Open app</a>
+</nav>
+
+<div class="hero">
+<div>
 <h1>Catch new coastal light early</h1>
 <p>Mangrove Light Watch helps marine agencies spot brighter night skies near mangroves and decide where to look first.</p>
-<a class="cta" href="#try">Try the demo</a><a class="cta alt" href="#how">See how it works</a>
+<a class="cta" href="#try">Try the demo</a>
+<a class="cta alt" href="#how">See how it works</a>
 </div>
+
 <div class="hero-img">
 <img src="images/main.png" alt="Night view of a mangrove coast with lamps, one glaring white">
-</div></div></div></header>
+</div>
+</div>
+</div>
+</header>
+
 <main>
-<section><div class="w">
+
+<section>
+<div class="w">
 <h2 id="agencies">Made for marine agencies</h2>
 <p>Agency teams cannot watch every stretch of coast at night. This site is designed to help them decide where to look first.</p>
-<div class="grid"><div class="box"><h3>Find the area</h3><p>Compare earlier and recent brightness, and flag coasts that have become noticeably brighter.</p></div>
-<div class="box"><h3>Confirm on the ground</h3><p>A person checks the light’s colour from a night photo or field visit, which helps avoid acting on a satellite number alone.</p></div>
-<div class="box"><h3>Act on a short report</h3><p>The report gives the site, both readings and the status. The agency can then inspect, and ask for lamps to be shielded, pointed down, dimmed or switched to amber.</p></div></div>
-</div></section>
-<section><div class="w">
+
+<div class="grid">
+<div class="box">
+<h3>Find the area</h3>
+<p>Compare earlier and recent brightness, and flag coasts that have become noticeably brighter.</p>
+</div>
+
+<div class="box">
+<h3>Confirm on the ground</h3>
+<p>A person checks the light’s colour from a night photo or field visit, which helps avoid acting on a satellite number alone.</p>
+</div>
+
+<div class="box">
+<h3>Act on a short report</h3>
+<p>The report gives the site, both readings and the status. The agency can then inspect, and ask for lamps to be shielded, pointed down, dimmed or switched to amber.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="w">
 <h2 id="how">How everything works</h2>
 <ol>
 <li><b>Collect.</b> Download night-light readings for a mangrove area, from an earlier period and a recent one.</li>
@@ -86,13 +129,18 @@ footer h2{color:var(--yellow);margin-top:0}
 <li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
 <li><b>Report.</b> A flagged site with confirmed white light becomes a short report you can copy and share.</li>
 </ol>
-</div></section>
-<section><div class="w">
+</div>
+</section>
+
+<section>
+<div class="w">
 <h2 id="try">Night light readings</h2>
 <p>Choose a site, or upload your own CSV with the columns <b>site,before,now</b> (brightness in nW/cm²/sr).</p>
+
 <input type="file" id="file" accept=".csv" aria-label="Upload CSV">
 <p id="msg" role="status"></p>
 <div id="list"></div>
+
 <div class="box">
 <label for="colour"><b>Light colour check</b> (from a night photo or field visit)</label><br>
 <select id="colour">
@@ -100,38 +148,67 @@ footer h2{color:var(--yellow);margin-top:0}
 <option value="white">White or blue-white</option>
 <option value="warm">Yellow or amber</option>
 </select>
+
 <pre id="report"></pre>
 <button id="copy">Copy report</button>
 <button id="send">Demo: send to agency</button>
 <p id="sent" role="status"></p>
 </div>
+
 <p class="note">Student prototype. The sites and readings are made-up examples, not live satellite data, and nothing is sent to any agency.</p>
-</div></section>
-<section><div class="w">
+</div>
+</section>
+
+<section>
+<div class="w">
 <h2 id="api">What the API key does</h2>
 <p>An API key is like a private password that lets our server use Google’s Gemini AI. It is used only for the source check below. The readings, flags and reports work without it.</p>
+
 <ol>
 <li>You paste a source page’s link and press the button.</li>
 <li>The website sends the link and a question to our server.</li>
 <li>The server adds the secret API key and asks Gemini to read the page.</li>
 <li>The server sends back a summary and a source list for you to check.</li>
 </ol>
+
 <p class="note">The key is never written in this web page, because anyone could view the code, copy it and use it at our expense. It belongs in a private setting on the server, such as an environment variable.</p>
-</div></section>
-<section><div class="w">
-<h2>Check a source</h2>
-<p>Preview only. The button shows a sample answer and sends nothing.</p>
-<input type="url" id="src-url" placeholder="https://example.com/page" aria-label="Source URL" style="width:100%">
-<p><button id="check-btn">Show sample answer</button></p>
-<p id="check-status" role="status"></p>
-<div class="box" id="live-answer" hidden>
-  <p id="answer-text"></p>
-  <h3>Where this came from</h3>
-  <ul id="source-list"></ul>
-  <p class="note">Sample only. In a connected version, AI would write the summary and you would check the original page.</p>
 </div>
-</div></section>
-<section><div class="w">
+</section>
+
+<section>
+<div class="w">
+<h2>Live source check</h2>
+<p>Paste a public webpage URL. Gemini will attempt to analyse the page and return a summary with source retrieval information.</p>
+
+<input
+type="url"
+id="src-url"
+placeholder="https://example.com/research-page"
+aria-label="Source URL"
+style="width:100%"
+autocomplete="url"
+>
+
+<p>
+<button id="check-btn" type="button">Analyse source with Gemini</button>
+</p>
+
+<p id="check-status" role="status" aria-live="polite"></p>
+
+<div class="box" id="live-answer" hidden>
+<h3>AI source summary</h3>
+<p id="answer-text"></p>
+
+<h3>Where this came from</h3>
+<ul id="source-list"></ul>
+
+<p class="note">Always open and verify the original source. AI summaries can make mistakes.</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="w">
 <h2>Where to find the data</h2>
 <ul>
 <li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
@@ -140,51 +217,324 @@ footer h2{color:var(--yellow);margin-top:0}
 <li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
 <li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
 </ul>
-</div></section>
-<section><div class="w">
+</div>
+</section>
+
+<section>
+<div class="w">
 <h2>Questions judges may ask</h2>
-<details class="box"><summary>Can the satellite see white light?</summary><p>Only partly. The VIIRS Day/Night Band misses much of the blue light that white LEDs give off, and it does not record colour. A switch to LEDs can even look like dimming. That is why we check colour separately.</p></details>
-<details class="box"><summary>Does light harm mangroves?</summary><p>Artificial light can change the behaviour of coastal animals, such as turtle hatchlings, fish and crabs. Effects on mangrove trees themselves are less studied, so a flag means “investigate”, not “proven damage”.</p></details>
-<details class="box"><summary>Is it real time?</summary><p>No. This prototype uses data you load yourself. A future version could fetch it automatically.</p></details>
-<details class="box"><summary>How precise is it?</summary><p>Black Marble pixels are about 500 m across, so it finds an area, not a single lamp. Clouds, moonlight and boats can affect readings.</p></details>
-</div></section>
+
+<details class="box">
+<summary>Can the satellite see white light?</summary>
+<p>Only partly. The VIIRS Day/Night Band misses much of the blue light that white LEDs give off, and it does not record colour. A switch to LEDs can even look like dimming. That is why we check colour separately.</p>
+</details>
+
+<details class="box">
+<summary>Does light harm mangroves?</summary>
+<p>Artificial light can change the behaviour of coastal animals, such as turtle hatchlings, fish and crabs. Effects on mangrove trees themselves are less studied, so a flag means “investigate”, not “proven damage”.</p>
+</details>
+
+<details class="box">
+<summary>Is it real time?</summary>
+<p>No. This prototype uses data you load yourself. A future version could fetch it automatically.</p>
+</details>
+
+<details class="box">
+<summary>How precise is it?</summary>
+<p>Black Marble pixels are about 500 m across, so it finds an area, not a single lamp. Clouds, moonlight and boats can affect readings.</p>
+</details>
+</div>
+</section>
+
 </main>
+
 <script>
-let sites=[{n:'Example Bay A',b:2.1,c:4.8},{n:'Example Estuary B',b:3.0,c:3.2},{n:'Example Island C',b:.4,c:.7}],i=0;
-const $=id=>document.getElementById(id);
-const flag=s=>s.c>=1&&s.c>=s.b*1.3;
-function draw(){
-  $('list').textContent='';
-  sites.forEach((s,k)=>{
-    const e=document.createElement('button');e.className='site';e.setAttribute('aria-pressed',k===i);
-    for(const t of [s.n,flag(s)?'⚠ Brighter':'No flag']){const x=document.createElement('span');x.textContent=t;e.append(x)}
-    e.onclick=()=>{i=k;$('colour').value='';draw()};
-    $('list').append(e);
+"use strict";
+
+// Cloudflare Worker endpoint.
+// Do not put Gemini or Supabase secrets in this HTML.
+const SERVER_URL =
+  "https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources";
+
+let sites = [
+  {n:"Example Bay A",b:2.1,c:4.8},
+  {n:"Example Estuary B",b:3.0,c:3.2},
+  {n:"Example Island C",b:0.4,c:0.7}
+];
+
+let i = 0;
+
+const $ = id => document.getElementById(id);
+
+const flag = s => s.c >= 1 && s.c >= s.b * 1.3;
+
+function draw() {
+  $("list").textContent = "";
+
+  sites.forEach((s,k) => {
+    const e = document.createElement("button");
+    e.className = "site";
+    e.setAttribute("aria-pressed", k === i);
+
+    for (const t of [
+      s.n,
+      flag(s) ? "⚠ Brighter" : "No flag"
+    ]) {
+      const x = document.createElement("span");
+      x.textContent = t;
+      e.append(x);
+    }
+
+    e.onclick = () => {
+      i = k;
+      $("colour").value = "";
+      draw();
+    };
+
+    $("list").append(e);
   });
-  const s=sites[i],col=$('colour').value;
-  const status=!flag(s)?'No alert. Keep monitoring.':col==='white'?'ALERT: brighter, and white light observed.':col==='warm'?'Brighter, but the light seen is warm. Keep monitoring.':'Possible problem. Colour check needed.';
-  $('report').textContent=`Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${status}`;
-  $('send').disabled=!(flag(s)&&col==='white');
-  $('send').style.opacity=$('send').disabled?.45:1;
-  $('sent').textContent='';
+
+  const s = sites[i];
+  const col = $("colour").value;
+
+  const status = !flag(s)
+    ? "No alert. Keep monitoring."
+    : col === "white"
+      ? "ALERT: brighter, and white light observed."
+      : col === "warm"
+        ? "Brighter, but the light seen is warm. Keep monitoring."
+        : "Possible problem. Colour check needed.";
+
+  $("report").textContent =
+    `Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${status}`;
+
+  $("send").disabled = !(flag(s) && col === "white");
+  $("send").style.opacity = $("send").disabled ? ".45" : "1";
+
+  $("sent").textContent = "";
 }
-$('colour').onchange=draw;
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').textContent);$('sent').textContent='Report copied.'}catch(e){$('sent').textContent='Select the report text to copy it.'}};
-$('send').onclick=()=>$('sent').textContent='Demo only: this report would now go to a marine agency. Nothing was actually sent.';
-$('file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const rows=(await f.text()).trim().split(/\r?\n/).slice(1).map(r=>r.split(',')).filter(r=>r.length>=3&&r[1].trim()&&r[2].trim()&&+r[1]>=0&&+r[2]>=0).map(r=>({n:r[0],b:+r[1],c:+r[2]}));
-  if(rows.length){sites=rows;i=0;$('colour').value='';draw();$('msg').textContent=`Loaded ${rows.length} sites from your file.`}
-  else $('msg').textContent='No usable rows. Use the columns site,before,now with numbers.';
+
+$("colour").onchange = draw;
+
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("report").textContent);
+    $("sent").textContent = "Report copied.";
+  } catch (e) {
+    $("sent").textContent = "Select the report text to copy it.";
+  }
 };
+
+$("send").onclick = () => {
+  $("sent").textContent =
+    "Demo only: this report would now go to a marine agency. Nothing was actually sent.";
+};
+
+$("file").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  try {
+    const rows = (await f.text())
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map(r => r.split(","))
+      .filter(r =>
+        r.length >= 3 &&
+        r[0].trim() &&
+        r[1].trim() &&
+        r[2].trim() &&
+        Number.isFinite(Number(r[1])) &&
+        Number.isFinite(Number(r[2])) &&
+        Number(r[1]) >= 0 &&
+        Number(r[2]) >= 0
+      )
+      .map(r => ({
+        n: r[0].trim(),
+        b: Number(r[1]),
+        c: Number(r[2])
+      }));
+
+    if (rows.length) {
+      sites = rows;
+      i = 0;
+      $("colour").value = "";
+      draw();
+      $("msg").textContent =
+        `Loaded ${rows.length} sites from your file.`;
+    } else {
+      $("msg").textContent =
+        "No usable rows. Use the columns site,before,now with numbers.";
+    }
+  } catch (error) {
+    $("msg").textContent = "Could not read the CSV file.";
+  }
+};
+
 draw();
 
-$('check-btn').onclick=()=>{
-  $('answer-text').textContent='Sample answer: a summary of your source would appear here. No page was read and no AI was used.';
-  $('source-list').innerHTML='<li>Example source (made up for this preview)</li>';
-  $('live-answer').hidden=false;
-  $('check-status').textContent='Preview only: not connected.';
-};
+
+// ==========================================
+// LIVE GEMINI SOURCE CHECK
+// ==========================================
+
+function showSourceError(message) {
+  $("check-status").textContent = message;
+  $("check-status").setAttribute("aria-live", "assertive");
+}
+
+function addSourceItem(source) {
+  const li = document.createElement("li");
+
+  const link = document.createElement("a");
+  link.href = source.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = source.name || source.url;
+
+  li.append(link);
+
+  if (source.status) {
+    const status = document.createElement("span");
+    status.textContent = " — retrieval status: " + source.status;
+    li.append(status);
+  }
+
+  if (source.retrieved) {
+    const date = document.createElement("span");
+    date.textContent =
+      " — checked: " +
+      new Date(source.retrieved).toLocaleString();
+    li.append(date);
+  }
+
+  $("source-list").append(li);
+}
+
+$("check-btn").addEventListener("click", async () => {
+  const button = $("check-btn");
+  const urlInput = $("src-url");
+  const url = urlInput.value.trim();
+
+  $("live-answer").hidden = true;
+  $("answer-text").textContent = "";
+  $("source-list").textContent = "";
+  $("check-status").removeAttribute("aria-live");
+  $("check-status").textContent = "";
+
+  // Validate URL in the browser before calling the Worker.
+  let parsedUrl;
+
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    showSourceError("Please enter a valid webpage URL.");
+    urlInput.focus();
+    return;
+  }
+
+  if (
+    parsedUrl.protocol !== "https:" ||
+    !parsedUrl.hostname ||
+    parsedUrl.username ||
+    parsedUrl.password
+  ) {
+    showSourceError("Please enter a public HTTPS webpage URL.");
+    urlInput.focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Analysing source...";
+  $("check-status").textContent =
+    "Connecting to the source checker and asking Gemini to analyse the page. This may take a little while.";
+
+  try {
+    const response = await fetch(SERVER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        urls: [url],
+        question:
+          "Summarise what this source says about night light near mangrove coasts. Identify relevant findings, evidence, limitations, and whether the source directly discusses mangroves or coastal ecosystems. Do not invent facts."
+      })
+    });
+
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        "The Worker returned an invalid response: " +
+        responseText.slice(0, 250)
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        "Server error " +
+        response.status +
+        ": " +
+        (data.error || data.message || "Unknown server error") +
+        (data.details ? " — " + data.details : "")
+      );
+    }
+
+    if (!data.answer || typeof data.answer !== "string") {
+      throw new Error(
+        "The server responded, but no summary was returned."
+      );
+    }
+
+    $("answer-text").textContent = data.answer;
+
+    const sources = Array.isArray(data.sources)
+      ? data.sources
+      : [];
+
+    if (sources.length) {
+      sources.forEach(addSourceItem);
+    } else {
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = parsedUrl.hostname;
+      li.append(link);
+      $("source-list").append(li);
+    }
+
+    $("live-answer").hidden = false;
+
+    $("check-status").textContent =
+      "Source analysis completed. Review the summary and verify the original webpage.";
+
+  } catch (error) {
+    console.error("Source check failed:", error);
+
+    if (error instanceof TypeError) {
+      showSourceError(
+        "Could not connect to the Worker. Check your internet connection, Worker deployment, endpoint URL, and CORS settings. Details: " +
+        error.message
+      );
+    } else {
+      showSourceError(
+        error.message || "The source check failed."
+      );
+    }
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Analyse source with Gemini";
+  }
+});
 </script>
 </body>
 </html>
