@@ -1,167 +1,896 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mangrove Light Watch</title>
-<meta name="claude:search" content="A prototype that screens satellite night-light readings near mangrove coasts, flags increases that may be white light, and drafts an alert report. Includes sample data, CSV upload, sources and a how it works guide in bright blue and yellow.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résumé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#0057ff;--yellow:#ffd60a;--bg:#eef5ff;--card:#fff;--ink:#062a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
-header{background:var(--blue);color:#fff;padding:40px 16px}
-.w{max-width:760px;margin:auto}
-h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0 0 12px}
-h1{font-size:clamp(2.4rem,11vw,4.5rem);color:var(--yellow)}
-h2{font-size:1.8rem;margin-top:40px}
-main{padding:0 16px 48px}
-.note{background:var(--yellow);color:#062a66;padding:12px 16px;border-radius:8px}
-.box{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:16px;margin:12px 0}
-button,select,input{font:inherit;border-radius:8px;border:2px solid var(--blue);padding:10px 14px;background:var(--card);color:var(--ink);max-width:100%}
-button{background:var(--yellow);color:#062a66;font-weight:700;cursor:pointer}
-:focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
-.site{display:flex;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left;background:var(--card);color:var(--ink)}
-.site[aria-pressed=true]{background:var(--blue);color:#fff}
-pre{white-space:pre-wrap;font:inherit}
-a{color:inherit;font-weight:700}
-li{margin-bottom:10px}
-summary{font-weight:700;cursor:pointer}
+  :root{
+    --bg:#120D0C;
+    --line:rgba(255,255,255,0.12);
+    --line-soft:rgba(255,255,255,0.06);
+    --ink:#F1E9E1;
+    --ink-dim:#B9AC9F;
+    --ink-faint:#7E7069;
+    --sanguine:#7A2027;
+    --sanguine-bright:#B03A3F;
+    --sanguine-deep:#4E1519;
+    --glass-fill: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.37), inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.2);
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection{ background:var(--sanguine-deep); color:var(--ink); }
+  h1,h2,h3{ font-family:inherit; font-weight:500; letter-spacing:-0.03em; margin:0; color:var(--ink); }
+  a{ color:inherit; }
+
+  #webgl-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -2;
+  }
+
+  .stripes {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(176, 58, 63, 0.03) 40px,
+      rgba(176, 58, 63, 0.03) 41px
+    );
+  }
+
+  .side-stripe {
+    position: fixed;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--sanguine-deep), var(--sanguine-bright), var(--sanguine-deep));
+    z-index: 50;
+  }
+
+  .glass{
+    position:relative;
+    background:var(--glass-fill);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.1));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .glass::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 20%; right: 20%;
+    height: 40%;
+    background: radial-gradient(ellipse at center top, rgba(255,255,255,0.08), transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 48px; position:relative; }
+  @media (max-width:860px){ .wrap{ padding:0 24px; } }
+
+  .rail{
+    position:fixed; top:50%; left:22px; transform:translateY(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:18px;
+    padding:20px 11px; border-radius:999px; z-index:60;
+  }
+  .rail button{
+    all:unset; width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.25);
+    cursor:pointer; transition:all .3s var(--ease);
+  }
+  .rail button:hover{ background:var(--ink-dim); transform: scale(1.4); }
+  .rail button.active{ background:var(--sanguine-bright); transform:scale(2.2); box-shadow: 0 0 12px var(--sanguine-bright); }
+  @media (max-width:860px){ .rail{ display:none; } }
+
+  .toolbar{
+    position:fixed; top:24px; right:24px; z-index:60; border-radius:999px;
+    display:flex; align-items:center; gap:6px; padding:8px 8px 8px 16px;
+  }
+  .toolbar span.hint{ font-size:12px; color:var(--ink-dim); margin-right:6px; white-space:nowrap; letter-spacing:0.02em; font-weight: 400; }
+  .toolbar button{
+    all:unset; cursor:pointer; font-family:inherit; font-weight:500; font-size:12px; color:var(--ink);
+    padding:10px 16px; border-radius:999px; background:rgba(255,255,255,0.08); border:1px solid transparent;
+    transition:all .2s var(--ease);
+  }
+  .toolbar button:hover{ background:rgba(176, 58, 63, 0.3); border-color:var(--sanguine-bright); color: #fff; }
+  .toolbar button:active{ transform:scale(0.96); }
+  @media (max-width:640px){ .toolbar span.hint{ display:none; } }
+
+  main{ padding-left:58px; }
+  @media (max-width:860px){ main{ padding-left:0; } }
+
+  section{ padding:120px 0; border-bottom:1px solid var(--line-soft); position: relative; }
+  section:last-of-type{ border-bottom:none; }
+  @media (max-width:860px){ section{ padding:76px 0; } }
+
+  .kicker{ font-family:inherit; font-weight:500; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--sanguine-bright); margin-bottom:14px; display:block; }
+  .section-hint{ font-size:14px; color:var(--ink-faint); max-width:52ch; margin-bottom:48px; font-weight:300; }
+
+  [contenteditable="true"]{ border-radius:7px; outline-offset:4px; transition:background .2s ease; cursor:text; }
+  [contenteditable="true"]:hover{ background:rgba(176,58,63,0.08); }
+  [contenteditable="true"]:focus{ outline:1px dashed var(--sanguine-bright); background:rgba(176,58,63,0.1); }
+  [contenteditable="true"]:empty:before{ content:attr(data-placeholder); color:var(--ink-faint); font-style:normal; pointer-events:none; }
+
+  #hero{ min-height:92vh; display:flex; flex-direction:column; justify-content:center; padding:150px 0 100px; }
+
+  .hero-card{ padding:56px clamp(28px,5vw,64px); }
+
+  .hero-card::before {
+    padding: 2px;
+    background: linear-gradient(135deg, rgba(176,58,63,0.5), rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.1) 60%, rgba(176,58,63,0.3));
+  }
+
+  .hero-top{ display:flex; align-items:center; gap:26px; margin-bottom:38px; flex-wrap:wrap; position: relative; z-index: 2; }
+
+  .avatar-upload{
+    width:88px; height:88px; border-radius:50%; flex:none; position:relative; cursor:pointer;
+    border:1px solid var(--glass-border); display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,0.05);
+    overflow:hidden; transition:all .2s var(--ease);
+  }
+  .avatar-upload:hover{ border-color:var(--sanguine-bright); background:rgba(176,58,63,0.15); box-shadow: 0 0 20px rgba(176,58,63,0.2); }
+  .avatar-upload img{ width:100%; height:100%; object-fit:cover; display:none; }
+  .avatar-upload.has-photo img{ display:block; }
+  .avatar-upload.has-photo .avatar-plus{ display:none; }
+  .avatar-plus{ font-size:10px; font-weight:400; letter-spacing:0.1em; color:var(--ink-faint); text-align:center; line-height:1.3; padding:0 8px; text-transform: uppercase; }
+
+  .eyebrow-line{ display:flex; align-items:center; gap:14px; color:var(--ink-dim); font-size:13px; font-weight:300; letter-spacing: 0.05em; }
+  .eyebrow-line .rule{ width:34px; height:1px; background:var(--sanguine); }
+  .eyebrow-line [contenteditable]{ min-width:160px; }
+
+  .hero-name{ font-weight:300; font-size:clamp(48px, 7.5vw, 96px); line-height:0.98; letter-spacing:-0.045em; max-width:900px; position: relative; z-index: 2; }
+  .hero-name [contenteditable]{ display:inline-block; min-width:1ch; }
+  .hero-name em{ font-style:normal; color:var(--sanguine-bright); font-weight: 400; }
+
+  .hero-role{ margin-top:24px; font-size:clamp(16px, 1.6vw, 19px); color:var(--ink-dim); max-width:560px; font-weight:300; min-height:1.6em; letter-spacing:-0.01em; position: relative; z-index: 2; }
+
+  .hero-meta{ margin-top:44px; display:flex; flex-wrap:wrap; gap:10px; font-size:13px; color:var(--ink-faint); align-items:center; position: relative; z-index: 2; }
+  .meta-pill{ padding:9px 14px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid var(--line); min-width:70px; font-weight:400; transition: all .2s ease; }
+  .meta-pill:hover { border-color: var(--sanguine-bright); color: var(--ink); }
+
+  .cv-upload{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; padding:9px 16px 9px 12px;
+    border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid var(--line);
+    font-size:12px; font-weight:400; color:var(--ink-dim); transition:all .2s var(--ease);
+  }
+  .cv-upload:hover{ border-color:var(--sanguine-bright); background:rgba(176,58,63,0.15); color: var(--ink); }
+  .cv-upload.filled{ border-color:var(--glass-border); }
+  .cv-upload svg{ width:14px; height:14px; flex:none; opacity:.85; }
+  .cv-remove{ all:unset; cursor:pointer; color:var(--ink-faint); font-size:14px; padding:0 2px; }
+  .cv-remove:hover{ color:var(--sanguine-bright); }
+
+  .two-col{ display:grid; grid-template-columns:0.85fr 1.15fr; gap:80px; }
+  @media (max-width:860px){ .two-col{ grid-template-columns:1fr; gap:32px; } }
+  .lede{ font-family:inherit; font-weight:300; font-size:26px; letter-spacing:-0.02em; line-height:1.45; max-width:36ch; min-height:1.6em; }
+  .body-copy{ color:var(--ink-dim); font-size:15px; max-width:56ch; font-weight: 300; }
+  .body-copy [contenteditable]{ display:block; min-height:1.6em; }
+  .body-copy [contenteditable] + [contenteditable]{ margin-top:18px; }
+
+  .ed-list{ display:flex; flex-direction:column; }
+  .ed-item{ display:grid; grid-template-columns:150px 1fr; gap:32px; padding:28px 0; border-top:1px solid var(--line-soft); transition: padding-left .3s var(--ease); }
+  .ed-item:hover { padding-left: 8px; }
+  .ed-list .ed-item:last-child{ border-bottom:1px solid var(--line-soft); }
+  @media (max-width:640px){ .ed-item{ grid-template-columns:1fr; gap:8px; } }
+  .ed-years{ color:var(--sanguine-bright); font-size:11px; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; padding-top:3px; min-height:1.4em; }
+  .ed-degree{ font-size:18px; font-weight:500; letter-spacing:-0.01em; margin-bottom:6px; min-height:1.4em; }
+  .ed-school{ color:var(--ink-dim); font-size:14px; font-weight:300; min-height:1.4em; }
+
+  .philosophy-quote{
+    font-family:inherit; font-weight:300; font-style:normal; font-size:clamp(24px, 2.8vw, 32px);
+    letter-spacing:-0.02em; line-height:1.4; max-width:26ch; border-left:1px solid var(--sanguine); padding-left:32px; min-height:1.6em;
+  }
+
+  .values-panel{ margin-top:8px; }
+  .values-grid{ display:grid; grid-template-columns:repeat(3, 1fr); }
+  @media (max-width:860px){ .values-grid{ grid-template-columns:1fr; } }
+  .value-card{ padding:38px 32px; border-right:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); transition: background .3s var(--ease); }
+  .value-card:hover { background: rgba(255,255,255,0.02); }
+  .values-grid .value-card:nth-child(3n){ border-right:none; }
+  .values-grid .value-card:nth-last-child(-n+3){ border-bottom:none; }
+  @media (max-width:860px){ .value-card { border-right: none !important; } .values-grid .value-card:last-child { border-bottom: none; } }
+
+  .value-mark{ width:30px; height:1px; background:var(--sanguine-bright); margin-bottom:20px; }
+  .value-title{ font-weight:500; font-size:17px; letter-spacing:-0.01em; margin-bottom:10px; min-height:1.4em; }
+  .value-text{ color:var(--ink-dim); font-size:13.5px; font-weight:300; min-height:1.4em; }
+
+  .timeline{ position:relative; margin-top:10px; }
+  .timeline::before{ content:""; position:absolute; left:29px; top:8px; bottom:8px; width:1px; background:linear-gradient(to bottom, transparent, var(--sanguine) 10%, var(--line) 50%, transparent); }
+  .tl-item{ position:relative; padding-left:76px; padding-bottom:60px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-node{ position:absolute; left:20px; top:2px; width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .tl-node::after{ content:""; width:7px; height:7px; border-radius:50%; background:var(--sanguine-bright); box-shadow: 0 0 8px var(--sanguine-bright); }
+  .tl-period{ color:var(--sanguine-bright); font-weight:500; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px; min-height:1.3em; }
+  .tl-role{ font-weight:500; font-size:22px; letter-spacing:-0.02em; margin-bottom:4px; min-height:1.3em; }
+  .tl-org{ color:var(--ink-dim); font-size:14px; font-weight:300; margin-bottom:14px; min-height:1.3em; }
+  .tl-desc{ color:var(--ink-dim); font-size:14.5px; font-weight:300; max-width:58ch; min-height:1.6em; }
+
+  .skill-groups{ display:grid; grid-template-columns:repeat(2, 1fr); gap:44px 60px; }
+  @media (max-width:640px){ .skill-groups{ grid-template-columns:1fr; } }
+  .skill-group-title{ font-weight:500; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--sanguine-bright); margin-bottom:18px; min-height:1.3em; }
+  .skill-tags{ display:flex; flex-wrap:wrap; gap:9px; }
+  .skill-tag{ padding:8px 14px; font-size:12.5px; font-weight:400; color:var(--ink-dim); border-radius:999px; background:rgba(255,255,255,0.03); border:1px solid var(--line); min-width:56px; transition: all .2s var(--ease); }
+  .skill-tag:hover { border-color: var(--sanguine-bright); color: var(--ink); background: rgba(176, 58, 63, 0.1); }
+
+  .flat-list{ display:flex; flex-direction:column; }
+  .flat-item{ display:grid; grid-template-columns:1fr auto; gap:20px; align-items:baseline; padding:22px 0; border-top:1px solid var(--line-soft); transition: padding-left .3s var(--ease); }
+  .flat-item:hover { padding-left: 8px; }
+  .flat-list .flat-item:last-child{ border-bottom:1px solid var(--line-soft); }
+  .flat-title{ font-weight:500; font-size:16px; letter-spacing:-0.01em; min-height:1.3em; }
+  .flat-sub{ color:var(--ink-dim); font-size:13.5px; font-weight:300; margin-top:4px; min-height:1.3em; }
+  .flat-year{ color:var(--ink-faint); font-size:12px; font-weight:400; white-space:nowrap; min-height:1.3em; }
+
+  .cert-panel{ margin-top:8px; }
+  .cert-grid{ display:grid; grid-template-columns:repeat(2, 1fr); }
+  @media (max-width:640px){ .cert-grid{ grid-template-columns:1fr; } }
+  .cert-item{ padding:28px 32px; border-right:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); position: relative; z-index: 2; transition: background .3s var(--ease); }
+  .cert-item:hover { background: rgba(255,255,255,0.02); }
+  .cert-grid .cert-item:nth-child(2n){ border-right:none; }
+  .cert-grid .cert-item:nth-last-child(-n+2){ border-bottom:none; }
+  @media (max-width:640px){ .cert-item { border-right: none !important; } .cert-grid .cert-item:last-child { border-bottom: none; } }
+
+  .cert-name{ font-size:15px; font-weight:500; margin-bottom:5px; min-height:1.4em; }
+  .cert-meta{ font-size:12px; color:var(--ink-faint); font-weight:300; margin-bottom:12px; min-height:1.4em; }
+  .cert-attach{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:11px; font-weight:400; color:var(--ink-faint); padding:6px 12px; border-radius:999px; border:1px solid var(--line); transition:all .2s var(--ease); text-transform: uppercase; letter-spacing: 0.05em; }
+  .cert-attach:hover{ border-color:var(--sanguine-bright); color:var(--ink); background: rgba(176, 58, 63, 0.1); }
+  .cert-attach svg{ width:11px; height:11px; }
+  .cert-file-chip{ display:none; align-items:center; gap:6px; font-size:12px; color:var(--ink-dim); margin-top:8px; }
+  .cert-file-chip.show{ display:inline-flex; }
+  .cert-file-chip a{ text-decoration:underline; text-decoration-color:var(--line); }
+  .cert-file-remove{ all:unset; cursor:pointer; color:var(--ink-faint); }
+  .cert-file-remove:hover{ color:var(--sanguine-bright); }
+
+  .ref-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:36px; }
+  @media (max-width:860px){ .ref-grid{ grid-template-columns:1fr; } }
+  .ref-card{ padding-top:26px; border-top:1px solid var(--sanguine); }
+  .ref-name{ font-weight:500; font-size:16px; letter-spacing:-0.01em; margin-bottom:4px; min-height:1.4em; }
+  .ref-role{ color:var(--ink-dim); font-size:13px; font-weight:300; margin-bottom:12px; min-height:1.4em; }
+  .ref-contact{ color:var(--ink-faint); font-size:12.5px; font-weight:300; }
+  .ref-contact div{ margin-top:4px; min-height:1.4em; }
+
+  footer{ padding:52px 0 90px; display:flex; justify-content:space-between; align-items:center; color:var(--ink-faint); font-size:12px; font-weight:400; flex-wrap:wrap; gap:16px; letter-spacing: 0.05em; }
+
+  input[type="file"]{ display:none; }
+
+  @media print{
+    :root{
+      --bg:#ffffff; --ink:#141414; --ink-dim:#3a3a3a; --ink-faint:#666666;
+      --line:#dcdcdc; --line-soft:#e8e8e8; --sanguine-bright:#7A2027;
+      --glass-shadow:none; --glass-border:#dcdcdc; --glass-fill:#ffffff;
+    }
+    #webgl-bg, .stripes, .rail, .toolbar, .side-stripe { display:none !important; }
+    .glass{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:none !important; border: 1px solid #dcdcdc !important; }
+    .glass::before, .glass::after { display: none !important; }
+    main{ padding-left:0; }
+    section{ padding:40px 0; }
+    .avatar-upload, .cv-upload, .cert-attach{ display:none !important; }
+  }
 </style>
 </head>
 <body>
-<header><div class="w">
-<h1>Mangrove Light Watch</h1>
-<p>Spotting new night-time light near mangrove coasts, so people can check it before wildlife pays the price.</p>
-</div></header>
-<main class="w">
-<p class="note">Student prototype. The sites and readings below are made-up examples, not live satellite data, and nothing is sent to any agency.</p>
 
-<h2>Night light readings</h2>
-<p>Choose a site, or upload your own CSV with the columns <b>site,before,now</b> (brightness in nW/cm²/sr).</p>
-<input type="file" id="file" accept=".csv" aria-label="Upload CSV">
-<p id="msg" role="status"></p>
-<div id="list"></div>
+<canvas id="webgl-bg"></canvas>
+<div class="stripes"></div>
+<div class="side-stripe"></div>
 
-<div class="box">
-<label for="colour"><b>Light colour check</b> (from a night photo or field visit)</label><br>
-<select id="colour">
-<option value="">Not checked yet</option>
-<option value="white">White or blue-white</option>
-<option value="warm">Yellow or amber</option>
-</select>
-<pre id="report"></pre>
-<button id="copy">Copy report</button>
-<button id="send">Demo: send to agency</button>
-<p id="sent" role="status"></p>
+<nav class="rail glass" id="rail">
+  <button data-target="hero" class="active" aria-label="About"></button>
+  <button data-target="about" aria-label="About"></button>
+  <button data-target="education" aria-label="Education"></button>
+  <button data-target="philosophy" aria-label="Philosophy"></button>
+  <button data-target="values" aria-label="Values"></button>
+  <button data-target="career" aria-label="Career"></button>
+  <button data-target="skills" aria-label="Skills"></button>
+  <button data-target="community" aria-label="Community"></button>
+  <button data-target="certifications" aria-label="Certifications"></button>
+  <button data-target="references" aria-label="References"></button>
+</nav>
+
+<div class="toolbar glass">
+  <span class="hint" id="save-hint">Click any field to edit — autosaves to cloud</span>
+  <button id="btn-print">Save as PDF</button>
+  <button id="btn-reset">Reset</button>
 </div>
 
-<h2>How it works</h2>
-<ol>
-<li><b>Collect.</b> Download night-light readings from a satellite source for a mangrove area, from an earlier period and a recent one.</li>
-<li><b>Compare.</b> A site is flagged if it is at least 30% brighter than before and reads at least 1 nW/cm²/sr. This is our starting rule, not a scientific standard.</li>
-<li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
-<li><b>Report.</b> A flagged, confirmed site becomes a short report for a trusted marine or environment agency.</li>
-<li><b>Fix.</b> Suggest shielding lamps, pointing them down, dimming them or switching to amber.</li>
-</ol>
+<main>
+<div class="wrap">
+<div id="resume-root">
 
-<h2>Where to find the sources</h2>
-<ul>
-<li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
-<li><a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noopener">NASA Worldview</a>: view satellite layers on a map.</li>
-<li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
-<li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
-<li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
-</ul>
+  <section id="hero">
+    <div class="hero-card glass">
+      <div class="hero-top">
+        <label class="avatar-upload" id="avatar-zone">
+          <span class="avatar-plus">＋<br>photo</span>
+          <img id="avatar-img" alt="Profile photo">
+          <input type="file" accept="image/*" data-role="avatar">
+        </label>
+        <div class="eyebrow-line"><span class="rule"></span><span contenteditable="true" data-placeholder="Your title / role"></span></div>
+      </div>
 
-<h2>Live source check (needs your server)</h2>
-<p>Paste a source page's URL. Your server asks Gemini to read it and summarise what it says, with a Sources list.</p>
-<input type="text" id="src-url" placeholder="https://example.com/page" aria-label="Source URL" style="width:100%">
-<button id="check-btn">Check with Gemini</button>
-<p id="check-status" role="status"></p>
-<div class="box" id="live-answer" hidden>
-  <p id="answer-text"></p>
-  <h3>Where this came from</h3>
-  <ul id="source-list"></ul>
-  <p class="note">Summary written by AI from the source above. Check the original page before acting on it.</p>
+      <h1 class="hero-name"><span contenteditable="true" data-placeholder="First"></span> <em contenteditable="true" data-placeholder="Last"></em></h1>
+      <p class="hero-role" contenteditable="true" data-placeholder="Write a one- to two-sentence summary of who you are and what you do."></p>
+
+      <div class="hero-meta">
+        <span class="meta-pill" contenteditable="true" data-placeholder="email@example.com"></span>
+        <span class="meta-pill" contenteditable="true" data-placeholder="+1 (000) 000-0000"></span>
+        <span class="meta-pill" contenteditable="true" data-placeholder="City, Country"></span>
+        <span class="meta-pill" contenteditable="true" data-placeholder="linkedin.com/in/yourname"></span>
+
+        <label class="cv-upload" id="cv-zone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.5L21 10.5z"/><path d="M14 3v7h7"/></svg>
+          <span id="cv-label">Attach CV (PDF)</span>
+          <button type="button" class="cv-remove" id="cv-remove" style="display:none;">✕</button>
+          <input type="file" accept="application/pdf,.pdf" data-role="cv">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="two-col">
+      <div>
+        <span class="kicker">Background</span>
+        <p class="lede" contenteditable="true" data-placeholder="A short, memorable line about how you approach your work."></p>
+      </div>
+      <div class="body-copy">
+        <div contenteditable="true" data-placeholder="Write a paragraph about your background and experience."></div>
+        <div contenteditable="true" data-placeholder="Write a second paragraph about what drives you professionally."></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <span class="kicker">Educational Background</span>
+    <p class="section-hint">List your degrees and training, most recent first.</p>
+    <div class="ed-list">
+      <div class="ed-item">
+        <div class="ed-years" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+        <div>
+          <div class="ed-degree" contenteditable="true" data-placeholder="Degree / Program name"></div>
+          <div class="ed-school" contenteditable="true" data-placeholder="Institution · Department"></div>
+        </div>
+      </div>
+      <div class="ed-item">
+        <div class="ed-years" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+        <div>
+          <div class="ed-degree" contenteditable="true" data-placeholder="Degree / Program name"></div>
+          <div class="ed-school" contenteditable="true" data-placeholder="Institution · Department"></div>
+        </div>
+      </div>
+      <div class="ed-item">
+        <div class="ed-years" contenteditable="true" data-placeholder="20XX"></div>
+        <div>
+          <div class="ed-degree" contenteditable="true" data-placeholder="Certificate / Additional training"></div>
+          <div class="ed-school" contenteditable="true" data-placeholder="Institution · Department"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="philosophy">
+    <span class="kicker">Professional Philosophy</span>
+    <p class="section-hint">Your guiding approach to the work.</p>
+    <blockquote class="philosophy-quote" contenteditable="true" data-placeholder="Add a short line that captures how you approach your work."></blockquote>
+    <div class="body-copy" style="margin-top:36px; max-width:60ch;">
+      <div contenteditable="true" data-placeholder="Expand on your philosophy in a sentence or two."></div>
+      <div contenteditable="true" data-placeholder="Add what this looks like in practice."></div>
+    </div>
+  </section>
+
+  <section id="values">
+    <span class="kicker">Values</span>
+    <p class="section-hint">The principles that guide how you work.</p>
+    <div class="values-panel glass">
+      <div class="values-grid">
+        <div class="value-card"><div class="value-mark"></div><div class="value-title" contenteditable="true" data-placeholder="Value name"></div><div class="value-text" contenteditable="true" data-placeholder="Briefly describe what this means in how you work."></div></div>
+        <div class="value-card"><div class="value-mark"></div><div class="value-title" contenteditable="true" data-placeholder="Value name"></div><div class="value-text" contenteditable="true" data-placeholder="Briefly describe what this means in how you work."></div></div>
+        <div class="value-card"><div class="value-mark"></div><div class="value-title" contenteditable="true" data-placeholder="Value name"></div><div class="value-text" contenteditable="true" data-placeholder="Briefly describe what this means in how you work."></div></div>
+        <div class="value-card"><div class="value-mark"></div><div class="value-title" contenteditable="true" data-placeholder="Value name"></div><div class="value-text" contenteditable="true" data-placeholder="Briefly describe what this means in how you work."></div></div>
+        <div class="value-card"><div class="value-mark"></div><div class="value-title" contenteditable="true" data-placeholder="Value name"></div><div class="value-text" contenteditable="true" data-placeholder="Briefly describe what this means in how you work."></div></div>
+        <div class="value-card"><div class="value-mark"></div><div class="value-title" contenteditable="true" data-placeholder="Value name"></div><div class="value-text" contenteditable="true" data-placeholder="Briefly describe what this means in how you work."></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="career">
+    <span class="kicker">Career Development</span>
+    <p class="section-hint">Your work history and progression, most recent first.</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-node glass"></div>
+        <div class="tl-period" contenteditable="true" data-placeholder="20XX — Present"></div>
+        <div class="tl-role" contenteditable="true" data-placeholder="Job title"></div>
+        <div class="tl-org" contenteditable="true" data-placeholder="Company / Organization"></div>
+        <div class="tl-desc" contenteditable="true" data-placeholder="Describe your responsibilities and impact in this role."></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node glass"></div>
+        <div class="tl-period" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+        <div class="tl-role" contenteditable="true" data-placeholder="Job title"></div>
+        <div class="tl-org" contenteditable="true" data-placeholder="Company / Organization"></div>
+        <div class="tl-desc" contenteditable="true" data-placeholder="Describe your responsibilities and impact in this role."></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node glass"></div>
+        <div class="tl-period" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+        <div class="tl-role" contenteditable="true" data-placeholder="Job title"></div>
+        <div class="tl-org" contenteditable="true" data-placeholder="Company / Organization"></div>
+        <div class="tl-desc" contenteditable="true" data-placeholder="Describe your responsibilities and impact in this role."></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-node glass"></div>
+        <div class="tl-period" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+        <div class="tl-role" contenteditable="true" data-placeholder="Job title"></div>
+        <div class="tl-org" contenteditable="true" data-placeholder="Company / Organization"></div>
+        <div class="tl-desc" contenteditable="true" data-placeholder="Describe your responsibilities and impact in this role."></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <span class="kicker">Key Skills</span>
+    <p class="section-hint">Group your skills however makes sense to you.</p>
+    <div class="skill-groups">
+      <div>
+        <div class="skill-group-title" contenteditable="true" data-placeholder="Skill category"></div>
+        <div class="skill-tags">
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-title" contenteditable="true" data-placeholder="Skill category"></div>
+        <div class="skill-tags">
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-title" contenteditable="true" data-placeholder="Skill category"></div>
+        <div class="skill-tags">
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-title" contenteditable="true" data-placeholder="Skill category"></div>
+        <div class="skill-tags">
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+          <span class="skill-tag" contenteditable="true" data-placeholder="Skill"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="community">
+    <span class="kicker">Extra-Curricular &amp; Community Engagement</span>
+    <p class="section-hint">Volunteering, coaching, clubs, or civic involvement.</p>
+    <div class="flat-list">
+      <div class="flat-item">
+        <div><div class="flat-title" contenteditable="true" data-placeholder="Activity / Organization name"></div><div class="flat-sub" contenteditable="true" data-placeholder="Brief description of your involvement."></div></div>
+        <div class="flat-year" contenteditable="true" data-placeholder="20XX — Present"></div>
+      </div>
+      <div class="flat-item">
+        <div><div class="flat-title" contenteditable="true" data-placeholder="Activity / Organization name"></div><div class="flat-sub" contenteditable="true" data-placeholder="Brief description of your involvement."></div></div>
+        <div class="flat-year" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+      </div>
+      <div class="flat-item">
+        <div><div class="flat-title" contenteditable="true" data-placeholder="Activity / Organization name"></div><div class="flat-sub" contenteditable="true" data-placeholder="Brief description of your involvement."></div></div>
+        <div class="flat-year" contenteditable="true" data-placeholder="20XX — 20XX"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="certifications">
+    <span class="kicker">Certifications, Trainings &amp; Seminars</span>
+    <p class="section-hint">Attach supporting documents where you have them.</p>
+    <div class="cert-panel glass">
+      <div class="cert-grid">
+        <div class="cert-item">
+          <div class="cert-name" contenteditable="true" data-placeholder="Certification / Training name"></div>
+          <div class="cert-meta" contenteditable="true" data-placeholder="Issuing organization · Year"></div>
+          <label class="cert-attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.6 12.6 20.4a4 4 0 0 1-5.6-5.6l8.4-8.4a2.7 2.7 0 0 1 3.8 3.8L10.8 18.6"/></svg><span>Attach document</span><input type="file" data-role="cert"></label>
+          <div class="cert-file-chip"><a target="_blank"></a><button class="cert-file-remove" type="button">✕</button></div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-name" contenteditable="true" data-placeholder="Certification / Training name"></div>
+          <div class="cert-meta" contenteditable="true" data-placeholder="Issuing organization · Year"></div>
+          <label class="cert-attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.6 12.6 20.4a4 4 0 0 1-5.6-5.6l8.4-8.4a2.7 2.7 0 0 1 3.8 3.8L10.8 18.6"/></svg><span>Attach document</span><input type="file" data-role="cert"></label>
+          <div class="cert-file-chip"><a target="_blank"></a><button class="cert-file-remove" type="button">✕</button></div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-name" contenteditable="true" data-placeholder="Certification / Training name"></div>
+          <div class="cert-meta" contenteditable="true" data-placeholder="Issuing organization · Year"></div>
+          <label class="cert-attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.6 12.6 20.4a4 4 0 0 1-5.6-5.6l8.4-8.4a2.7 2.7 0 0 1 3.8 3.8L10.8 18.6"/></svg><span>Attach document</span><input type="file" data-role="cert"></label>
+          <div class="cert-file-chip"><a target="_blank"></a><button class="cert-file-remove" type="button">✕</button></div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-name" contenteditable="true" data-placeholder="Certification / Training name"></div>
+          <div class="cert-meta" contenteditable="true" data-placeholder="Issuing organization · Year"></div>
+          <label class="cert-attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.6 12.6 20.4a4 4 0 0 1-5.6-5.6l8.4-8.4a2.7 2.7 0 0 1 3.8 3.8L10.8 18.6"/></svg><span>Attach document</span><input type="file" data-role="cert"></label>
+          <div class="cert-file-chip"><a target="_blank"></a><button class="cert-file-remove" type="button">✕</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="references" style="border-bottom:none;">
+    <span class="kicker">Character Reference</span>
+    <p class="section-hint">People who can speak to your character and work.</p>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <div class="ref-name" contenteditable="true" data-placeholder="Reference name"></div>
+        <div class="ref-role" contenteditable="true" data-placeholder="Title, Organization"></div>
+        <div class="ref-contact">
+          <div contenteditable="true" data-placeholder="email@example.com"></div>
+          <div contenteditable="true" data-placeholder="+1 (000) 000-0000"></div>
+        </div>
+      </div>
+      <div class="ref-card">
+        <div class="ref-name" contenteditable="true" data-placeholder="Reference name"></div>
+        <div class="ref-role" contenteditable="true" data-placeholder="Title, Organization"></div>
+        <div class="ref-contact">
+          <div contenteditable="true" data-placeholder="email@example.com"></div>
+          <div contenteditable="true" data-placeholder="+1 (000) 000-0000"></div>
+        </div>
+      </div>
+      <div class="ref-card">
+        <div class="ref-name" contenteditable="true" data-placeholder="Reference name"></div>
+        <div class="ref-role" contenteditable="true" data-placeholder="Title, Organization"></div>
+        <div class="ref-contact">
+          <div contenteditable="true" data-placeholder="email@example.com"></div>
+          <div contenteditable="true" data-placeholder="+1 (000) 000-0000"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span contenteditable="true" data-placeholder="Your name — Resume"></span>
+    <span contenteditable="true" data-placeholder="email@example.com"></span>
+  </footer>
+
 </div>
-
-<h2>Questions judges may ask</h2>
-<details class="box"><summary>Can the satellite see white light?</summary><p>Only partly. The VIIRS Day/Night Band misses much of the blue light that white LEDs give off, and it does not record colour. A switch to LEDs can even look like dimming. That is why we check colour separately.</p></details>
-<details class="box"><summary>Does light harm mangroves?</summary><p>Artificial light can change the behaviour of coastal animals, such as turtle hatchlings, fish and crabs. Effects on mangrove trees themselves are less studied, so a flag means “investigate”, not “proven damage”.</p></details>
-<details class="box"><summary>Is it real time?</summary><p>No. This prototype uses data you load yourself. A future version could fetch it automatically.</p></details>
-<details class="box"><summary>How precise is it?</summary><p>Black Marble pixels are about 500 m across, so it finds an area, not a single lamp. Clouds, moonlight and boats can affect readings.</p></details>
+</div>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let sites=[{n:'Example Bay A',b:2.1,c:4.8},{n:'Example Estuary B',b:3.0,c:3.2},{n:'Example Island C',b:.4,c:.7}],i=0;
-const $=id=>document.getElementById(id);
-const flag=s=>s.c>=1&&s.c>=s.b*1.3;
-function draw(){
-  $('list').textContent='';
-  sites.forEach((s,k)=>{
-    const e=document.createElement('button');e.className='site';e.setAttribute('aria-pressed',k===i);
-    for(const t of [s.n,flag(s)?'⚠ Brighter':'No flag']){const x=document.createElement('span');x.textContent=t;e.append(x)}
-    e.onclick=()=>{i=k;$('colour').value='';draw()};
-    $('list').append(e);
-  });
-  const s=sites[i],col=$('colour').value;
-  const status=!flag(s)?'No alert. Keep monitoring.':col==='white'?'ALERT: brighter, and white light observed.':col==='warm'?'Brighter, but the light seen is warm. Keep monitoring.':'Possible problem. Colour check needed.';
-  $('report').textContent=`Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${status}`;
-  $('send').disabled=!(flag(s)&&col==='white');
-  $('send').style.opacity=$('send').disabled?.45:1;
-  $('sent').textContent='';
-}
-$('colour').onchange=draw;
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').textContent);$('sent').textContent='Report copied.'}catch(e){$('sent').textContent='Select the report text to copy it.'}};
-$('send').onclick=()=>$('sent').textContent='Demo only: this report would now go to a marine agency. Nothing was actually sent.';
-$('file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const rows=(await f.text()).trim().split(/\r?\n/).slice(1).map(r=>r.split(',')).filter(r=>r.length>=3&&r[1].trim()&&r[2].trim()&&+r[1]>=0&&+r[2]>=0).map(r=>({n:r[0],b:+r[1],c:+r[2]}));
-  if(rows.length){sites=rows;i=0;$('colour').value='';draw();$('msg').textContent=`Loaded ${rows.length} sites from your file.`}
-  else $('msg').textContent='No usable rows. Use the columns site,before,now with numbers.';
-};
-draw();
+(function(){
+  /* ============================================================
+     SUPABASE CONFIG — replace this key with your SERVICE_ROLE key
+     (Settings → API → service_role) so saving works.
+     ============================================================ */
+  var SUPABASE_URL      = 'https://dtpubmqtsexlosoexjba.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_secret_9_8DF43CrU_9L_LHI01ypA_nxdAaS5m';';
 
-// --- Live source check: placeholders, fill these in ---
-// Replace with your deployed server's endpoint (never put the Gemini key here).
-const SERVER_URL = 'https://YOUR-SERVER.example.com/api/sources';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var TABLE = 'resume';
+  var ROW_ID = 1;
 
-$('check-btn').onclick = async () => {
-  const url = $('src-url').value.trim();
-  const status = $('check-status'), panel = $('live-answer');
-  if (!url) { status.textContent = 'Paste a URL first.'; return; }
-  status.textContent = 'Asking Gemini to read the page...';
-  panel.hidden = true;
-  try {
-    const res = await fetch(SERVER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        urls: [url],
-        question: 'Summarise what this source says about night light near mangrove coasts.'
-      })
+  /* ============== WEBGL ANIMATED BACKGROUND ============== */
+  const canvas = document.getElementById('webgl-bg');
+  const gl = canvas.getContext('webgl');
+
+  if (gl) {
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    const vsSource = `
+      attribute vec2 a_position;
+      void main() {
+        gl_Position = vec4(a_position, 0.0, 1.0);
+      }
+    `;
+
+    const fsSource = `
+      precision highp float;
+      uniform vec2 u_resolution;
+      uniform float u_time;
+      uniform vec2 u_mouse;
+
+      float random(vec2 st) {
+        return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
+      }
+
+      float noise(vec2 st) {
+        vec2 i = floor(st);
+        vec2 f = fract(st);
+        float a = random(i);
+        float b = random(i + vec2(1.0, 0.0));
+        float c = random(i + vec2(0.0, 1.0));
+        float d = random(i + vec2(1.0, 1.0));
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+      }
+
+      float fbm(vec2 st) {
+        float value = 0.0;
+        float amplitude = 0.5;
+        for (int i = 0; i < 5; i++) {
+          value += amplitude * noise(st);
+          st *= 2.0;
+          amplitude *= 0.5;
+        }
+        return value;
+      }
+
+      void main() {
+        vec2 st = gl_FragCoord.xy / u_resolution.xy;
+        st.x *= u_resolution.x / u_resolution.y;
+
+        vec2 mouse = u_mouse / u_resolution;
+        mouse.x *= u_resolution.x / u_resolution.y;
+
+        float t = u_time * 0.03;
+
+        vec2 dist = st - mouse;
+        float mouseInfluence = exp(-dot(dist, dist) * 3.0) * 0.5;
+
+        vec2 q = vec2(fbm(st + t), fbm(st - t + vec2(5.2, 1.3)));
+        vec2 r = vec2(fbm(st + 4.0*q + vec2(1.7,9.2) + t*1.5), fbm(st + 4.0*q + vec2(8.3,2.8) - t*1.5));
+        float f = fbm(st + 4.0*r + mouseInfluence);
+
+        vec3 color1 = vec3(0.07, 0.05, 0.04);
+        vec3 color2 = vec3(0.30, 0.08, 0.10);
+        vec3 color3 = vec3(0.69, 0.22, 0.25);
+
+        vec3 color = mix(color1, color2, f);
+        color = mix(color, color3, smoothstep(0.4, 0.8, f) * smoothstep(0.0, 0.5, length(q)));
+
+        color += vec3(0.15, 0.05, 0.05) * mouseInfluence;
+
+        float vignette = smoothstep(1.5, 0.2, distance(st, vec2(0.5, 0.5)));
+        color *= 0.4 + vignette * 0.6;
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    const compileShader = (type, source) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      return shader;
+    };
+
+    const program = gl.createProgram();
+    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const a_position = gl.getAttribLocation(program, "a_position");
+    gl.enableVertexAttribArray(a_position);
+    gl.vertexAttribPointer(a_position, 2, gl.FLOAT, false, 0, 0);
+
+    const u_resolution = gl.getUniformLocation(program, "u_resolution");
+    const u_time = gl.getUniformLocation(program, "u_time");
+    const u_mouse = gl.getUniformLocation(program, "u_mouse");
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = window.innerHeight - e.clientY;
     });
-    if (!res.ok) throw new Error('Server error ' + res.status);
-    const data = await res.json();
-    // Expected shape from YOUR server, not from Gemini directly:
-    // { answer: 'text summary', sources: [{name, url, retrieved, status}] }
-    $('answer-text').textContent = data.answer || 'No summary returned.';
-    const list = $('source-list'); list.textContent = '';
-    (data.sources || []).forEach(s => {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.name || s.url;
-      li.append(a, ` · retrieved ${s.retrieved || '?'} · ${s.status || '?'}`);
-      list.append(li);
-    });
-    panel.hidden = false;
-    status.textContent = '';
-  } catch (e) {
-    status.textContent = 'Could not reach the server yet. This needs SERVER_URL filled in and deployed.';
+
+    const startTime = performance.now();
+    function render() {
+      gl.uniform2f(u_resolution, canvas.width, canvas.height);
+      gl.uniform1f(u_time, (performance.now() - startTime) / 1000);
+      gl.uniform2f(u_mouse, mouseX, mouseY);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      requestAnimationFrame(render);
+    }
+    render();
   }
-};
+
+  /* ============== RESUME LOGIC ============== */
+  var root = document.getElementById('resume-root');
+  var hint = document.getElementById('save-hint');
+
+  function setHint(t){ if(hint) hint.textContent = t; }
+
+  async function loadFromCloud(){
+    setHint('Loading…');
+    try{
+      var res = await sb.from(TABLE).select('content').eq('id', ROW_ID).maybeSingle();
+      if(res.error){ console.warn('[supabase load]', res.error); setHint('Could not load — editing locally'); return; }
+      if(res.data && res.data.content && typeof res.data.content.html === 'string' && res.data.content.html.length){
+        root.innerHTML = res.data.content.html;
+        setHint('Loaded ✓ — click any field to edit');
+      } else {
+        setHint('Click any field to edit — autosaves to cloud');
+      }
+    }catch(err){
+      console.warn('[supabase load]', err);
+      setHint('Offline — edits will not sync');
+    }
+  }
+
+  var saveTimer = null;
+  function scheduleSave(){
+    setHint('Saving…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSave, 700);
+  }
+
+  async function doSave(){
+    try{
+      var payload = { html: root.innerHTML };
+      var res = await sb.from(TABLE).upsert({
+        id: ROW_ID,
+        content: payload,
+        updated_at: new Date().toISOString()
+      });
+      if(res.error){ console.warn('[supabase save]', res.error); setHint('Save failed — see console'); return; }
+      setHint('Saved ✓');
+      setTimeout(function(){
+        setHint('Click any field to edit — autosaves to cloud');
+      }, 1500);
+    }catch(err){
+      console.warn('[supabase save]', err);
+      setHint('Save failed — see console');
+    }
+  }
+
+  root.addEventListener('input', scheduleSave);
+
+  document.addEventListener('change', function(e){
+    var input = e.target;
+    if(!(input.tagName === 'INPUT' && input.type === 'file')) return;
+    var role = input.getAttribute('data-role');
+    var file = input.files && input.files[0];
+    if(!file) return;
+
+    if(role === 'avatar'){
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        var zone = input.closest('.avatar-upload');
+        var img = zone.querySelector('img');
+        img.src = ev.target.result;
+        zone.classList.add('has-photo');
+        scheduleSave();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    if(role === 'cv'){
+      var zone2 = input.closest('.cv-upload');
+      zone2.classList.add('filled');
+      var label = zone2.querySelector('#cv-label');
+      if(label) label.textContent = file.name;
+      var removeBtn = zone2.querySelector('.cv-remove');
+      if(removeBtn){ removeBtn.style.display = 'inline'; }
+      scheduleSave();
+    }
+
+    if(role === 'cert'){
+      var item = input.closest('.cert-item');
+      var chip = item.querySelector('.cert-file-chip');
+      var link = chip.querySelector('a');
+      var url = URL.createObjectURL(file);
+      link.href = url;
+      link.textContent = file.name;
+      chip.classList.add('show');
+      scheduleSave();
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    if(e.target.classList.contains('cv-remove')){
+      e.preventDefault();
+      var zone = e.target.closest('.cv-upload');
+      zone.classList.remove('filled');
+      var label = zone.querySelector('#cv-label');
+      if(label) label.textContent = 'Attach CV (PDF)';
+      e.target.style.display = 'none';
+      var inp = zone.querySelector('input[type=file]');
+      if(inp) inp.value = '';
+      scheduleSave();
+    }
+    if(e.target.classList.contains('cert-file-remove')){
+      var chip = e.target.closest('.cert-file-chip');
+      chip.classList.remove('show');
+      var a = chip.querySelector('a');
+      a.removeAttribute('href');
+      a.textContent = '';
+      var item = e.target.closest('.cert-item');
+      var inp2 = item.querySelector('input[type=file]');
+      if(inp2) inp2.value = '';
+      scheduleSave();
+    }
+  });
+
+  document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+
+  document.getElementById('btn-reset').addEventListener('click', async function(){
+    if(!confirm('Reset everything back to a blank template?')) return;
+    try{
+      await sb.from(TABLE).upsert({ id: ROW_ID, content: {}, updated_at: new Date().toISOString() });
+    }catch(err){ console.warn(err); }
+    location.reload();
+  });
+
+  var sections = document.querySelectorAll('main section[id]');
+  var dots = document.querySelectorAll('.rail button');
+  function setActive(){
+    var current = sections[0].id;
+    var y = window.scrollY + window.innerHeight * 0.4;
+    sections.forEach(function(s){ if(s.offsetTop <= y) current = s.id; });
+    dots.forEach(function(d){ d.classList.toggle('active', d.dataset.target === current); });
+  }
+  dots.forEach(function(d){
+    d.addEventListener('click', function(){
+      var target = document.getElementById(d.dataset.target);
+      if(target) target.scrollIntoView({behavior:'smooth'});
+    });
+  });
+  window.addEventListener('scroll', setActive, {passive:true});
+  setActive();
+
+  loadFromCloud();
+})();
 </script>
+
 </body>
-</html>
+</html>		
