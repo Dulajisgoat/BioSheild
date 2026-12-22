@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mangrove Light Watch</title>
+<meta name="claude:search" content="A prototype that screens satellite night-light readings near mangrove coasts, flags increases that may be white light, and drafts an alert report. Includes sample data, CSV upload, sources and a how it works guide in bright blue and yellow.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0057ff;--yellow:#ffd60a;--bg:#eef5ff;--card:#fff;--ink:#062a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:40px 16px}
+.w{max-width:760px;margin:auto}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0 0 12px}
+h1{font-size:clamp(2.4rem,11vw,4.5rem);color:var(--yellow)}
+h2{font-size:1.8rem;margin-top:40px}
+main{padding:0 16px 48px}
+.note{background:var(--yellow);color:#062a66;padding:12px 16px;border-radius:8px}
+.box{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:16px;margin:12px 0}
+button,select,input{font:inherit;border-radius:8px;border:2px solid var(--blue);padding:10px 14px;background:var(--card);color:var(--ink);max-width:100%}
+button{background:var(--yellow);color:#062a66;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
+.site{display:flex;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left;background:var(--card);color:var(--ink)}
+.site[aria-pressed=true]{background:var(--blue);color:#fff}
+pre{white-space:pre-wrap;font:inherit}
+a{color:inherit;font-weight:700}
+li{margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Mangrove Light Watch</h1>
+<p>Spotting new night-time light near mangrove coasts, so people can check it before wildlife pays the price.</p>
+</div></header>
+<main class="w">
+<p class="note">Student prototype. The sites and readings below are made-up examples, not live satellite data, and nothing is sent to any agency.</p>
+
+<h2>Night light readings</h2>
+<p>Choose a site, or upload your own CSV with the columns <b>site,before,now</b> (brightness in nW/cm²/sr).</p>
+<input type="file" id="file" accept=".csv" aria-label="Upload CSV">
+<p id="msg" role="status"></p>
+<div id="list"></div>
+
+<div class="box">
+<label for="colour"><b>Light colour check</b> (from a night photo or field visit)</label><br>
+<select id="colour">
+<option value="">Not checked yet</option>
+<option value="white">White or blue-white</option>
+<option value="warm">Yellow or amber</option>
+</select>
+<pre id="report"></pre>
+<button id="copy">Copy report</button>
+<button id="send">Demo: send to agency</button>
+<p id="sent" role="status"></p>
+</div>
+
+<h2>How it works</h2>
+<ol>
+<li><b>Collect.</b> Download night-light readings from a satellite source for a mangrove area, from an earlier period and a recent one.</li>
+<li><b>Compare.</b> A site is flagged if it is at least 30% brighter than before and reads at least 1 nW/cm²/sr. This is our starting rule, not a scientific standard.</li>
+<li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
+<li><b>Report.</b> A flagged, confirmed site becomes a short report for a trusted marine or environment agency.</li>
+<li><b>Fix.</b> Suggest shielding lamps, pointing them down, dimming them or switching to amber.</li>
+</ol>
+
+<h2>Where to find the sources</h2>
+<ul>
+<li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
+<li><a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noopener">NASA Worldview</a>: view satellite layers on a map.</li>
+<li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
+<li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
+<li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
+</ul>
+
+<h2>Live source check (needs your server)</h2>
+<p>Paste a source page's URL. Your server asks Gemini to read it and summarise what it says, with a Sources list.</p>
+<input type="text" id="src-url" placeholder="https://example.com/page" aria-label="Source URL" style="width:100%">
+<button id="check-btn">Check with Gemini</button>
+<p id="check-status" role="status"></p>
+<div class="box" id="live-answer" hidden>
+  <p id="answer-text"></p>
+  <h3>Where this came from</h3>
+  <ul id="source-list"></ul>
+  <p class="note">Summary written by AI from the source above. Check the original page before acting on it.</p>
+</div>
+
+<h2>Questions judges may ask</h2>
+<details class="box"><summary>Can the satellite see white light?</summary><p>Only partly. The VIIRS Day/Night Band misses much of the blue light that white LEDs give off, and it does not record colour. A switch to LEDs can even look like dimming. That is why we check colour separately.</p></details>
+<details class="box"><summary>Does light harm mangroves?</summary><p>Artificial light can change the behaviour of coastal animals, such as turtle hatchlings, fish and crabs. Effects on mangrove trees themselves are less studied, so a flag means “investigate”, not “proven damage”.</p></details>
+<details class="box"><summary>Is it real time?</summary><p>No. This prototype uses data you load yourself. A future version could fetch it automatically.</p></details>
+<details class="box"><summary>How precise is it?</summary><p>Black Marble pixels are about 500 m across, so it finds an area, not a single lamp. Clouds, moonlight and boats can affect readings.</p></details>
+</main>
+<script>
+let sites=[{n:'Example Bay A',b:2.1,c:4.8},{n:'Example Estuary B',b:3.0,c:3.2},{n:'Example Island C',b:.4,c:.7}],i=0;
+const $=id=>document.getElementById(id);
+const flag=s=>s.c>=1&&s.c>=s.b*1.3;
+function draw(){
+  $('list').textContent='';
+  sites.forEach((s,k)=>{
+    const e=document.createElement('button');e.className='site';e.setAttribute('aria-pressed',k===i);
+    for(const t of [s.n,flag(s)?'⚠ Brighter':'No flag']){const x=document.createElement('span');x.textContent=t;e.append(x)}
+    e.onclick=()=>{i=k;$('colour').value='';draw()};
+    $('list').append(e);
+  });
+  const s=sites[i],col=$('colour').value;
+  const status=!flag(s)?'No alert. Keep monitoring.':col==='white'?'ALERT: brighter, and white light observed.':col==='warm'?'Brighter, but the light seen is warm. Keep monitoring.':'Possible problem. Colour check needed.';
+  $('report').textContent=`Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${status}`;
+  $('send').disabled=!(flag(s)&&col==='white');
+  $('send').style.opacity=$('send').disabled?.45:1;
+  $('sent').textContent='';
+}
+$('colour').onchange=draw;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('report').textContent);$('sent').textContent='Report copied.'}catch(e){$('sent').textContent='Select the report text to copy it.'}};
+$('send').onclick=()=>$('sent').textContent='Demo only: this report would now go to a marine agency. Nothing was actually sent.';
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rows=(await f.text()).trim().split(/\r?\n/).slice(1).map(r=>r.split(',')).filter(r=>r.length>=3&&r[1].trim()&&r[2].trim()&&+r[1]>=0&&+r[2]>=0).map(r=>({n:r[0],b:+r[1],c:+r[2]}));
+  if(rows.length){sites=rows;i=0;$('colour').value='';draw();$('msg').textContent=`Loaded ${rows.length} sites from your file.`}
+  else $('msg').textContent='No usable rows. Use the columns site,before,now with numbers.';
+};
+draw();
+
+// --- Live source check: placeholders, fill these in ---
+// Replace with your deployed server's endpoint (never put the Gemini key here).
+const SERVER_URL = 'https://YOUR-SERVER.example.com/api/sources';
+
+$('check-btn').onclick = async () => {
+  const url = $('src-url').value.trim();
+  const status = $('check-status'), panel = $('live-answer');
+  if (!url) { status.textContent = 'Paste a URL first.'; return; }
+  status.textContent = 'Asking Gemini to read the page...';
+  panel.hidden = true;
+  try {
+    const res = await fetch(SERVER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        urls: [url],
+        question: 'Summarise what this source says about night light near mangrove coasts.'
+      })
+    });
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    const data = await res.json();
+    // Expected shape from YOUR server, not from Gemini directly:
+    // { answer: 'text summary', sources: [{name, url, retrieved, status}] }
+    $('answer-text').textContent = data.answer || 'No summary returned.';
+    const list = $('source-list'); list.textContent = '';
+    (data.sources || []).forEach(s => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.name || s.url;
+      li.append(a, ` · retrieved ${s.retrieved || '?'} · ${s.status || '?'}`);
+      list.append(li);
+    });
+    panel.hidden = false;
+    status.textContent = '';
+  } catch (e) {
+    status.textContent = 'Could not reach the server yet. This needs SERVER_URL filled in and deployed.';
+  }
+};
+</script>
+</body>
+</html>
