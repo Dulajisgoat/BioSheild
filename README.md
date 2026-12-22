@@ -1,1 +1,1 @@
-**innovation.2026.FFL.challenge**
+**innovation.2026.FFL.event**
