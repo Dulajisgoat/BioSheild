@@ -1,4 +1,4 @@
-\
+
 const MODEL = "openai/gpt-oss-20b";
 
 const ALLOWED_ORIGINS = [
@@ -12,6 +12,10 @@ const FIRMS_RADIUS_KM = 25;
 const MAX_REQUEST_SIZE = 100000;
 const MAX_SOURCE_TEXT = 18000;
 const MAX_SEARCH_RESULTS = 6;
+
+/* ==========================================
+   1. CORS AND JSON HELPERS
+========================================== */
 
 function corsHeaders(origin) {
   const headers = {
@@ -65,7 +69,6 @@ function validPublicUrl(value) {
       return false;
     }
 
-    // Reject non-public IPv4 addresses.
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
       const parts = host.split(".").map(Number);
 
@@ -133,7 +136,7 @@ async function readResponse(response) {
 }
 
 /* ==========================================
-   1. GROQ AI
+   2. GROQ AI
 ========================================== */
 
 async function callGroq(env, prompt) {
@@ -182,7 +185,7 @@ async function callGroq(env, prompt) {
 }
 
 /* ==========================================
-   2. TAVILY SEARCH
+   3. TAVILY SEARCH
 ========================================== */
 
 async function tavilySearch(env, query, maxResults = 5) {
@@ -231,7 +234,7 @@ async function tavilySearch(env, query, maxResults = 5) {
 }
 
 /* ==========================================
-   3. TAVILY EXTRACT
+   4. TAVILY EXTRACT
 ========================================== */
 
 async function tavilyExtract(env, url, query = "") {
@@ -252,7 +255,7 @@ async function tavilyExtract(env, url, query = "") {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        urls: url,
+        urls: [url],
         query: query.slice(0, 1000),
         extract_depth: "basic",
         format: "markdown",
@@ -310,7 +313,7 @@ ${source.snippet || "No snippet available."}
 }
 
 /* ==========================================
-   4. SUPABASE
+   5. SUPABASE
 ========================================== */
 
 async function saveSourceCheck(env, record) {
@@ -350,7 +353,7 @@ async function saveSourceCheck(env, record) {
 }
 
 /* ==========================================
-   5. SOURCE CHECKER
+   6. SOURCE CHECKER
 ========================================== */
 
 async function handleSources(request, env, origin) {
@@ -444,7 +447,7 @@ Requirements:
 }
 
 /* ==========================================
-   6. REPORT GENERATOR
+   7. REPORT GENERATOR
 ========================================== */
 
 async function handleReport(request, env, origin) {
@@ -553,7 +556,7 @@ IMPORTANT:
 }
 
 /* ==========================================
-   7. NASA FIRMS CSV HELPERS
+   8. NASA FIRMS CSV HELPERS
 ========================================== */
 
 function parseCsvLine(line) {
@@ -638,7 +641,7 @@ function validCoordinates(lat, lon) {
 }
 
 /* ==========================================
-   8. NASA FIRMS API
+   9. NASA FIRMS API
 ========================================== */
 
 async function getFirmsDetections(env, lat, lon) {
@@ -735,7 +738,7 @@ async function getFirmsDetections(env, lat, lon) {
 }
 
 /* ==========================================
-   9. LIVE THREAT SCAN
+   10. LIVE THREAT SCAN
 ========================================== */
 
 async function handleThreatScan(request, env, origin) {
@@ -865,7 +868,7 @@ async function handleThreatScan(request, env, origin) {
       extractedSource = await tavilyExtract(
         env,
         extraUrl,
-        `Extract information relevant to mangrove conservation, coastal ecosystems and artificial light at night.`
+        "Extract information relevant to mangrove conservation, coastal ecosystems and artificial light at night."
       );
     } catch (error) {
       searchWarning = [
@@ -1003,7 +1006,7 @@ STRICT RULES:
 }
 
 /* ==========================================
-   10. MAIN WORKER ROUTER
+   11. MAIN WORKER ROUTER
 ========================================== */
 
 export default {
