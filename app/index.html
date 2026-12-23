@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mangrove Light Watch | App</title>
-<meta name="claude:search" content="A prototype that screens satellite night-light readings near mangrove coasts, flags increases that may be white light, and drafts an alert report. Includes sample data, CSV upload, sources and a how it works guide in bright blue and yellow.">
+<meta name="claude:search" content="A prototype that screens satellite night-light readings near mangrove coasts, flags increases that may be white light, and drafts an alert report. Includes sample data, CSV upload, an AI-generated PDF/Word report, sources and a how it works guide in bright blue and yellow.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{--blue:#0057ff;--yellow:#ffd60a;--bg:#eef5ff;--card:#fff;--ink:#062a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}}
@@ -23,6 +24,18 @@ main{padding:0 16px 48px}
 button,select,input{font:inherit;border-radius:8px;border:2px solid var(--blue);padding:10px 14px;background:var(--card);color:var(--ink);max-width:100%}
 button{background:var(--yellow);color:#062a66;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
+/* Pill-style buttons for the Gemini report feature */
+button.pill{
+  display:inline-block;
+  border-radius:999px;
+  background:var(--yellow);
+  color:#000;
+  font-weight:700;
+  border:2px solid #000;
+  padding:10px 22px;
+  margin:6px 8px 6px 0;
+}
+button.pill:hover:not(:disabled){filter:brightness(.95)}
 :focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
 .site{display:flex;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left;background:var(--card);color:var(--ink)}
 .site[aria-pressed=true]{background:var(--blue);color:#fff}
@@ -32,6 +45,8 @@ li{margin-bottom:10px}
 summary{font-weight:700;cursor:pointer}
 #check-status{overflow-wrap:anywhere}
 #answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
+#report-status{overflow-wrap:anywhere}
+#report-text{overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -52,6 +67,21 @@ summary{font-weight:700;cursor:pointer}
 <input type="file" id="file" accept=".csv" aria-label="Upload CSV">
 <p id="msg" role="status"></p>
 <div id="list"></div>
+
+<!-- Gemini-generated report feature -->
+<div class="box">
+<p><b>AI report</b> — once you're happy with the readings above (sample data or your own CSV), generate a written report.</p>
+<button id="gen-report-btn" class="pill" type="button">Generate a Report</button>
+<p id="report-status" role="status" aria-live="polite"></p>
+
+<div class="box" id="report-output" hidden>
+<h3>AI-generated report</h3>
+<pre id="report-text"></pre>
+<button id="dl-pdf" class="pill" type="button">Download as PDF</button>
+<button id="dl-word" class="pill" type="button">Download as Word</button>
+<p class="note">Report written by AI from the readings above. Review it before sending it to an agency.</p>
+</div>
+</div>
 
 <div class="box">
 <label for="colour"><b>Light colour check</b> (from a night photo or field visit)</label><br>
@@ -224,6 +254,9 @@ $('file').onchange=async e=>{
       $('colour').value='';
       draw();
       $('msg').textContent=`Loaded ${rows.length} sites from your file.`;
+      // Reset any previous report whenever new data is loaded
+      $('report-output').hidden=true;
+      $('report-status').textContent='New data loaded — press "Generate a Report" to analyse it.';
     }else{
       $('msg').textContent='No usable rows. Use the columns site,before,now with numbers.';
     }
@@ -392,6 +425,169 @@ $('check-btn').addEventListener('click',async()=>{
     button.disabled=false;
     button.textContent='Check with Gemini';
   }
+});
+
+
+// ========================================
+// GEMINI-GENERATED REPORT (PDF / Word)
+// ========================================
+
+// Point this at the SAME Worker as above, with a new /api/report route.
+// See worker-report-endpoint.js for the backend code to add.
+const REPORT_SERVER_URL =
+  'https://mangrove-source-checker.codexdeveloper83.workers.dev/api/report';
+
+let lastReportText='';
+
+function showReportError(message){
+  $('report-status').textContent=message;
+  $('report-status').setAttribute('aria-live','assertive');
+}
+
+async function generateReport(){
+  const button=$('gen-report-btn');
+  const status=$('report-status');
+  const panel=$('report-output');
+
+  button.disabled=true;
+  button.textContent='Generating...';
+  status.removeAttribute('aria-live');
+  status.textContent='Asking Gemini to analyse your night-light readings. This may take a little while.';
+  panel.hidden=true;
+  $('report-text').textContent='';
+
+  try{
+    const payloadSites=sites.map(s=>({
+      name:s.n,
+      before:s.b,
+      now:s.c,
+      flagged:flag(s)
+    }));
+
+    const response=await fetch(REPORT_SERVER_URL,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        sites:payloadSites,
+        question:
+          'Write a short, clear report for a marine or environment agency summarising these night-light readings near mangrove coasts. For each flagged site, explain that it is at least 30% brighter than before and at least 1 nW/cm2/sr, and recommend next steps (confirm light colour on site, and if white or blue-white light is confirmed, suggest shielding, re-aiming, dimming or switching to amber lighting). Be factual, avoid overstating certainty about actual harm to mangroves, and keep it readable for a non-specialist.'
+      })
+    });
+
+    const responseText=await response.text();
+
+    let data;
+
+    try{
+      data=JSON.parse(responseText);
+    }catch{
+      throw new Error(
+        'The Worker returned an invalid response: '+
+        responseText.slice(0,250)
+      );
+    }
+
+    if(!response.ok){
+      throw new Error(
+        'Server error '+response.status+': '+
+        (data.error||data.message||'Unknown server error')+
+        (data.details?' — '+data.details:'')
+      );
+    }
+
+    if(typeof data.report!=='string'||!data.report.trim()){
+      throw new Error('The server responded, but no report was returned.');
+    }
+
+    lastReportText=data.report;
+    $('report-text').textContent=lastReportText;
+    panel.hidden=false;
+    status.textContent='Report generated. Review it, then download as PDF or Word.';
+
+  }catch(error){
+    console.error('Report generation failed:',error);
+
+    if(error instanceof TypeError){
+      showReportError(
+        'Could not connect to the Worker. Check your internet connection, Worker deployment and CORS settings. Details: '+error.message
+      );
+    }else{
+      showReportError(error.message||'The report could not be generated.');
+    }
+
+  }finally{
+    button.disabled=false;
+    button.textContent='Generate a Report';
+  }
+}
+
+$('gen-report-btn').addEventListener('click',generateReport);
+
+$('dl-pdf').addEventListener('click',()=>{
+  if(!lastReportText)return;
+
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF();
+    const margin=15;
+    const pageWidth=doc.internal.pageSize.getWidth();
+    const pageHeight=doc.internal.pageSize.getHeight();
+    const lines=doc.splitTextToSize(lastReportText,pageWidth-margin*2);
+
+    doc.setFont('helvetica');
+    doc.setFontSize(16);
+    doc.text('Mangrove Light Watch — Report',margin,20);
+    doc.setFontSize(11);
+
+    let y=32;
+    const lineHeight=6;
+
+    lines.forEach(line=>{
+      if(y>pageHeight-margin){
+        doc.addPage();
+        y=margin+5;
+      }
+      doc.text(line,margin,y);
+      y+=lineHeight;
+    });
+
+    doc.save('mangrove-light-report.pdf');
+  }catch(error){
+    console.error('PDF generation failed:',error);
+    showReportError('Could not create the PDF. Try downloading as Word instead.');
+  }
+});
+
+$('dl-word').addEventListener('click',()=>{
+  if(!lastReportText)return;
+
+  const escaped=lastReportText
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+
+  const htmlBody=
+    `<h2 style="font-family:Arial,sans-serif;">Mangrove Light Watch — Report</h2>`+
+    `<pre style="font-family:Arial,sans-serif;font-size:11pt;white-space:pre-wrap;">${escaped}</pre>`;
+
+  const wordDoc=
+    `<html xmlns:o='urn:schemas-microsoft-com:office:office' `+
+    `xmlns:w='urn:schemas-microsoft-com:office:word' `+
+    `xmlns='http://www.w3.org/TR/REC-html40'>`+
+    `<head><meta charset='utf-8'><title>Report</title></head>`+
+    `<body>${htmlBody}</body></html>`;
+
+  const blob=new Blob(['\ufeff',wordDoc],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='mangrove-light-report.doc';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 });
 </script>
 </body>
