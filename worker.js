@@ -1,4 +1,3 @@
-
 const MODEL = "openai/gpt-oss-20b";
 
 const ALLOWED_ORIGINS = [
