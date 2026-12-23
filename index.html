@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0057ff">
 <title>Mangrove Light Watch | Landing page</title>
-<meta name="claude:search" content="A landing page for Mangrove Light Watch, which screens night-light readings near mangrove coasts. Explains how the app flags brighter sites, how Gemini writes a report that can be downloaded as PDF or Word, and how to try the demo in the app. In bright blue and yellow.">
+<meta name="description" content="A student prototype for monitoring changes in night-time light near mangrove coasts using satellite readings, Groq AI and Tavily source research.">
+
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
@@ -59,7 +61,6 @@ footer h2{color:var(--yellow);margin-top:0}
 .hero-img{border-radius:24px;overflow:hidden;background:#041638;min-height:320px;display:grid;place-items:center}
 .hero-img img{width:100%;height:auto;display:block}
 .pill{display:inline-block;padding:8px 18px;border-radius:999px;background:var(--yellow);color:#062a66;border:2px solid var(--yellow);font-weight:700;text-decoration:none}
-/* Yellow pill buttons with black text, used for app links */
 .app-pill{display:inline-block;border-radius:999px;background:var(--yellow);color:#000;font-weight:700;border:2px solid #000;padding:10px 22px;margin:6px 8px 6px 0;text-decoration:none}
 .app-pill:hover{filter:brightness(.95)}
 .steps-box li{margin-bottom:12px}
@@ -67,21 +68,15 @@ pre.sample{background:var(--card);border:2px solid var(--blue);border-radius:12p
 #check-status{overflow-wrap:anywhere}
 #answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
 #source-list{overflow-wrap:anywhere}
-
-/* ===== Mobile support: portrait and landscape ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 img{max-width:100%}
 h1,h2,h3,li{overflow-wrap:break-word}
 nav .pill{color:#062a66}
-
-/* Touch screens: finger-sized targets */
 @media(pointer:coarse){
   button,select,input,.cta,.app-pill,summary{min-height:44px}
   nav a{display:inline-flex;align-items:center;min-height:44px}
   summary{line-height:44px}
 }
-
-/* Phones */
 @media(max-width:700px),(max-height:500px){
   main{padding:0}
   header{padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
@@ -93,16 +88,12 @@ nav .pill{color:#062a66}
   ol,ul{padding-left:22px}
   .site{flex-wrap:wrap}
 }
-
-/* Portrait phones: full-width controls */
 @media(max-width:520px){
   h1{font-size:clamp(2.4rem,13vw,3.4rem)}
   .hero p{font-size:1.1rem}
   .hero .cta,.app-pill,#copy,#send,#check-btn,#colour,#file{display:block;width:100%;margin:8px 0 0;text-align:center}
   .box{padding:14px}
 }
-
-/* Landscape phones: short screens, two-column hero */
 @media(orientation:landscape) and (max-height:500px){
   nav b{flex-basis:auto}
   .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;padding-top:8px}
@@ -123,9 +114,9 @@ nav .pill{color:#062a66}
 <b>Mangrove Light Watch</b>
 <a href="#agencies">For agencies</a>
 <a href="#how">How it works</a>
-<a href="#report">Gemini report</a>
+<a href="#report">AI report</a>
 <a href="#try">Demo</a>
-<a href="#api">API key</a>
+<a href="#api">API setup</a>
 <a class="pill" href="/app">Open app</a>
 </nav>
 
@@ -164,7 +155,7 @@ nav .pill{color:#062a66}
 
 <div class="box">
 <h3>Act on a short report</h3>
-<p>Gemini turns the readings into a short report with the site, both readings and the status. You can download it as PDF or Word, and the agency can then inspect and ask for lamps to be shielded, pointed down, dimmed or switched to amber.</p>
+<p>Groq AI turns the readings into a short report with the site, both readings and the status. You can download it as PDF, Word or PowerPoint, and an agency can inspect the location and consider shielding, re-aiming, dimming or switching to amber lighting.</p>
 </div>
 </div>
 </div>
@@ -175,33 +166,35 @@ nav .pill{color:#062a66}
 <h2 id="how">How everything works</h2>
 <ol>
 <li><b>Collect.</b> Download night-light readings for a mangrove area, from an earlier period and a recent one.</li>
-<li><b>Load.</b> Upload them as a CSV in the app. The file is read inside your browser. Readings are only sent to our server when you press Generate a Report.</li>
+<li><b>Load.</b> Upload them as a CSV in the app. The file is read inside your browser. Selected readings are sent to the server when you request an AI report or threat scan.</li>
 <li><b>Compare.</b> A site is flagged if it is at least 30% brighter than before and reads at least 1 nW/cm²/sr. This is our starting rule, not a scientific standard.</li>
 <li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
-<li><b>Report.</b> Gemini writes a short report from the readings, which you can download as PDF or Word.</li>
+<li><b>Research.</b> Tavily searches or extracts relevant public webpages. Groq AI uses the retrieved information to prepare a summary.</li>
+<li><b>Check hotspots.</b> NASA FIRMS can provide satellite fire and thermal hotspot information near supplied coordinates. It does not directly measure light pollution.</li>
+<li><b>Report.</b> Groq AI writes a short report from the readings and any relevant scan results. You can download it as PDF, Word or PowerPoint.</li>
 </ol>
 </div>
 </section>
 
 <section>
 <div class="w">
-<h2 id="report">The Gemini report</h2>
-<p>The Gemini report is made in the app, not on this page. Gemini needs the app’s server and secret API key to work, so the report button only works after you open the app.</p>
+<h2 id="report">The AI-generated report</h2>
+<p>The report is made in the app, not on this page. The app sends the readings to your Cloudflare Worker, which securely calls Groq AI using a private server-side API key.</p>
 
 <div class="box">
 <h3>Open the app to make a report</h3>
-<p>In the app you can load the sample readings, upload your own CSV, check the colour, and then press <b>Generate a Report</b>.</p>
+<p>In the app you can load the sample readings, upload your own CSV, check the colour, run a threat scan and press <b>Generate a Report</b>.</p>
 <a class="app-pill" href="/app">Open the app</a>
 </div>
 
 <div class="box steps-box">
 <h3>How the report works</h3>
 <ol>
-<li><b>You load readings.</b> Use the sample sites or upload a CSV with the columns <b>site,before,now</b>.</li>
+<li><b>You load readings.</b> Use the sample sites or upload a CSV with the columns <b>site,before,now</b>. Optional <b>lat,lon</b> columns allow the threat scan to check nearby satellite hotspot data.</li>
 <li><b>The app checks them.</b> Each site is marked as brighter or not, using the 30% and 1 nW/cm²/sr rule.</li>
-<li><b>You press Generate a Report.</b> The app sends the site names, both readings and the flag for each site to our server.</li>
-<li><b>The server asks Gemini.</b> The server adds the secret API key and asks Gemini to write a short, plain-English report with next steps.</li>
-<li><b>You review and download.</b> The report appears in the app. Check it, then download it as a PDF or a Word file.</li>
+<li><b>You press Generate a Report.</b> The app sends the site names, both readings, colour observations and flags to the Worker.</li>
+<li><b>The Worker asks Groq AI.</b> The Worker adds the private API key and asks Groq to write a short, plain-English report with next steps.</li>
+<li><b>You review and download.</b> The report appears in the app. Check it, then download it as PDF, Word or PowerPoint.</li>
 </ol>
 <p class="note">The report is a draft written by AI. Check it against the readings and the colour check before you send it to anyone.</p>
 </div>
@@ -211,7 +204,7 @@ nav .pill{color:#062a66}
 <section>
 <div class="w">
 <h2 id="try">Try the demo</h2>
-<p>You can test everything with the sample data before using your own readings. Open the app to get the demo, or try the sample sites below.</p>
+<p>You can test the sample data before using your own readings. Open the app to run the full report and threat-scan features, or try the sample sites below.</p>
 
 <a class="app-pill" href="/app">Get the demo in the app</a>
 
@@ -221,8 +214,8 @@ Example Bay A,2.1,4.8
 Example Estuary B,3.0,3.2
 Example Island C,0.4,0.7</pre>
 
-<input type="file" id="file" accept=".csv" aria-label="Upload CSV">
-<p id="msg" role="status"></p>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="Upload CSV">
+<p id="msg" role="status" aria-live="polite"></p>
 <div id="list"></div>
 
 <div class="box">
@@ -234,35 +227,37 @@ Example Island C,0.4,0.7</pre>
 </select>
 
 <pre id="report"></pre>
-<button id="copy">Copy report</button>
-<button id="send">Demo: send to agency</button>
-<p id="sent" role="status"></p>
+<button id="copy" type="button">Copy report</button>
+<button id="send" type="button">Demo: send to agency</button>
+<p id="sent" role="status" aria-live="polite"></p>
 </div>
 
-<p class="note">Student prototype. The sites and readings are made-up examples, not live satellite data, and nothing is sent to any agency.</p>
+<p class="note">Student prototype. The sites and readings are made-up examples, not live satellite data, and nothing is sent to any agency by the demo buttons.</p>
 </div>
 </section>
 
 <section>
 <div class="w">
-<h2 id="api">What the API key does</h2>
-<p>An API key is like a private password that lets our server use Google’s Gemini AI. It is used for the source check and the Gemini report in the app. The readings, flags and colour check work without it.</p>
+<h2 id="api">What the API keys do</h2>
+<p>The app uses private API keys stored as Cloudflare Worker secrets. They must never be placed in this HTML page or committed to GitHub.</p>
 
 <ol>
-<li>You paste a source page’s link and press the button, or press Generate a Report in the app.</li>
-<li>The website sends the link or readings and a question to our server.</li>
-<li>The server adds the secret API key and asks Gemini to read the page or write the report.</li>
-<li>The server sends back a summary, a source list or a report for you to check.</li>
+<li><b>Groq API key.</b> Allows the Worker to ask Groq AI to write reports and analyse retrieved information.</li>
+<li><b>Tavily API key.</b> Allows the Worker to search for relevant public webpages and extract information from supplied URLs.</li>
+<li><b>NASA FIRMS API key.</b> Allows the Worker to request satellite fire and thermal hotspot data for supported locations.</li>
+<li><b>Supabase service-role key.</b> Allows the Worker to save permitted source checks and threat-scan results to the database. This key must stay private.</li>
 </ol>
 
-<p class="note">The key is never written in this web page, because anyone could view the code, copy it and use it at our expense. It belongs in a private setting on the server, such as an environment variable.</p>
+<p>When you request a source check, the website sends the supplied webpage URL and question to the Worker. When you request a report or threat scan, the relevant site readings and other required information are sent to the Worker.</p>
+
+<p class="note">The Worker holds the private keys. The browser only communicates with the Worker endpoint. Never paste secret keys into this page, browser JavaScript or a public GitHub repository.</p>
 </div>
 </section>
 
 <section>
 <div class="w">
 <h2>Live source check</h2>
-<p>Paste a public webpage URL. Gemini will attempt to analyse the page and return a summary with source retrieval information.</p>
+<p>Paste a public webpage URL. Tavily retrieves available information from the page, and Groq AI prepares a summary of the relevant findings.</p>
 
 <input
 type="url"
@@ -274,7 +269,7 @@ autocomplete="url"
 >
 
 <p>
-<button id="check-btn" type="button">Analyse source with Gemini</button>
+<button id="check-btn" type="button">Analyse source with AI</button>
 </p>
 
 <p id="check-status" role="status" aria-live="polite"></p>
@@ -300,6 +295,7 @@ autocomplete="url"
 <li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
 <li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
 <li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data. These detections are not direct measurements of light pollution.</li>
 </ul>
 </div>
 </section>
@@ -310,7 +306,7 @@ autocomplete="url"
 
 <details class="box">
 <summary>Can the satellite see white light?</summary>
-<p>Only partly. The VIIRS Day/Night Band misses much of the blue light that white LEDs give off, and it does not record colour. A switch to LEDs can even look like dimming. That is why we check colour separately.</p>
+<p>Only partly. The VIIRS Day/Night Band does not record colour and has limited sensitivity to some blue wavelengths. That is why we check colour separately.</p>
 </details>
 
 <details class="box">
@@ -320,33 +316,39 @@ autocomplete="url"
 
 <details class="box">
 <summary>Is it real time?</summary>
-<p>No. This prototype uses data you load yourself. A future version could fetch it automatically.</p>
+<p>No. Night-light readings are supplied by the user. The threat scan can make live requests to Tavily and NASA FIRMS when those services are available. FIRMS data is thermal/fire hotspot information, not a direct night-light measurement.</p>
 </details>
 
 <details class="box">
 <summary>How precise is it?</summary>
-<p>Black Marble pixels are about 500 m across, so it finds an area, not a single lamp. Clouds, moonlight and boats can affect readings.</p>
+<p>Black Marble products have spatial resolutions that vary by product. The sensor identifies areas rather than individual lamps. Clouds, moonlight and boats can affect readings. FIRMS hotspot detections cover an area around a site's coordinates, not an exact point.</p>
 </details>
 
 <details class="box">
-<summary>Do I need to open the app to make a Gemini report?</summary>
-<p>Yes. The report button and the server connection live in the app. This landing page only explains the process and lets you check the sample data.</p>
+<summary>Do I need to open the app to make an AI report?</summary>
+<p>Yes. The report button and the server connection live in the app. This landing page explains the process and lets you check the sample data.</p>
 </details>
 
 <details class="box">
-<summary>What does Gemini do with my CSV?</summary>
-<p>Gemini does not read the file itself. When you press Generate a Report in the app, the site names, readings and flags are sent to our server, which asks Gemini to write a short report. The prototype server does not save them. The report is a draft, so check it before you send it anywhere.</p>
+<summary>What does Groq AI do with my CSV?</summary>
+<p>The browser reads the CSV and sends the relevant site names, readings, flags and colour observations to the Worker when you request a report. The Worker sends the information to Groq AI to generate a draft report. The CSV file itself is not uploaded as a file.</p>
+</details>
+
+<details class="box">
+<summary>Does the app save my results?</summary>
+<p>The Worker can save source checks and threat-scan results to the Supabase source_checks table. Saving depends on the database connection and permissions. The report-generation endpoint returns the AI report but does not currently save the report itself.</p>
 </details>
 
 <details class="box">
 <summary>Can I download the report?</summary>
-<p>Yes, as a PDF or as a Word file, from the app. You can edit the Word file before sharing it.</p>
+<p>Yes. The app supports PDF, Word and PowerPoint downloads. You can edit the Word file before sharing it.</p>
 </details>
 
 <details class="box">
-<summary>Can Gemini make a report without the API key?</summary>
-<p>No. The report needs the API key on the server. The readings, flags and colour check still work without it.</p>
+<summary>What happens if an API key is missing?</summary>
+<p>The related server feature may fail until its required secret is configured. The local CSV reading, brightness comparison and colour check can still work in the browser.</p>
 </details>
+
 </div>
 </section>
 
@@ -355,10 +357,16 @@ autocomplete="url"
 <script>
 "use strict";
 
-// Cloudflare Worker endpoint for the live source check.
-// Do not put Gemini or Supabase secrets in this HTML.
+// ==========================================
+// CONFIGURATION
+// ==========================================
+
+// Cloudflare Worker endpoint.
+// Never put private API keys in this HTML file.
 const SERVER_URL =
   "https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources";
+
+const MAX_CSV_SIZE = 2 * 1024 * 1024;
 
 let sites = [
   {n:"Example Bay A",b:2.1,c:4.8},
@@ -377,8 +385,10 @@ function draw() {
 
   sites.forEach((s,k) => {
     const e = document.createElement("button");
+
+    e.type = "button";
     e.className = "site";
-    e.setAttribute("aria-pressed", k === i);
+    e.setAttribute("aria-pressed", k === i ? "true" : "false");
 
     for (const t of [
       s.n,
@@ -391,7 +401,7 @@ function draw() {
 
     e.onclick = () => {
       i = k;
-      $("colour").value = "";
+      $("colour").value = s.colour || "";
       draw();
     };
 
@@ -410,7 +420,9 @@ function draw() {
         : "Possible problem. Colour check needed.";
 
   $("report").textContent =
-    `Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${status}`;
+    `Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\n` +
+    `Colour: ${col === "white" ? "White or blue-white" : col === "warm" ? "Yellow or amber" : "Not checked"}\n` +
+    `Status: ${status}`;
 
   $("send").disabled = !(flag(s) && col === "white");
   $("send").style.opacity = $("send").disabled ? ".45" : "1";
@@ -418,13 +430,16 @@ function draw() {
   $("sent").textContent = "";
 }
 
-$("colour").onchange = draw;
+$("colour").onchange = () => {
+  sites[i].colour = $("colour").value;
+  draw();
+};
 
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("report").textContent);
     $("sent").textContent = "Report copied.";
-  } catch (e) {
+  } catch {
     $("sent").textContent = "Select the report text to copy it.";
   }
 };
@@ -434,68 +449,191 @@ $("send").onclick = () => {
     "Demo only: this report would now go to a marine agency. Nothing was actually sent.";
 };
 
-$("file").onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
+// ==========================================
+// CSV PARSER
+// Supports quoted fields and commas inside quotes.
+// ==========================================
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  text = text.replace(/^\uFEFF/, "");
+
+  for (let p = 0; p < text.length; p++) {
+    const char = text[p];
+
+    if (quoted) {
+      if (char === '"') {
+        if (text[p + 1] === '"') {
+          field += '"';
+          p++;
+        } else {
+          quoted = false;
+        }
+      } else {
+        field += char;
+      }
+      continue;
+    }
+
+    if (char === '"' && field === "") {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(field);
+      field = "";
+    } else if (char === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (char !== "\r") {
+      field += char;
+    }
+  }
+
+  if (quoted) {
+    throw new Error("CSV contains an unclosed quotation mark.");
+  }
+
+  row.push(field);
+
+  if (row.some(value => value.trim() !== "")) {
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function parseNumber(value,label) {
+  const raw = String(value ?? "").trim();
+  const n = Number(raw);
+
+  if (raw === "" || !Number.isFinite(n)) {
+    throw new Error(`Invalid ${label} value.`);
+  }
+
+  return n;
+}
+
+function parseSiteRows(text) {
+  const rows = parseCSV(text);
+
+  if (rows.length < 2) {
+    throw new Error("CSV needs a header and at least one site.");
+  }
+
+  const header = rows[0].map(v => v.trim().toLowerCase());
+
+  const siteIndex = header.indexOf("site");
+  const beforeIndex = header.indexOf("before");
+  const nowIndex = header.indexOf("now");
+
+  if (siteIndex < 0 || beforeIndex < 0 || nowIndex < 0) {
+    throw new Error("Required CSV headers: site,before,now.");
+  }
+
+  const result = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const values = rows[r];
+
+    if (values.every(v => v.trim() === "")) continue;
+
+    const name = (values[siteIndex] || "").trim();
+
+    if (!name) {
+      throw new Error(`Row ${r + 1}: site name is missing.`);
+    }
+
+    const before = parseNumber(values[beforeIndex],"before");
+    const now = parseNumber(values[nowIndex],"now");
+
+    if (before < 0 || now < 0) {
+      throw new Error(`Row ${r + 1}: brightness cannot be negative.`);
+    }
+
+    result.push({
+      n:name,
+      b:before,
+      c:now,
+      colour:""
+    });
+  }
+
+  if (!result.length) {
+    throw new Error("No usable site rows were found.");
+  }
+
+  return result;
+}
+
+$("file").addEventListener("change",async event => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (file.size > MAX_CSV_SIZE) {
+    $("msg").textContent = "The CSV is too large. Please use a file smaller than 2 MB.";
+    event.target.value = "";
+    return;
+  }
 
   try {
-    const rows = (await f.text())
-      .trim()
-      .split(/\r?\n/)
-      .slice(1)
-      .map(r => r.split(","))
-      .filter(r =>
-        r.length >= 3 &&
-        r[0].trim() &&
-        r[1].trim() &&
-        r[2].trim() &&
-        Number.isFinite(Number(r[1])) &&
-        Number.isFinite(Number(r[2])) &&
-        Number(r[1]) >= 0 &&
-        Number(r[2]) >= 0
-      )
-      .map(r => ({
-        n: r[0].trim(),
-        b: Number(r[1]),
-        c: Number(r[2])
-      }));
+    const text = await file.text();
+    const rows = parseSiteRows(text);
 
-    if (rows.length) {
-      sites = rows;
-      i = 0;
-      $("colour").value = "";
-      draw();
-      $("msg").textContent =
-        `Loaded ${rows.length} sites from your file. To make a Gemini report, open the app.`;
-    } else {
-      $("msg").textContent =
-        "No usable rows. Use the columns site,before,now with numbers.";
-    }
+    sites = rows;
+    i = 0;
+
+    $("colour").value = "";
+
+    draw();
+
+    $("msg").textContent =
+      `Loaded ${rows.length} sites from ${file.name}. To make an AI report or threat scan, open the app.`;
+
   } catch (error) {
-    $("msg").textContent = "Could not read the CSV file.";
+    $("msg").textContent =
+      error.message || "Could not read the CSV file.";
   }
-};
+});
 
 draw();
 
-
 // ==========================================
-// LIVE GEMINI SOURCE CHECK
+// LIVE TAVILY + GROQ SOURCE CHECK
 // ==========================================
 
 function showSourceError(message) {
   $("check-status").textContent = message;
-  $("check-status").setAttribute("aria-live", "assertive");
+  $("check-status").setAttribute("aria-live","assertive");
 }
 
 function addSourceItem(source) {
+  if (!source || typeof source.url !== "string") return;
+
+  let parsed;
+
+  try {
+    parsed = new URL(source.url);
+  } catch {
+    return;
+  }
+
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return;
+  }
+
   const li = document.createElement("li");
 
   const link = document.createElement("a");
-  link.href = source.url;
+  link.href = parsed.href;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.textContent = source.name || source.url;
+  link.textContent = source.name || parsed.hostname;
 
   li.append(link);
 
@@ -508,15 +646,14 @@ function addSourceItem(source) {
   if (source.retrieved) {
     const date = document.createElement("span");
     date.textContent =
-      " — checked: " +
-      new Date(source.retrieved).toLocaleString();
+      " — checked: " + new Date(source.retrieved).toLocaleString();
     li.append(date);
   }
 
   $("source-list").append(li);
 }
 
-$("check-btn").addEventListener("click", async () => {
+$("check-btn").addEventListener("click",async () => {
   const button = $("check-btn");
   const urlInput = $("src-url");
   const url = urlInput.value.trim();
@@ -527,7 +664,6 @@ $("check-btn").addEventListener("click", async () => {
   $("check-status").removeAttribute("aria-live");
   $("check-status").textContent = "";
 
-  // Validate URL in the browser before calling the Worker.
   let parsedUrl;
 
   try {
@@ -551,17 +687,19 @@ $("check-btn").addEventListener("click", async () => {
 
   button.disabled = true;
   button.textContent = "Analysing source...";
+
   $("check-status").textContent =
-    "Connecting to the source checker and asking Gemini to analyse the page. This may take a little while.";
+    "Connecting to the Worker. Tavily is retrieving source information and Groq AI is preparing the summary. This may take a little while.";
 
   try {
-    const response = await fetch(SERVER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
+    const response = await fetch(SERVER_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
       },
-      body: JSON.stringify({
-        urls: [url],
+      body:JSON.stringify({
+        url:url,
+        urls:[url],
         question:
           "Summarise what this source says about night light near mangrove coasts. Identify relevant findings, evidence, limitations, and whether the source directly discusses mangroves or coastal ecosystems. Do not invent facts."
       })
@@ -576,7 +714,7 @@ $("check-btn").addEventListener("click", async () => {
     } catch {
       throw new Error(
         "The Worker returned an invalid response: " +
-        responseText.slice(0, 250)
+        responseText.slice(0,250)
       );
     }
 
@@ -590,10 +728,14 @@ $("check-btn").addEventListener("click", async () => {
       );
     }
 
-    if (!data.answer || typeof data.answer !== "string") {
+    if (!data.success && !data.answer) {
       throw new Error(
-        "The server responded, but no summary was returned."
+        data.error || "The Worker could not complete the source check."
       );
+    }
+
+    if (!data.answer || typeof data.answer !== "string") {
+      throw new Error("The server responded, but no summary was returned.");
     }
 
     $("answer-text").textContent = data.answer;
@@ -602,30 +744,42 @@ $("check-btn").addEventListener("click", async () => {
       ? data.sources
       : [];
 
-    if (sources.length) {
-      sources.forEach(addSourceItem);
-    } else {
+    sources.forEach(addSourceItem);
+
+    if (!$("source-list").children.length) {
       const li = document.createElement("li");
       const link = document.createElement("a");
-      link.href = url;
+
+      link.href = parsedUrl.href;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = parsedUrl.hostname;
+
       li.append(link);
       $("source-list").append(li);
     }
 
     $("live-answer").hidden = false;
 
-    $("check-status").textContent =
+    let message =
       "Source analysis completed. Review the summary and verify the original webpage.";
 
+    if (data.saved === true) {
+      message += " The source check was saved to the database.";
+    } else if (data.saveWarning) {
+      message += " Database save warning: " + data.saveWarning;
+    } else if (data.saved === false) {
+      message += " The result was returned, but was not saved.";
+    }
+
+    $("check-status").textContent = message;
+
   } catch (error) {
-    console.error("Source check failed:", error);
+    console.error("Source check failed:",error);
 
     if (error instanceof TypeError) {
       showSourceError(
-        "Could not connect to the Worker. Check your internet connection, Worker deployment, endpoint URL, and CORS settings. Details: " +
+        "Could not connect to the Worker. Check your internet connection, Worker deployment, endpoint URL and CORS settings. Details: " +
         error.message
       );
     } else {
@@ -636,7 +790,7 @@ $("check-btn").addEventListener("click", async () => {
 
   } finally {
     button.disabled = false;
-    button.textContent = "Analyse source with Gemini";
+    button.textContent = "Analyse source with AI";
   }
 });
 </script>
