@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mangrove Light Watch | App</title>
-<meta name="claude:search" content="A prototype that screens satellite night-light readings near mangrove coasts, flags increases that may be white light, and drafts an alert report. Includes sample data, CSV upload, an AI-generated PDF/Word report, sources and a how it works guide in bright blue and yellow.">
+<meta name="claude:search" content="A prototype that screens satellite night-light readings near mangrove coasts, flags increases that may be white light, and drafts an alert report. Downloads the report as Word, PowerPoint or PDF. Bright blue and yellow.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgenjs.min.js"></script>
 <style>
 :root{--blue:#0057ff;--yellow:#ffd60a;--bg:#eef5ff;--card:#fff;--ink:#062a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}}
@@ -24,29 +26,18 @@ main{padding:0 16px 48px}
 button,select,input{font:inherit;border-radius:8px;border:2px solid var(--blue);padding:10px 14px;background:var(--card);color:var(--ink);max-width:100%}
 button{background:var(--yellow);color:#062a66;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
-/* Pill-style buttons for the Gemini report feature */
-button.pill{
-  display:inline-block;
-  border-radius:999px;
-  background:var(--yellow);
-  color:#000;
-  font-weight:700;
-  border:2px solid #000;
-  padding:10px 22px;
-  margin:6px 8px 6px 0;
-}
+button.pill{display:inline-block;border-radius:999px;background:var(--yellow);color:#000;font-weight:700;border:2px solid #000;padding:10px 22px;margin:6px 8px 6px 0}
 button.pill:hover:not(:disabled){filter:brightness(.95)}
 :focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
 .site{display:flex;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left;background:var(--card);color:var(--ink)}
 .site[aria-pressed=true]{background:var(--blue);color:#fff}
-pre{white-space:pre-wrap;font:inherit}
+pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
 a{color:inherit;font-weight:700}
 li{margin-bottom:10px}
 summary{font-weight:700;cursor:pointer}
-#check-status{overflow-wrap:anywhere}
-#answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
-#report-status{overflow-wrap:anywhere}
-#report-text{overflow-wrap:anywhere}
+#check-status,#report-status,#report-text,#answer-text{overflow-wrap:anywhere}
+#answer-text{white-space:pre-wrap}
+.filename{font-size:.9em;opacity:.85;word-break:break-all}
 </style>
 </head>
 
@@ -68,17 +59,19 @@ summary{font-weight:700;cursor:pointer}
 <p id="msg" role="status"></p>
 <div id="list"></div>
 
-<!-- Gemini-generated report feature -->
 <div class="box">
-<p><b>AI report</b> — once you're happy with the readings above (sample data or your own CSV), generate a written report.</p>
+<p><b>AI report</b>: once you're happy with the readings above (sample data or your own CSV), generate a written report.</p>
 <button id="gen-report-btn" class="pill" type="button">Generate a Report</button>
 <p id="report-status" role="status" aria-live="polite"></p>
 
 <div class="box" id="report-output" hidden>
 <h3>AI-generated report</h3>
 <pre id="report-text"></pre>
+<p class="filename">File names are built from the site name and your CSV name, plus today's date.</p>
+<button id="dl-word" class="pill" type="button">Download as Word (.docx)</button>
+<button id="dl-ppt" class="pill" type="button">Download as PowerPoint (.pptx)</button>
 <button id="dl-pdf" class="pill" type="button">Download as PDF</button>
-<button id="dl-word" class="pill" type="button">Download as Word</button>
+<p id="download-status" role="status" aria-live="polite"></p>
 <p class="note">Report written by AI from the readings above. Review it before sending it to an agency.</p>
 </div>
 </div>
@@ -162,14 +155,23 @@ summary{font-weight:700;cursor:pointer}
 <script>
 "use strict";
 
+const APP_TITLE='Mangrove Light Watch';
+
 let sites=[
   {n:'Example Bay A',b:2.1,c:4.8},
   {n:'Example Estuary B',b:3.0,c:3.2},
   {n:'Example Island C',b:.4,c:.7}
 ],i=0;
 
+let csvName='';
+let lastReportText='';
+
 const $=id=>document.getElementById(id);
 const flag=s=>s.c>=1&&s.c>=s.b*1.3;
+
+// ========================================
+// SITE LIST AND COLOUR CHECK
+// ========================================
 
 function draw(){
   $('list').textContent='';
@@ -196,20 +198,19 @@ function draw(){
 
   const s=sites[i],col=$('colour').value;
 
-  const status=!flag(s)
-    ?'No alert. Keep monitoring.'
-    :col==='white'
-    ?'ALERT: brighter, and white light observed.'
-    :col==='warm'
-    ?'Brighter, but the light seen is warm. Keep monitoring.'
-    :'Possible problem. Colour check needed.';
-
   $('report').textContent=
-    `Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${status}`;
+    `Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\nStatus: ${statusText(s,col)}`;
 
   $('send').disabled=!(flag(s)&&col==='white');
   $('send').style.opacity=$('send').disabled?.45:1;
   $('sent').textContent='';
+}
+
+function statusText(s,col){
+  if(!flag(s))return 'No alert. Keep monitoring.';
+  if(col==='white')return 'ALERT: brighter, and white light observed.';
+  if(col==='warm')return 'Brighter, but the light seen is warm. Keep monitoring.';
+  return 'Possible problem. Colour check needed.';
 }
 
 $('colour').onchange=draw;
@@ -251,12 +252,12 @@ $('file').onchange=async e=>{
     if(rows.length){
       sites=rows;
       i=0;
+      csvName=f.name.replace(/\.csv$/i,'');
       $('colour').value='';
       draw();
       $('msg').textContent=`Loaded ${rows.length} sites from your file.`;
-      // Reset any previous report whenever new data is loaded
       $('report-output').hidden=true;
-      $('report-status').textContent='New data loaded — press "Generate a Report" to analyse it.';
+      $('report-status').textContent='New data loaded. Press "Generate a Report" to analyse it.';
     }else{
       $('msg').textContent='No usable rows. Use the columns site,before,now with numbers.';
     }
@@ -272,7 +273,7 @@ draw();
 // LIVE GEMINI SOURCE CHECK
 // ========================================
 
-const SERVER_URL =
+const SERVER_URL=
   'https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources';
 
 function showSourceError(message){
@@ -324,9 +325,7 @@ $('check-btn').addEventListener('click',async()=>{
   try{
     const response=await fetch(SERVER_URL,{
       method:'POST',
-      headers:{
-        'Content-Type':'application/json'
-      },
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
         urls:[url],
         question:
@@ -342,8 +341,7 @@ $('check-btn').addEventListener('click',async()=>{
       data=JSON.parse(responseText);
     }catch{
       throw new Error(
-        'The Worker returned an invalid response: '+
-        responseText.slice(0,250)
+        'The Worker returned an invalid response: '+responseText.slice(0,250)
       );
     }
 
@@ -379,17 +377,13 @@ $('check-btn').addEventListener('click',async()=>{
         li.append(a);
 
         if(source.status){
-          li.append(
-            document.createTextNode(' · retrieval status: '+source.status)
-          );
+          li.append(document.createTextNode(' · retrieval status: '+source.status));
         }
 
         if(source.retrieved){
-          li.append(
-            document.createTextNode(
-              ' · checked: '+new Date(source.retrieved).toLocaleString()
-            )
-          );
+          li.append(document.createTextNode(
+            ' · checked: '+new Date(source.retrieved).toLocaleString()
+          ));
         }
 
         list.append(li);
@@ -406,9 +400,7 @@ $('check-btn').addEventListener('click',async()=>{
     }
 
     panel.hidden=false;
-
-    status.textContent=
-      'Analysis completed. Review the summary and verify the original webpage.';
+    status.textContent='Analysis completed. Review the summary and verify the original webpage.';
 
   }catch(error){
     console.error('Source check failed:',error);
@@ -429,15 +421,11 @@ $('check-btn').addEventListener('click',async()=>{
 
 
 // ========================================
-// GEMINI-GENERATED REPORT (PDF / Word)
+// GEMINI-GENERATED REPORT
 // ========================================
 
-// Point this at the SAME Worker as above, with a new /api/report route.
-// See worker-report-endpoint.js for the backend code to add.
-const REPORT_SERVER_URL =
+const REPORT_SERVER_URL=
   'https://mangrove-source-checker.codexdeveloper83.workers.dev/api/report';
-
-let lastReportText='';
 
 function showReportError(message){
   $('report-status').textContent=message;
@@ -455,6 +443,7 @@ async function generateReport(){
   status.textContent='Asking Gemini to analyse your night-light readings. This may take a little while.';
   panel.hidden=true;
   $('report-text').textContent='';
+  $('download-status').textContent='';
 
   try{
     const payloadSites=sites.map(s=>({
@@ -466,9 +455,7 @@ async function generateReport(){
 
     const response=await fetch(REPORT_SERVER_URL,{
       method:'POST',
-      headers:{
-        'Content-Type':'application/json'
-      },
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
         sites:payloadSites,
         question:
@@ -484,8 +471,7 @@ async function generateReport(){
       data=JSON.parse(responseText);
     }catch{
       throw new Error(
-        'The Worker returned an invalid response: '+
-        responseText.slice(0,250)
+        'The Worker returned an invalid response: '+responseText.slice(0,250)
       );
     }
 
@@ -504,7 +490,7 @@ async function generateReport(){
     lastReportText=data.report;
     $('report-text').textContent=lastReportText;
     panel.hidden=false;
-    status.textContent='Report generated. Review it, then download as PDF or Word.';
+    status.textContent='Report generated. Choose Word, PowerPoint or PDF to download it.';
 
   }catch(error){
     console.error('Report generation failed:',error);
@@ -525,6 +511,211 @@ async function generateReport(){
 
 $('gen-report-btn').addEventListener('click',generateReport);
 
+
+// ========================================
+// AUTOMATIC FILE NAMES AND DOWNLOADS
+// ========================================
+
+function slugify(text){
+  return String(text)
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-+|-+$/g,'')
+    .slice(0,80) || 'report';
+}
+
+// Name comes from the app title, the CSV name (if any) and today's date.
+// Example: mangrove-light-watch-my-sites-2026-12-23.docx
+function baseFileName(){
+  const title=document.title.split('|')[0].trim()||APP_TITLE;
+  const date=new Date().toISOString().slice(0,10);
+  const parts=[title];
+  if(csvName)parts.push(csvName);
+  parts.push('report',date);
+  return slugify(parts.join(' '));
+}
+
+function saveBlob(blob,fileName){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function setDownloadStatus(message,isError){
+  const p=$('download-status');
+  p.textContent=message;
+  p.setAttribute('aria-live',isError?'assertive':'polite');
+}
+
+function reportLines(){
+  const today=new Date().toLocaleDateString();
+  const lines=[
+    {text:APP_TITLE+' — Report',bold:true,size:32},
+    {text:'Date: '+today},
+    {text:''},
+    {text:'AI-generated summary',bold:true,size:26}
+  ];
+  lastReportText.split(/\r?\n/).forEach(t=>lines.push({text:t}));
+  lines.push({text:''});
+  lines.push({text:'Site readings',bold:true,size:26});
+  sites.forEach(s=>{
+    lines.push({text:`${s.n}: before ${s.b}, now ${s.c} nW/cm²/sr. ${statusText(s,'')}`});
+  });
+  lines.push({text:''});
+  lines.push({
+    text:'Note: this is a student prototype. Readings are satellite-derived, and a flag means investigate, not proven damage. Review before sending to any agency.',
+    size:18
+  });
+  return lines;
+}
+
+function xmlEscape(t){
+  return String(t)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// Builds a real .docx file (a zipped set of Word XML parts)
+async function buildDocx(lines){
+  if(typeof JSZip==='undefined')throw new Error('Word library did not load.');
+
+  const body=lines.map(l=>{
+    const size=l.size||22;
+    const bold=l.bold?'<w:b/>':'';
+    return `<w:p><w:r><w:rPr>${bold}<w:sz w:val="${size}"/></w:rPr>`+
+      `<w:t xml:space="preserve">${xmlEscape(l.text)}</w:t></w:r></w:p>`;
+  }).join('');
+
+  const zip=new JSZip();
+
+  zip.file('[Content_Types].xml',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+    '</Types>'
+  );
+
+  zip.folder('_rels').file('.rels',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'+
+    '</Relationships>'
+  );
+
+  zip.folder('word').file('document.xml',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    '<w:body>'+body+
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'+
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>'+
+    '</w:sectPr></w:body></w:document>'
+  );
+
+  return zip.generateAsync({
+    type:'blob',
+    mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  });
+}
+
+// Builds a PowerPoint deck: title, one slide per site, report text, notes
+async function buildPptx(fileName){
+  if(typeof PptxGenJS==='undefined')throw new Error('PowerPoint library did not load.');
+
+  const pres=new PptxGenJS();
+  pres.layout='LAYOUT_WIDE';
+  pres.title=APP_TITLE;
+  const date=new Date().toLocaleDateString();
+
+  const first=pres.addSlide();
+  first.background={color:'0057FF'};
+  first.addText(APP_TITLE,{x:0.7,y:2.0,w:12,h:1.3,fontFace:'Arial',fontSize:44,bold:true,color:'FFD60A'});
+  first.addText('Night-light report · '+date,{x:0.7,y:3.4,w:12,h:0.6,fontFace:'Arial',fontSize:20,color:'FFFFFF'});
+
+  sites.forEach(s=>{
+    const slide=pres.addSlide();
+    slide.background={color:'EEF5FF'};
+    slide.addText(s.n,{x:0.7,y:0.5,w:12,h:0.9,fontFace:'Arial',fontSize:30,bold:true,color:'062A66'});
+    slide.addText(
+      [
+        {text:`Before: ${s.b} nW/cm²/sr`,options:{breakLine:true}},
+        {text:`Now: ${s.c} nW/cm²/sr`,options:{breakLine:true}},
+        {text:flag(s)?'Flagged: at least 30% brighter and at least 1 nW/cm²/sr':'Not flagged',options:{breakLine:true}},
+        {text:statusText(s,'')}
+      ],
+      {x:0.7,y:1.7,w:12,h:4.5,fontFace:'Arial',fontSize:20,color:'062A66',valign:'top',paraSpaceAfter:12}
+    );
+  });
+
+  // Split the AI report into slides of about 700 characters each
+  const chunks=[];
+  let current='';
+  lastReportText.split(/\r?\n/).forEach(line=>{
+    if((current+'\n'+line).length>700){
+      chunks.push(current.trim());
+      current=line;
+    }else{
+      current+='\n'+line;
+    }
+  });
+  if(current.trim())chunks.push(current.trim());
+
+  chunks.forEach((text,n)=>{
+    const slide=pres.addSlide();
+    slide.background={color:'FFFFFF'};
+    slide.addText(
+      n===0?'AI-generated report':'AI-generated report (cont.)',
+      {x:0.7,y:0.5,w:12,h:0.8,fontFace:'Arial',fontSize:28,bold:true,color:'0057FF'}
+    );
+    slide.addText(text,{x:0.7,y:1.5,w:12,h:5,fontFace:'Arial',fontSize:18,color:'062A66',valign:'top'});
+  });
+
+  const last=pres.addSlide();
+  last.background={color:'FFD60A'};
+  last.addText('Review before sending',{x:0.7,y:2.2,w:12,h:1,fontFace:'Arial',fontSize:34,bold:true,color:'062A66'});
+  last.addText(
+    'Student prototype. Readings are satellite-derived, and a flag means investigate, not proven damage. Check the sources and confirm light colour on site before any agency is contacted.',
+    {x:0.7,y:3.4,w:12,h:2,fontFace:'Arial',fontSize:20,color:'062A66'}
+  );
+
+  await pres.writeFile({fileName});
+}
+
+$('dl-word').addEventListener('click',async()=>{
+  if(!lastReportText)return;
+  try{
+    const fileName=baseFileName()+'.docx';
+    const blob=await buildDocx(reportLines());
+    saveBlob(blob,fileName);
+    setDownloadStatus('Downloaded '+fileName+'.',false);
+  }catch(error){
+    console.error('Word export failed:',error);
+    setDownloadStatus('Could not create the Word file: '+error.message,true);
+  }
+});
+
+$('dl-ppt').addEventListener('click',async()=>{
+  if(!lastReportText)return;
+  try{
+    const fileName=baseFileName()+'.pptx';
+    await buildPptx(fileName);
+    setDownloadStatus('Downloaded '+fileName+'.',false);
+  }catch(error){
+    console.error('PowerPoint export failed:',error);
+    setDownloadStatus('Could not create the PowerPoint file: '+error.message,true);
+  }
+});
+
 $('dl-pdf').addEventListener('click',()=>{
   if(!lastReportText)return;
 
@@ -538,7 +729,7 @@ $('dl-pdf').addEventListener('click',()=>{
 
     doc.setFont('helvetica');
     doc.setFontSize(16);
-    doc.text('Mangrove Light Watch — Report',margin,20);
+    doc.text(APP_TITLE+' — Report',margin,20);
     doc.setFontSize(11);
 
     let y=32;
@@ -553,41 +744,13 @@ $('dl-pdf').addEventListener('click',()=>{
       y+=lineHeight;
     });
 
-    doc.save('mangrove-light-report.pdf');
+    const fileName=baseFileName()+'.pdf';
+    doc.save(fileName);
+    setDownloadStatus('Downloaded '+fileName+'.',false);
   }catch(error){
     console.error('PDF generation failed:',error);
-    showReportError('Could not create the PDF. Try downloading as Word instead.');
+    setDownloadStatus('Could not create the PDF. Try Word or PowerPoint instead.',true);
   }
-});
-
-$('dl-word').addEventListener('click',()=>{
-  if(!lastReportText)return;
-
-  const escaped=lastReportText
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;');
-
-  const htmlBody=
-    `<h2 style="font-family:Arial,sans-serif;">Mangrove Light Watch — Report</h2>`+
-    `<pre style="font-family:Arial,sans-serif;font-size:11pt;white-space:pre-wrap;">${escaped}</pre>`;
-
-  const wordDoc=
-    `<html xmlns:o='urn:schemas-microsoft-com:office:office' `+
-    `xmlns:w='urn:schemas-microsoft-com:office:word' `+
-    `xmlns='http://www.w3.org/TR/REC-html40'>`+
-    `<head><meta charset='utf-8'><title>Report</title></head>`+
-    `<body>${htmlBody}</body></html>`;
-
-  const blob=new Blob(['\ufeff',wordDoc],{type:'application/msword'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='mangrove-light-report.doc';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 });
 </script>
 </body>
