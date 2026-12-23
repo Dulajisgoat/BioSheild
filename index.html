@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mangrove Light Watch | Landing page</title>
-<meta name="claude:search" content="A landing page and prototype that screens night-light readings near mangrove coasts and drafts alert reports for marine agencies. Includes sample data, CSV upload and an explanation of the API key, in bright blue and yellow.">
+<meta name="claude:search" content="A landing page for Mangrove Light Watch, which screens night-light readings near mangrove coasts. Explains how the app flags brighter sites, how Gemini writes a report that can be downloaded as PDF or Word, and how to try the demo in the app. In bright blue and yellow.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
@@ -59,6 +59,11 @@ footer h2{color:var(--yellow);margin-top:0}
 .hero-img{border-radius:24px;overflow:hidden;background:#041638;min-height:320px;display:grid;place-items:center}
 .hero-img img{width:100%;height:auto;display:block}
 .pill{display:inline-block;padding:8px 18px;border-radius:999px;background:var(--yellow);color:#062a66;border:2px solid var(--yellow);font-weight:700;text-decoration:none}
+/* Yellow pill buttons with black text, used for app links */
+.app-pill{display:inline-block;border-radius:999px;background:var(--yellow);color:#000;font-weight:700;border:2px solid #000;padding:10px 22px;margin:6px 8px 6px 0;text-decoration:none}
+.app-pill:hover{filter:brightness(.95)}
+.steps-box li{margin-bottom:12px}
+pre.sample{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:14px;overflow-x:auto}
 #check-status{overflow-wrap:anywhere}
 #answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
 #source-list{overflow-wrap:anywhere}
@@ -71,7 +76,7 @@ nav .pill{color:#062a66}
 
 /* Touch screens: finger-sized targets */
 @media(pointer:coarse){
-  button,select,input,.cta,summary{min-height:44px}
+  button,select,input,.cta,.app-pill,summary{min-height:44px}
   nav a{display:inline-flex;align-items:center;min-height:44px}
   summary{line-height:44px}
 }
@@ -93,7 +98,7 @@ nav .pill{color:#062a66}
 @media(max-width:520px){
   h1{font-size:clamp(2.4rem,13vw,3.4rem)}
   .hero p{font-size:1.1rem}
-  .hero .cta,#copy,#send,#check-btn,#colour,#file{display:block;width:100%;margin:8px 0 0;text-align:center}
+  .hero .cta,.app-pill,#copy,#send,#check-btn,#colour,#file{display:block;width:100%;margin:8px 0 0;text-align:center}
   .box{padding:14px}
 }
 
@@ -118,8 +123,9 @@ nav .pill{color:#062a66}
 <b>Mangrove Light Watch</b>
 <a href="#agencies">For agencies</a>
 <a href="#how">How it works</a>
-<a href="#api">API key</a>
+<a href="#report">Gemini report</a>
 <a href="#try">Demo</a>
+<a href="#api">API key</a>
 <a class="pill" href="/app">Open app</a>
 </nav>
 
@@ -158,7 +164,7 @@ nav .pill{color:#062a66}
 
 <div class="box">
 <h3>Act on a short report</h3>
-<p>The report gives the site, both readings and the status. The agency can then inspect, and ask for lamps to be shielded, pointed down, dimmed or switched to amber.</p>
+<p>Gemini turns the readings into a short report with the site, both readings and the status. You can download it as PDF or Word, and the agency can then inspect and ask for lamps to be shielded, pointed down, dimmed or switched to amber.</p>
 </div>
 </div>
 </div>
@@ -169,18 +175,51 @@ nav .pill{color:#062a66}
 <h2 id="how">How everything works</h2>
 <ol>
 <li><b>Collect.</b> Download night-light readings for a mangrove area, from an earlier period and a recent one.</li>
-<li><b>Load.</b> Upload them as a CSV. The file is read inside your browser and is not uploaded to a server.</li>
+<li><b>Load.</b> Upload them as a CSV in the app. The file is read inside your browser. Readings are only sent to our server when you press Generate a Report.</li>
 <li><b>Compare.</b> A site is flagged if it is at least 30% brighter than before and reads at least 1 nW/cm²/sr. This is our starting rule, not a scientific standard.</li>
 <li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
-<li><b>Report.</b> A flagged site with confirmed white light becomes a short report you can copy and share.</li>
+<li><b>Report.</b> Gemini writes a short report from the readings, which you can download as PDF or Word.</li>
 </ol>
 </div>
 </section>
 
 <section>
 <div class="w">
-<h2 id="try">Night light readings</h2>
-<p>Choose a site, or upload your own CSV with the columns <b>site,before,now</b> (brightness in nW/cm²/sr).</p>
+<h2 id="report">The Gemini report</h2>
+<p>The Gemini report is made in the app, not on this page. Gemini needs the app’s server and secret API key to work, so the report button only works after you open the app.</p>
+
+<div class="box">
+<h3>Open the app to make a report</h3>
+<p>In the app you can load the sample readings, upload your own CSV, check the colour, and then press <b>Generate a Report</b>.</p>
+<a class="app-pill" href="/app">Open the app</a>
+</div>
+
+<div class="box steps-box">
+<h3>How the report works</h3>
+<ol>
+<li><b>You load readings.</b> Use the sample sites or upload a CSV with the columns <b>site,before,now</b>.</li>
+<li><b>The app checks them.</b> Each site is marked as brighter or not, using the 30% and 1 nW/cm²/sr rule.</li>
+<li><b>You press Generate a Report.</b> The app sends the site names, both readings and the flag for each site to our server.</li>
+<li><b>The server asks Gemini.</b> The server adds the secret API key and asks Gemini to write a short, plain-English report with next steps.</li>
+<li><b>You review and download.</b> The report appears in the app. Check it, then download it as a PDF or a Word file.</li>
+</ol>
+<p class="note">The report is a draft written by AI. Check it against the readings and the colour check before you send it to anyone.</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="w">
+<h2 id="try">Try the demo</h2>
+<p>You can test everything with the sample data before using your own readings. Open the app to get the demo, or try the sample sites below.</p>
+
+<a class="app-pill" href="/app">Get the demo in the app</a>
+
+<p>Your own CSV should look like this:</p>
+<pre class="sample">site,before,now
+Example Bay A,2.1,4.8
+Example Estuary B,3.0,3.2
+Example Island C,0.4,0.7</pre>
 
 <input type="file" id="file" accept=".csv" aria-label="Upload CSV">
 <p id="msg" role="status"></p>
@@ -207,13 +246,13 @@ nav .pill{color:#062a66}
 <section>
 <div class="w">
 <h2 id="api">What the API key does</h2>
-<p>An API key is like a private password that lets our server use Google’s Gemini AI. It is used only for the source check below. The readings, flags and reports work without it.</p>
+<p>An API key is like a private password that lets our server use Google’s Gemini AI. It is used for the source check and the Gemini report in the app. The readings, flags and colour check work without it.</p>
 
 <ol>
-<li>You paste a source page’s link and press the button.</li>
-<li>The website sends the link and a question to our server.</li>
-<li>The server adds the secret API key and asks Gemini to read the page.</li>
-<li>The server sends back a summary and a source list for you to check.</li>
+<li>You paste a source page’s link and press the button, or press Generate a Report in the app.</li>
+<li>The website sends the link or readings and a question to our server.</li>
+<li>The server adds the secret API key and asks Gemini to read the page or write the report.</li>
+<li>The server sends back a summary, a source list or a report for you to check.</li>
 </ol>
 
 <p class="note">The key is never written in this web page, because anyone could view the code, copy it and use it at our expense. It belongs in a private setting on the server, such as an environment variable.</p>
@@ -288,6 +327,26 @@ autocomplete="url"
 <summary>How precise is it?</summary>
 <p>Black Marble pixels are about 500 m across, so it finds an area, not a single lamp. Clouds, moonlight and boats can affect readings.</p>
 </details>
+
+<details class="box">
+<summary>Do I need to open the app to make a Gemini report?</summary>
+<p>Yes. The report button and the server connection live in the app. This landing page only explains the process and lets you check the sample data.</p>
+</details>
+
+<details class="box">
+<summary>What does Gemini do with my CSV?</summary>
+<p>Gemini does not read the file itself. When you press Generate a Report in the app, the site names, readings and flags are sent to our server, which asks Gemini to write a short report. The prototype server does not save them. The report is a draft, so check it before you send it anywhere.</p>
+</details>
+
+<details class="box">
+<summary>Can I download the report?</summary>
+<p>Yes, as a PDF or as a Word file, from the app. You can edit the Word file before sharing it.</p>
+</details>
+
+<details class="box">
+<summary>Can Gemini make a report without the API key?</summary>
+<p>No. The report needs the API key on the server. The readings, flags and colour check still work without it.</p>
+</details>
 </div>
 </section>
 
@@ -296,7 +355,7 @@ autocomplete="url"
 <script>
 "use strict";
 
-// Cloudflare Worker endpoint.
+// Cloudflare Worker endpoint for the live source check.
 // Do not put Gemini or Supabase secrets in this HTML.
 const SERVER_URL =
   "https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources";
@@ -407,7 +466,7 @@ $("file").onchange = async e => {
       $("colour").value = "";
       draw();
       $("msg").textContent =
-        `Loaded ${rows.length} sites from your file.`;
+        `Loaded ${rows.length} sites from your file. To make a Gemini report, open the app.`;
     } else {
       $("msg").textContent =
         "No usable rows. Use the columns site,before,now with numbers.";
