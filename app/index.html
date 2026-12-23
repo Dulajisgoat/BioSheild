@@ -288,13 +288,13 @@ Report written by AI from the readings above. Review it before sending it to an 
 <li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
 <li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
 <li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
-<li><a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data, used by the threat scan.</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data. These detections are not measurements of light pollution.</li>
 </ul>
 
 <h2>Live threat scan</h2>
 
 <p>
-Press the button to have Gemini search environmental sources and check satellite hotspot data for the selected site. Optionally paste one specific page below.
+Press the button to search environmental sources using Tavily and analyse the results with Groq AI. The scan can also check NASA FIRMS satellite fire and thermal hotspot data near the selected site's coordinates. Optionally paste one specific page below.
 </p>
 
 <input
@@ -307,14 +307,14 @@ autocomplete="url"
 >
 
 <p>
-<button id="check-btn" type="button">Check with Gemini</button>
+<button id="check-btn" type="button">Run threat scan</button>
 </p>
 
 <p id="check-status" role="status" aria-live="polite"></p>
 
 <div class="box" id="live-answer" hidden>
 
-<h3>Gemini threat findings</h3>
+<h3>AI threat findings</h3>
 
 <p id="answer-text"></p>
 
@@ -323,7 +323,7 @@ autocomplete="url"
 <ul id="source-list"></ul>
 
 <p class="note">
-Findings written by AI from available search results and satellite hotspot data. Check the sources before acting on this.
+Findings are AI-generated from available search results and satellite hotspot data. FIRMS detects fire and thermal anomalies; it does not directly measure night-light pollution. Check the sources before acting on this information.
 </p>
 
 </div>
@@ -347,7 +347,14 @@ Artificial light can change the behaviour of coastal animals, such as turtle hat
 <details class="box">
 <summary>Is it real time?</summary>
 <p>
-Night-light readings use data you load yourself. The threat scan makes live calls to Gemini and NASA FIRMS when those services are available.
+Night-light readings use data you load yourself. The threat scan makes live calls to Tavily, Groq AI and NASA FIRMS when those services are available.
+</p>
+</details>
+
+<details class="box">
+<summary>What does NASA FIRMS detect?</summary>
+<p>
+NASA FIRMS provides satellite fire and thermal hotspot information. It can provide extra context near a selected site, but it does not measure artificial light pollution or prove that a mangrove area has been damaged.
 </p>
 </details>
 
@@ -390,6 +397,10 @@ let csvName = "";
 let lastReportText = "";
 let lastThreatScan = null;
 
+// Changes whenever readings or colour observations change.
+// This prevents an older AI response from being used with newer data.
+let dataRevision = 0;
+
 // ========================================
 // HELPERS
 // ========================================
@@ -420,6 +431,7 @@ function statusText(s, colour) {
 }
 
 function invalidateReport() {
+  dataRevision++;
   lastReportText = "";
   $("report-output").hidden = true;
   $("report-status").textContent = "Data changed. Generate a new report.";
@@ -429,10 +441,6 @@ function invalidateThreatScan() {
   lastThreatScan = null;
   $("live-answer").hidden = true;
   $("check-status").textContent = "";
-}
-
-function escapeHTMLText(value) {
-  return String(value ?? "");
 }
 
 function validCoordinates(lat, lon) {
@@ -475,8 +483,6 @@ function draw() {
 
       i = k;
 
-      $("colour").value = sites[i].colour || "";
-
       invalidateThreatScan();
       invalidateReport();
 
@@ -506,7 +512,9 @@ function draw() {
 $("colour").addEventListener("change", () => {
   sites[i].colour = $("colour").value;
 
+  invalidateThreatScan();
   invalidateReport();
+
   draw();
 });
 
@@ -703,38 +711,60 @@ draw();
 // ========================================
 
 async function postJSON(url, payload) {
-  const response = await fetch(url, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(payload)
-  });
-
-  const responseText = await response.text();
-
-  let data;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 90000);
 
   try {
-    data = JSON.parse(responseText);
-  } catch {
-    throw new Error(
-      "The Worker returned an invalid response: " +
-      responseText.slice(0,250)
-    );
-  }
+    const response = await fetch(url, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload),
+      signal:controller.signal
+    });
 
-  if (!response.ok) {
-    throw new Error(
-      `Server error ${response.status}: ` +
-      (data.error || data.message || "Unknown server error") +
-      (data.details ? " — " + data.details : "")
-    );
-  }
+    const responseText = await response.text();
 
-  return data;
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        "The Worker returned an invalid response: " +
+        responseText.slice(0,250)
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `Server error ${response.status}: ` +
+        (data.error || data.message || "Unknown server error") +
+        (data.details ? " — " + data.details : "")
+      );
+    }
+
+    return data;
+
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error("The request took too long. Please try again.");
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Could not connect to the Worker. Check that it is deployed and that CORS allows https://thebionex.pages.dev."
+      );
+    }
+
+    throw error;
+
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 // ========================================
-// LIVE GEMINI THREAT SCAN
+// LIVE GROQ + TAVILY THREAT SCAN
 // ========================================
 
 function showSourceError(message) {
@@ -750,6 +780,7 @@ $("check-btn").addEventListener("click", async () => {
 
   const selectedIndex = i;
   const site = sites[selectedIndex];
+  const requestRevision = dataRevision;
 
   status.textContent = "";
   panel.hidden = true;
@@ -790,8 +821,8 @@ $("check-btn").addEventListener("click", async () => {
   button.textContent = "Scanning...";
 
   status.textContent =
-    `Asking Gemini to search environmental sources` +
-    (site.lat !== null ? ` and check satellite data near ${site.n}` : "") +
+    `Searching environmental sources with Tavily and analysing them with Groq AI` +
+    (site.lat !== null ? `, with a NASA FIRMS hotspot check near ${site.n}` : "") +
     ". This may take a little while.";
 
   try {
@@ -812,10 +843,14 @@ $("check-btn").addEventListener("click", async () => {
       throw new Error("The server responded, but no report was returned.");
     }
 
-    // Do not attach results to another site if the user switched sites.
-    if (i !== selectedIndex || sites[i] !== site) {
+    // Discard the result if the user changed sites or readings during the scan.
+    if (
+      i !== selectedIndex ||
+      sites[i] !== site ||
+      dataRevision !== requestRevision
+    ) {
       status.textContent =
-        "The scan finished, but the selected site changed. Run the scan again for the current site.";
+        "The scan finished, but your site data changed while it was running. Run the scan again.";
       return;
     }
 
@@ -831,7 +866,6 @@ $("check-btn").addEventListener("click", async () => {
     $("answer-text").textContent = data.report;
 
     const list = $("source-list");
-
     list.textContent = "";
 
     sources.forEach(source => {
@@ -852,6 +886,13 @@ $("check-btn").addEventListener("click", async () => {
 
         li.append(a);
         list.append(li);
+
+        if (source.snippet) {
+          const description = document.createElement("p");
+          description.textContent = source.snippet;
+          li.append(description);
+        }
+
       } catch {
         // Ignore invalid source URLs.
       }
@@ -865,9 +906,19 @@ $("check-btn").addEventListener("click", async () => {
 
     panel.hidden = false;
 
-    status.textContent = data.warning
-      ? "Scan completed with a warning: " + data.warning
-      : "Scan completed. Review the findings and sources below.";
+    const warnings = [
+      data.warning,
+      data.searchWarning,
+      data.saveWarning
+    ].filter(Boolean);
+
+    if (warnings.length) {
+      status.textContent =
+        "Scan completed, but there were warnings: " + warnings.join(" ");
+    } else {
+      status.textContent =
+        "Scan completed. Review the findings and sources below.";
+    }
 
     invalidateReport();
 
@@ -880,12 +931,12 @@ $("check-btn").addEventListener("click", async () => {
 
   } finally {
     button.disabled = false;
-    button.textContent = "Check with Gemini";
+    button.textContent = "Run threat scan";
   }
 });
 
 // ========================================
-// AI REPORT
+// AI REPORT — GROQ
 // ========================================
 
 function showReportError(message) {
@@ -900,12 +951,13 @@ async function generateReport() {
 
   const selectedSites = sites.map(s => ({...s}));
   const scan = lastThreatScan;
+  const requestRevision = dataRevision;
 
   button.disabled = true;
   button.textContent = "Generating...";
 
   status.textContent =
-    "Asking Gemini to analyse your night-light readings. This may take a little while.";
+    "Asking Groq AI to analyse your night-light readings. This may take a little while.";
 
   panel.hidden = true;
   $("report-text").textContent = "";
@@ -927,15 +979,21 @@ async function generateReport() {
       "For each flagged site, explain the prototype rule: at least 30% brighter than before and at least 1 nW/cm2/sr. " +
       "Include the manual colour observation for each site. Clearly distinguish observations from assumptions. " +
       "Recommend checking the location and satellite data, and if white or blue-white light is confirmed, suggest shielding, re-aiming, dimming or switching to amber lighting. " +
-      "Do not claim that a satellite reading proves ecological damage. Keep it readable for a non-specialist.";
+      "Do not claim that a satellite reading proves ecological damage. Keep it readable for a non-specialist. " +
+      "Explain that the brightness threshold is an experimental prototype rule, not an established scientific standard.";
 
-    if (scan && scan.siteIndex === i && scan.siteName === sites[i].n) {
+    if (
+      scan &&
+      scan.siteIndex === i &&
+      scan.siteName === sites[i].n
+    ) {
       question +=
         "\n\nRelevant threat scan for " + scan.siteName + ":\n" +
         scan.report +
         "\n\nSources:\n" +
         scan.sources.map(s => `- ${s.name || s.url}: ${s.url}`).join("\n") +
-        "\n\nClearly identify these as AI-generated external findings and do not present them as verified measurements.";
+        "\n\nClearly identify these as AI-generated external findings and do not present them as verified measurements. " +
+        "NASA FIRMS data represents fire or thermal hotspot detections, not direct measurements of artificial light pollution.";
     }
 
     const data = await postJSON(REPORT_SERVER_URL, {
@@ -947,13 +1005,24 @@ async function generateReport() {
       throw new Error("The server responded, but no report was returned.");
     }
 
+    // Do not show a report generated from old data.
+    if (dataRevision !== requestRevision) {
+      status.textContent =
+        "Your readings changed while the report was being generated. Please generate a new report.";
+      return;
+    }
+
     lastReportText = data.report;
 
     $("report-text").textContent = lastReportText;
     panel.hidden = false;
 
     status.textContent =
-      "Report generated. Choose Word, PowerPoint or PDF to download it.";
+      "Report generated successfully. Choose Word, PowerPoint or PDF to download it.";
+
+    if (data.saveWarning) {
+      status.textContent += " Note: " + data.saveWarning;
+    }
 
   } catch (error) {
     console.error("Report generation failed:",error);
@@ -1045,7 +1114,7 @@ function reportLines() {
 
   lines.push({
     text:
-      "Note: this is a student prototype. The brightness threshold is an experimental rule, not a scientific standard. A flag means investigate, not proven damage. Review all findings before contacting any agency.",
+      "Note: this is a student prototype. The brightness threshold is an experimental rule, not a scientific standard. NASA FIRMS provides fire and thermal hotspot information, not direct light-pollution measurements. A flag means investigate, not proven damage. Review all findings before contacting any agency.",
     size:18
   });
 
@@ -1262,7 +1331,7 @@ async function buildPptx(fileName) {
   });
 
   last.addText(
-    "Student prototype. The brightness threshold is experimental. Review the sources and confirm light colour before any agency is contacted.",
+    "Student prototype. The brightness threshold is experimental. NASA FIRMS detects fire and thermal hotspots, not light pollution. Review the sources and confirm light colour before any agency is contacted.",
     {
       x:0.7,y:3.4,w:12,h:2,
       fontFace:"Arial",fontSize:20,color:"062A66"
