@@ -23,8 +23,8 @@ nav b{margin-right:auto;font:1.25rem Marcellus,Georgia,serif}
 nav a{color:inherit;text-decoration:none;font-size:.95rem}
 .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:56px;align-items:center;padding-top:64px}
 .hero p{font-size:1.2rem;opacity:.85;max-width:32em}
-.hero-img{min-height:360px;border-radius:200px 200px 16px 16px;overflow:hidden;background:radial-gradient(circle at 68% 30%,var(--stone) 0 22px,transparent 23px),linear-gradient(#262926 40%,#5C7A67)}
-.hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-img{display:flex;justify-content:center}
+.hero-img img{display:block;width:100%;max-width:380px;height:auto;border-radius:16px}
 section{padding:88px 20px}
 section:nth-of-type(even){background:var(--paper)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:32px}
@@ -55,7 +55,7 @@ pre.sample{background:var(--bark);color:var(--stone);border-radius:14px;padding:
 a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 .note{border-left:3px solid var(--sage);padding:4px 16px;font-size:.95rem}
 #answer-text{white-space:pre-wrap}#answer-text,#source-list,#check-status{overflow-wrap:anywhere}
-@media(max-width:700px){section{padding:56px 18px}.hero{padding-top:32px;gap:32px}.hero-img{min-height:260px}nav b{flex-basis:100%}.box{padding:20px}}
+@media(max-width:700px){section{padding:56px 18px}.hero{padding-top:32px;gap:32px}nav b{flex-basis:100%}.box{padding:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -82,7 +82,7 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 </div>
 
 <div class="hero-img">
-<img src="./Mangrove Light Watch _ Landing page_files/main.png" alt="Night view of a mangrove coast" onerror="this.remove()">
+<img src="images/main.png" alt="Night view of a mangrove coast" width="380" height="380">
 </div>
 </div>
 </div>
@@ -684,5 +684,5 @@ $("check-btn").addEventListener("click",async () => {
 });
 </script>
 
-</body><
-<html>
+</body>
+</html>
