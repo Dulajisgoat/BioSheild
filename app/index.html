@@ -1,2265 +1,717 @@
-<!doctype html>
+ 
+```html
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0057ff">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f8f2">
+<title>Mangrove Light Watch | App</title>
+<meta name="description" content="Monitor changes in night-time light near mangrove coastlines.">
 
-<title>Mangrove Light Watch | Monitoring App</title>
-
-<meta name="description" content="Monitor changes in night-time brightness near mangrove coasts, research possible environmental concerns and prepare reports for relevant agencies.">
-
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root{
-  color-scheme:light;
-  --blue:#0057ff;
-  --yellow:#ffd60a;
-  --bg:#eef5ff;
-  --card:#fff;
-  --ink:#062a66;
-  --muted:#55709b;
-  --line:#c9d9f5;
-  --green:#087b51;
-  --red:#b42318;
-  --shadow:0 12px 35px rgba(0,45,130,.08);
+:root {
+  --bg: #f4f8f2;
+  --surface: #ffffff;
+  --surface-soft: #edf4e9;
+  --green: #286b45;
+  --green-dark: #174b32;
+  --green-light: #dcebdc;
+  --text: #20352a;
+  --muted: #748477;
+  --border: #e1e9df;
+  --warning: #d28a36;
+  --red: #c65d52;
+  --shadow: 0 8px 28px rgba(37, 77, 49, .055);
 }
 
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#041638;
-  --card:#0a2458;
-  --ink:#eaf2ff;
-  --muted:#a9bfdf;
-  --line:#24477c;
-  --green:#65d6a6;
-  --red:#ff8c84;
-  --shadow:0 12px 35px rgba(0,0,0,.2);
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
 }
 
-*{box-sizing:border-box}
-
-html{
-  scroll-behavior:smooth;
-  scroll-padding-top:90px;
-  -webkit-text-size-adjust:100%;
+button, input, select {
+  font: inherit;
 }
 
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;
+button {
+  cursor: pointer;
 }
 
-button,input,select,textarea{
-  font:inherit;
+header {
+  height: 76px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,.9);
+  border-bottom: 1px solid var(--border);
 }
 
-button,a,input,select,textarea{
-  -webkit-tap-highlight-color:transparent;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-a{color:var(--blue);font-weight:700}
-
-button{
-  cursor:pointer;
+.logo {
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  color: white;
+  font-size: 20px;
 }
 
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
+.brand-name {
+  font-family: Manrope, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
 }
 
-:focus-visible{
-  outline:3px solid #ff8a00;
-  outline-offset:3px;
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
 }
 
-h1,h2,h3,h4{
-  font-family:'Bricolage Grotesque',system-ui,sans-serif;
-  line-height:1.12;
-  margin:0 0 12px;
-  overflow-wrap:anywhere;
+.header-status {
+  color: var(--green);
+  background: var(--green-light);
+  border-radius: 30px;
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-h1{font-size:clamp(2.2rem,8vw,4rem)}
-h2{font-size:clamp(1.7rem,5vw,2.5rem)}
-h3{font-size:1.25rem}
-
-p{margin:8px 0 14px}
-
-small,.muted{color:var(--muted)}
-
-.container{
-  width:min(1120px,100% - 32px);
-  margin:auto;
+main {
+  width: min(1160px, 90%);
+  margin: 42px auto 80px;
 }
 
-.topbar{
-  position:sticky;
-  top:0;
-  z-index:20;
-  background:var(--blue);
-  color:#fff;
-  border-bottom:1px solid rgba(255,255,255,.2);
+.intro {
+  margin-bottom: 30px;
 }
 
-.nav{
-  min-height:68px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  flex-wrap:wrap;
-  padding:10px 0;
+.eyebrow {
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.brand{
-  color:var(--yellow);
-  font:800 1.1rem 'Bricolage Grotesque',sans-serif;
-  text-decoration:none;
+h1, h2, h3 {
+  font-family: Manrope, sans-serif;
 }
 
-.nav-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  align-items:center;
+h1 {
+  font-size: clamp(29px, 4vw, 42px);
+  letter-spacing: -1.6px;
+  margin: 10px 0;
 }
 
-.nav a{
-  color:#fff;
-  text-decoration:none;
-  font-size:.9rem;
+.intro p {
+  color: var(--muted);
+  max-width: 650px;
+  line-height: 1.7;
+  font-size: 14px;
 }
 
-.nav button{
-  background:transparent;
-  color:#fff;
-  border:1px solid #ffffff66;
-  border-radius:8px;
-  padding:8px 12px;
+.section-title {
+  font-size: 17px;
+  margin: 0 0 17px;
 }
 
-.hero{
-  padding:38px 0 26px;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 25px;
 }
 
-.hero-panel{
-  background:var(--blue);
-  color:#fff;
-  border-radius:22px;
-  padding:clamp(22px,5vw,48px);
-  position:relative;
-  overflow:hidden;
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 21px;
+  box-shadow: var(--shadow);
 }
 
-.hero-panel h1{color:var(--yellow);max-width:780px}
-.hero-panel p{max-width:690px;font-size:1.1rem}
-
-.hero-meta{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:20px;
+.metric-label {
+  font-size: 12px;
+  color: var(--muted);
 }
 
-.tag{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  border:1px solid #ffffff66;
-  border-radius:999px;
-  padding:6px 12px;
-  font-size:.85rem;
+.metric-value {
+  font-family: Manrope, sans-serif;
+  font-weight: 800;
+  font-size: 29px;
+  margin: 12px 0 5px;
 }
 
-.section{
-  padding:26px 0;
+.metric-note {
+  color: var(--muted);
+  font-size: 11px;
 }
 
-.section-heading{
-  display:flex;
-  align-items:flex-end;
-  justify-content:space-between;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
 }
 
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
-  gap:14px;
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
 }
 
-.grid.two{
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));
+.panel-header h2 {
+  font-size: 17px;
+  margin: 0;
 }
 
-.box{
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:18px;
-  box-shadow:var(--shadow);
-  min-width:0;
+.tag {
+  font-size: 11px;
+  color: var(--green);
+  background: var(--green-light);
+  padding: 6px 10px;
+  border-radius: 30px;
+  font-weight: 700;
 }
 
-.box.flat{box-shadow:none}
-
-.stat{
-  font:800 clamp(1.7rem,5vw,2.5rem) 'Bricolage Grotesque',sans-serif;
-  color:var(--blue);
-  margin:8px 0;
+.upload-area {
+  background: #f8fbf6;
+  border: 1.5px dashed #b9cdb9;
+  border-radius: 12px;
+  padding: 32px 15px;
+  text-align: center;
 }
 
-.stat-label{
-  font-size:.9rem;
-  color:var(--muted);
+.upload-area p {
+  font-size: 13px;
+  color: var(--muted);
 }
 
-label{
-  display:block;
-  font-weight:700;
-  margin-bottom:6px;
+.upload-area input {
+  max-width: 100%;
+  margin-top: 10px;
 }
 
-input,select,textarea{
-  width:100%;
-  min-width:0;
-  background:var(--bg);
-  color:var(--ink);
-  border:1.5px solid var(--line);
-  border-radius:9px;
-  padding:11px 12px;
+.btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 17px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-textarea{
-  min-height:100px;
-  resize:vertical;
+.btn-primary {
+  color: white;
+  background: var(--green);
 }
 
-input[type="file"]{
-  padding:9px;
+.btn-primary:hover {
+  background: var(--green-dark);
 }
 
-input[type="checkbox"]{
-  width:auto;
-  min-width:auto;
+.btn-secondary {
+  color: var(--green);
+  background: var(--green-light);
 }
 
-.field{margin:12px 0}
-
-.field-row{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 17px;
 }
 
-.btn{
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  gap:7px;
-  min-height:44px;
-  border:1.5px solid var(--blue);
-  border-radius:9px;
-  padding:10px 15px;
-  background:var(--yellow);
-  color:#062a66;
-  text-decoration:none;
-  font-weight:700;
+input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+  margin-top: 8px;
+  background: white;
 }
 
-.btn.secondary{
-  background:var(--card);
-  color:var(--ink);
-  border-color:var(--line);
+.field {
+  margin-bottom: 14px;
 }
 
-.btn.blue{
-  background:var(--blue);
-  color:#fff;
-  border-color:var(--blue);
+.field label {
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.btn.danger{
-  background:transparent;
-  color:var(--red);
-  border-color:var(--red);
+.result {
+  display: none;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 17px;
+  margin-top: 17px;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
-.btn-row{
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:12px;
+.result.show {
+  display: block;
 }
 
-.status{
-  padding:11px 13px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  border-radius:9px;
-  overflow-wrap:anywhere;
-  margin:12px 0;
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--green-light);
+  color: var(--green);
 }
 
-.status.success{border-color:var(--green)}
-.status.error{border-color:var(--red)}
-
-.note{
-  background:var(--yellow);
-  color:#062a66;
-  border-radius:10px;
-  padding:13px 15px;
-  margin:14px 0;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
 }
 
-.site-list{
-  display:grid;
-  gap:9px;
+th, td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
 }
 
-.site-item{
-  border:1px solid var(--line);
-  background:var(--bg);
-  border-radius:10px;
-  padding:13px;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:center;
-  gap:12px;
-  text-align:left;
-  color:var(--ink);
-  width:100%;
+th {
+  color: var(--muted);
+  font-weight: 700;
 }
 
-.site-item.active{
-  border:2px solid var(--blue);
-  background:var(--card);
+.notice {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 15px;
 }
 
-.site-item strong{display:block}
-
-.site-item small{display:block}
-
-.pill{
-  display:inline-block;
-  border-radius:999px;
-  padding:5px 10px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  font-size:.8rem;
-  font-weight:700;
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 25px;
 }
 
-.pill.alert{color:var(--red);border-color:var(--red)}
-.pill.ok{color:var(--green);border-color:var(--green)}
-
-pre{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font:inherit;
-}
-
-.report-output{
-  background:var(--bg);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:15px;
-  min-height:100px;
-  overflow-wrap:anywhere;
-}
-
-.report-output:empty::before{
-  content:"Your generated report will appear here.";
-  color:var(--muted);
-}
-
-.agency-card{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:7px;
-}
-
-.agency-card[hidden]{display:none}
-
-.agency-card h3{color:var(--blue)}
-
-.agency-card .agency-link{margin-top:auto}
-
-.agency-type{
-  color:var(--muted);
-  font-size:.85rem;
-  font-weight:700;
-}
-
-.agency-distance{
-  color:var(--green);
-  font-size:.85rem;
-  font-weight:700;
-}
-
-.steps{
-  counter-reset:step;
-  list-style:none;
-  padding:0;
-}
-
-.steps li{
-  counter-increment:step;
-  position:relative;
-  padding:0 0 18px 48px;
-}
-
-.steps li::before{
-  content:counter(step,decimal-leading-zero);
-  position:absolute;
-  left:0;
-  top:0;
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  background:var(--yellow);
-  color:#062a66;
-  font-weight:800;
-}
-
-details{
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:var(--card);
-  padding:13px 15px;
-  margin:9px 0;
-}
-
-summary{
-  cursor:pointer;
-  font-weight:700;
-}
-
-details p{margin-top:12px}
-
-footer{
-  margin-top:40px;
-  background:var(--blue);
-  color:#fff;
-  padding:34px 16px;
-  text-align:center;
-}
-
-footer a{color:var(--yellow)}
-
-.hidden{display:none!important}
-
-#source-list li{margin:8px 0;overflow-wrap:anywhere}
-
-@media(max-width:650px){
-  .container{width:min(100% - 24px,1120px)}
-  .nav{align-items:flex-start}
-  .nav-actions{width:100%}
-  .nav-actions a{padding:5px 0}
-  .hero{padding-top:18px}
-  .hero-panel{border-radius:14px}
-  .field-row{grid-template-columns:1fr}
-  .btn-row .btn{width:100%}
-  .site-item{grid-template-columns:1fr}
-  .section{padding:19px 0}
-}
-
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{animation:none!important;transition:none!important}
+@media(max-width: 750px) {
+  .grid { grid-template-columns: 1fr; }
+  header { padding: 0 5%; }
+  main { margin-top: 28px; }
+  .panel { padding: 18px; }
+  .panel-header { align-items: flex-start; flex-direction: column; }
+  table { min-width: 520px; }
+  .table-wrap { overflow-x: auto; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="topbar">
-  <div class="container nav">
-    <a class="brand" href="/">MANGROVE LIGHT WATCH</a>
-
-    <div class="nav-actions">
-      <a href="#monitor">Monitor</a>
-      <a href="#reports">Reports</a>
-      <a href="#agencies">Agencies</a>
-      <a href="#research">Research</a>
-      <button id="theme-btn" type="button">Dark mode</button>
+<header>
+  <div class="brand">
+    <div class="logo">🌿</div>
+    <div>
+      <div class="brand-name">Mangrove Light Watch</div>
+      <div class="brand-sub">Coastal environmental monitoring</div>
     </div>
   </div>
-</div>
-
-<main class="container">
-
-  <section class="hero">
-    <div class="hero-panel">
-      <span class="tag">ENVIRONMENTAL MONITORING PROTOTYPE</span>
-      <h1>Watch the coast. Understand the light.</h1>
-      <p>
-        Compare satellite night-light readings, investigate possible
-        environmental concerns and prepare evidence-based reports for
-        relevant environmental organisations.
-      </p>
-      <div class="hero-meta">
-        <span class="tag">Satellite readings</span>
-        <span class="tag">AI-assisted research</span>
-        <span class="tag">Agency directory</span>
-      </div>
-      <div class="btn-row">
-        <a class="btn" href="#monitor">Start monitoring</a>
-        <a class="btn secondary" href="#agencies">Find an agency</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="overview">
-    <div class="section-heading">
-      <div>
-        <h2>Monitoring overview</h2>
-        <p class="muted">A summary of the readings currently loaded in this session.</p>
-      </div>
-      <span class="pill">Prototype</span>
-    </div>
-
-    <div class="grid">
-      <div class="box">
-        <div class="stat" id="stat-sites">0</div>
-        <div class="stat-label">Sites loaded</div>
-      </div>
-      <div class="box">
-        <div class="stat" id="stat-flags">0</div>
-        <div class="stat-label">Sites meeting the alert rule</div>
-      </div>
-      <div class="box">
-        <div class="stat" id="stat-checked">0</div>
-        <div class="stat-label">Sites with a colour observation</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="monitor">
-    <div class="section-heading">
-      <div>
-        <h2>01. Monitor coastal locations</h2>
-        <p class="muted">
-          Upload a CSV or use the example readings to test the monitoring system.
-        </p>
-      </div>
-    </div>
-
-    <div class="grid two">
-      <div class="box">
-        <h3>Upload satellite readings</h3>
-        <p class="muted">
-          Required columns: site,before,now. Optional columns: lat,lon.
-        </p>
-
-        <div class="field">
-          <label for="file">Choose CSV file</label>
-          <input type="file" id="file" accept=".csv,text/csv">
-        </div>
-
-        <div class="btn-row">
-          <button class="btn secondary" id="sample-btn" type="button">
-            Load sample data
-          </button>
-          <button class="btn secondary" id="template-btn" type="button">
-            Download CSV template
-          </button>
-        </div>
-
-        <p id="msg" class="status" role="status" aria-live="polite">
-          No CSV uploaded. Sample data is available.
-        </p>
-
-        <p class="note">
-          CSV files are parsed in your browser. Relevant readings are sent
-          to the Worker only when you request a report or threat scan.
-        </p>
-      </div>
-
-      <div class="box">
-        <h3>How the alert rule works</h3>
-        <p>A site is flagged when both conditions are true:</p>
-        <ul>
-          <li>Current brightness is at least 30% higher than the earlier reading.</li>
-          <li>Current brightness is at least 1 nW/cm²/sr.</li>
-        </ul>
-        <p>
-          This is a prototype screening rule, not a scientific standard or
-          proof of environmental harm.
-        </p>
-        <p class="muted">
-          The sensor readings do not identify the colour of a light.
-          A separate observation is required.
-        </p>
-      </div>
-    </div>
-
-    <div class="grid two" style="margin-top:14px">
-      <div class="box">
-        <h3>Loaded locations</h3>
-        <div id="list" class="site-list"></div>
-      </div>
-
-      <div class="box">
-        <h3>Selected location</h3>
-        <div id="selected-site" class="report-output">
-          Select a site to view its readings.
-        </div>
-
-        <div class="field">
-          <label for="colour">Observed light colour</label>
-          <select id="colour">
-            <option value="">Not checked</option>
-            <option value="white">White or blue-white</option>
-            <option value="warm">Yellow or amber</option>
-            <option value="mixed">Mixed colours</option>
-            <option value="unknown">Unable to determine</option>
-          </select>
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label for="latitude">Latitude (optional)</label>
-            <input id="latitude" type="number" step="any" placeholder="e.g. 25.3">
-          </div>
-          <div class="field">
-            <label for="longitude">Longitude (optional)</label>
-            <input id="longitude" type="number" step="any" placeholder="e.g. 55.4">
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn secondary" id="location-btn" type="button">
-            Use my location
-          </button>
-          <button class="btn secondary" id="save-observation-btn" type="button">
-            Save observation
-          </button>
-        </div>
-
-        <p id="observation-status" class="muted" role="status" aria-live="polite"></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="scan">
-    <div class="section-heading">
-      <div>
-        <h2>02. Investigate a flagged location</h2>
-        <p class="muted">
-          Request an AI-assisted scan using the available satellite and public-source services.
-        </p>
-      </div>
-    </div>
-
-    <div class="box">
-      <h3>Threat scan</h3>
-      <p>
-        The scan sends the selected site's readings and optional coordinates
-        to your Cloudflare Worker. The Worker can research public sources
-        and request NASA FIRMS fire and thermal hotspot information.
-      </p>
-
-      <div class="field">
-        <label for="extra-url">Optional additional research URL</label>
-        <input
-          type="url"
-          id="extra-url"
-          placeholder="https://example.com/environmental-research"
-        >
-      </div>
-
-      <div class="btn-row">
-        <button class="btn blue" id="scan-btn" type="button">
-          Run threat scan
-        </button>
-      </div>
-
-      <p id="scan-status" class="status" role="status" aria-live="polite">
-        Select a location before running a scan.
-      </p>
-
-      <div id="scan-result" class="hidden">
-        <h3>Scan findings</h3>
-        <div id="scan-report" class="report-output"></div>
-
-        <h3 style="margin-top:18px">Research sources</h3>
-        <ul id="scan-sources"></ul>
-      </div>
-
-      <p class="note">
-        NASA FIRMS provides fire and thermal hotspot information. It is not
-        a direct night-light pollution measurement and a nearby hotspot
-        does not prove that a light source is causing harm.
-      </p>
-    </div>
-  </section>
-
-  <section class="section" id="reports">
-    <div class="section-heading">
-      <div>
-        <h2>03. Generate an AI report</h2>
-        <p class="muted">
-          Turn the readings and observations into a draft that a person can review.
-        </p>
-      </div>
-    </div>
-
-    <div class="box">
-      <h3>Report settings</h3>
-
-      <div class="field">
-        <label for="report-question">What should the report focus on?</label>
-        <textarea id="report-question">Prepare a concise environmental monitoring report about changes in night-time brightness near mangrove coastal areas. Explain the readings, identify sites that meet the prototype alert rule, discuss colour observations and limitations, and suggest responsible next steps. Do not claim proven environmental damage.</textarea>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn blue" id="gen-report-btn" type="button">
-          Generate a report
-        </button>
-        <button class="btn secondary" id="copy-report-btn" type="button">
-          Copy report
-        </button>
-      </div>
-
-      <p id="report-status" class="status" role="status" aria-live="polite">
-        Ready to generate a report.
-      </p>
-
-      <div id="report-output" class="report-output" aria-live="polite">
-        <pre id="report-text"></pre>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn secondary" id="dl-pdf" type="button">Download PDF</button>
-        <button class="btn secondary" id="dl-word" type="button">Download Word</button>
-        <button class="btn secondary" id="dl-ppt" type="button">Download PowerPoint</button>
-      </div>
-
-      <p id="download-status" class="muted" role="status" aria-live="polite"></p>
-
-      <p class="note">
-        AI-generated reports are drafts. Review the figures, sources and
-        wording before sharing them with another person or organisation.
-      </p>
-    </div>
-  </section>
-
-  <section class="section" id="agencies">
-    <div class="section-heading">
-      <div>
-        <h2>04. Find a nearby environmental agency</h2>
-        <p class="muted">
-          Choose the emirate where the observation was made to find a relevant
-          starting point for your report.
-        </p>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="field">
-        <label for="emirate">Observation emirate</label>
-        <select id="emirate">
-          <option value="sharjah">Sharjah</option>
-          <option value="dubai">Dubai</option>
-          <option value="abudhabi">Abu Dhabi</option>
-          <option value="ajman">Ajman</option>
-          <option value="uaq">Umm Al Quwain</option>
-          <option value="rak">Ras Al Khaimah</option>
-          <option value="fujairah">Fujairah</option>
-        </select>
-      </div>
-
-      <p id="agency-status" class="status" role="status" aria-live="polite">
-        Showing suggested organisations for Sharjah.
-      </p>
-
-      <div id="agency-results" class="grid">
-
-        <article class="box flat agency-card" data-emirate="sharjah">
-          <span class="agency-type">ENVIRONMENTAL AUTHORITY</span>
-          <h3>Environment and Protected Areas Authority (EPAA)</h3>
-          <p>
-            Relevant starting point for protected areas, biodiversity,
-            wildlife and ecosystem conservation concerns in Sharjah.
-          </p>
-          <a class="agency-link" href="https://www.epaashj.ae/" target="_blank" rel="noopener">
-            Visit EPAA website
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="sharjah">
-          <span class="agency-type">MUNICIPAL SERVICES</span>
-          <h3>Sharjah Municipality</h3>
-          <p>
-            A possible first contact for municipal environmental concerns.
-            Ask to be directed to the responsible department.
-          </p>
-          <a class="agency-link" href="https://portal.shjmun.gov.ae/" target="_blank" rel="noopener">
-            Visit Sharjah Municipality
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="dubai">
-          <span class="agency-type">ENVIRONMENTAL AUTHORITY</span>
-          <h3>Dubai Environment and Climate Change Authority (DECCA)</h3>
-          <p>
-            Relevant to environmental protection, climate and ecosystem
-            concerns in Dubai.
-          </p>
-          <p><b>Email:</b> info@decca.gov.ae</p>
-          <p><b>Phone:</b> 04 504 1147</p>
-          <a class="agency-link" href="https://www.decca.gov.ae/en/contact" target="_blank" rel="noopener">
-            Official contact page
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="dubai">
-          <span class="agency-type">MUNICIPAL SERVICES</span>
-          <h3>Dubai Municipality</h3>
-          <p>
-            A possible contact for municipal environmental enquiries
-            and requests to the relevant department.
-          </p>
-          <p><b>Email:</b> info@dm.gov.ae</p>
-          <p><b>Helpline:</b> 800 900</p>
-          <a class="agency-link" href="https://www.dm.gov.ae/contact/dubai-municipality-head-office/" target="_blank" rel="noopener">
-            Official contact page
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="abudhabi">
-          <span class="agency-type">ENVIRONMENTAL AUTHORITY</span>
-          <h3>Environment Agency – Abu Dhabi (EAD)</h3>
-          <p>
-            Relevant to environmental protection, biodiversity and
-            conservation concerns in Abu Dhabi.
-          </p>
-          <a class="agency-link" href="https://www.ead.gov.ae/" target="_blank" rel="noopener">
-            Visit EAD website
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="ajman">
-          <span class="agency-type">MUNICIPAL SERVICES</span>
-          <h3>Ajman Municipality</h3>
-          <p>
-            A possible starting point for local environmental enquiries.
-            Confirm the department responsible for the observation.
-          </p>
-          <a class="agency-link" href="https://www.am.gov.ae/" target="_blank" rel="noopener">
-            Visit Ajman Municipality
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="uaq">
-          <span class="agency-type">MUNICIPAL SERVICES</span>
-          <h3>Umm Al Quwain Municipality</h3>
-          <p>
-            A possible starting point for local environmental enquiries.
-            Confirm the responsible department before submitting evidence.
-          </p>
-          <a class="agency-link" href="https://u.ae/" target="_blank" rel="noopener">
-            UAE government portal
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="rak">
-          <span class="agency-type">ENVIRONMENTAL AUTHORITY</span>
-          <h3>Environment Protection and Development Authority (EPDA)</h3>
-          <p>
-            The environmental authority associated with Ras Al Khaimah.
-            Confirm the correct reporting route for the issue.
-          </p>
-          <a class="agency-link" href="https://u.ae/" target="_blank" rel="noopener">
-            UAE government portal
-          </a>
-        </article>
-
-        <article class="box flat agency-card" data-emirate="fujairah">
-          <span class="agency-type">MUNICIPAL SERVICES</span>
-          <h3>Fujairah Municipality</h3>
-          <p>
-            A possible first contact for local environmental enquiries.
-            Ask for the department responsible for the location.
-          </p>
-          <a class="agency-link" href="https://www.fujmun.gov.ae/" target="_blank" rel="noopener">
-            Visit Fujairah Municipality
-          </a>
-        </article>
-
-      </div>
-
-      <p class="note">
-        These organisations are suggested starting points, not confirmed
-        recipients for every report. Check the official website for the
-        correct department and current contact details.
-      </p>
-    </div>
-
-    <div class="box" style="margin-top:14px">
-      <h3>Prepare an agency report</h3>
-      <p>
-        Select an organisation above, review the generated report, then
-        prepare an email draft. You remain in control of what gets sent.
-      </p>
-
-      <div class="field">
-        <label for="agency-choice">Choose an organisation</label>
-        <select id="agency-choice">
-          <option value="">Choose an organisation</option>
-          <option value="decca">Dubai Environment and Climate Change Authority</option>
-          <option value="dubai-municipality">Dubai Municipality</option>
-          <option value="epaa">Environment and Protected Areas Authority</option>
-          <option value="sharjah-municipality">Sharjah Municipality</option>
-          <option value="ead">Environment Agency – Abu Dhabi</option>
-          <option value="other">Another organisation / contact manually</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="agency-notes">Additional message (optional)</label>
-        <textarea id="agency-notes" placeholder="Add relevant observations, dates or context..."></textarea>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn blue" id="prepare-email-btn" type="button">
-          Prepare email draft
-        </button>
-        <button class="btn secondary" id="copy-agency-btn" type="button">
-          Copy agency report
-        </button>
-      </div>
-
-      <p id="agency-draft-status" class="muted" role="status" aria-live="polite"></p>
-      <p class="note">
-        The email draft opens in your own email application. It is not sent
-        automatically. Check the recipient and report before sending.
-      </p>
-    </div>
-  </section>
-
-  <section class="section" id="research">
-    <div class="section-heading">
-      <div>
-        <h2>05. Research a public source</h2>
-        <p class="muted">
-          Ask the Worker to retrieve a public webpage and prepare an AI summary.
-        </p>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="field">
-        <label for="src-url">Public HTTPS webpage</label>
-        <input
-          type="url"
-          id="src-url"
-          placeholder="https://example.com/research-page"
-          autocomplete="url"
-        >
-      </div>
-
-      <div class="field">
-        <label for="source-question">Research question</label>
-        <textarea id="source-question">Summarise what this source says about night-time light near mangrove coasts. Identify relevant evidence, limitations and whether the source directly discusses mangroves or coastal ecosystems. Do not invent facts.</textarea>
-      </div>
-
-      <button class="btn blue" id="check-btn" type="button">
-        Analyse source with AI
-      </button>
-
-      <p id="check-status" class="status" role="status" aria-live="polite">
-        Ready to analyse a source.
-      </p>
-
-      <div id="live-answer" class="hidden">
-        <h3>AI source summary</h3>
-        <div id="answer-text" class="report-output"></div>
-
-        <h3 style="margin-top:18px">Retrieved sources</h3>
-        <ul id="source-list"></ul>
-      </div>
-
-      <p class="note">
-        Always open and verify original sources. AI summaries can make mistakes.
-      </p>
-    </div>
-  </section>
-
-  <section class="section" id="data">
-    <div class="section-heading">
-      <div>
-        <h2>Data and limitations</h2>
-        <p class="muted">Understand what the system can and cannot tell you.</p>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="box">
-        <h3>NASA Black Marble</h3>
-        <p>Night-time light observations and related satellite products.</p>
-        <a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">Explore data</a>
-      </div>
-
-      <div class="box">
-        <h3>Earth Observation Group</h3>
-        <p>Night-light satellite composites and datasets.</p>
-        <a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Explore data</a>
-      </div>
-
-      <div class="box">
-        <h3>Global Mangrove Watch</h3>
-        <p>Information about mangrove extent and distribution.</p>
-        <a href="https://www.globalmangrovewatch.org/" target="_blank" rel="noopener">Explore data</a>
-      </div>
-
-      <div class="box">
-        <h3>NASA FIRMS</h3>
-        <p>Fire and thermal hotspot detections, not direct light pollution measurements.</p>
-        <a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">Explore data</a>
-      </div>
-    </div>
-
-    <div class="note">
-      Satellite brightness alone cannot prove that artificial lighting is
-      harming mangroves. Cloud conditions, sensor limitations, boats and
-      other sources can affect observations. Field verification is important.
-    </div>
-  </section>
-
-  <section class="section" id="workflow">
-    <div class="box">
-      <h2>How the system works</h2>
-      <ol class="steps">
-        <li><b>Load readings.</b> Import satellite brightness readings for coastal locations.</li>
-        <li><b>Compare changes.</b> The app applies the prototype brightness screening rule.</li>
-        <li><b>Verify observations.</b> Add colour observations and location coordinates when available.</li>
-        <li><b>Research.</b> The Worker can retrieve public sources and request relevant satellite hotspot information.</li>
-        <li><b>Generate a report.</b> AI prepares a draft using the available readings and research.</li>
-        <li><b>Find an organisation.</b> Choose an emirate and a relevant environmental organisation.</li>
-        <li><b>Review and contact.</b> Check the evidence and prepare a message through an official contact route.</li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="faq">
-    <h2>Frequently asked questions</h2>
-
-    <details>
-      <summary>Does the app automatically detect white light?</summary>
-      <p>
-        No. The satellite night-light readings do not provide a reliable
-        colour observation. Colour must be checked separately using
-        suitable imagery or a field observation.
-      </p>
-    </details>
-
-    <details>
-      <summary>Does the app automatically contact agencies?</summary>
-      <p>
-        No. It helps identify possible organisations and prepare a report
-        or email draft. A person reviews and sends the message.
-      </p>
-    </details>
-
-    <details>
-      <summary>Does the app find the nearest office using GPS?</summary>
-      <p>
-        The app can request your location to fill in the selected site's
-        coordinates, with your permission. The agency directory currently
-        filters by emirate and does not calculate verified office distances.
-      </p>
-    </details>
-
-    <details>
-      <summary>What does NASA FIRMS measure?</summary>
-      <p>
-        NASA FIRMS provides fire and thermal hotspot detections. It does
-        not directly measure night-light pollution.
-      </p>
-    </details>
-
-    <details>
-      <summary>Are the readings live?</summary>
-      <p>
-        The brightness readings are supplied by the user. The app does not
-        automatically download new Black Marble readings.
-      </p>
-    </details>
-
-    <details>
-      <summary>Are AI reports official environmental assessments?</summary>
-      <p>
-        No. They are AI-generated drafts for review and are not official
-        scientific assessments, government decisions or proof of harm.
-      </p>
-    </details>
-
-    <details>
-      <summary>Where are API keys stored?</summary>
-      <p>
-        Private keys are stored as Cloudflare Worker secrets. They must
-        never be placed in this HTML file or a public repository.
-      </p>
-    </details>
-  </section>
+  <div class="header-status">● Monitoring workspace</div>
+</header>
+
+<main>
+
+<section class="intro">
+  <div class="eyebrow">Environmental intelligence</div>
+  <h1>Monitor the light.<br>Protect the mangroves.</h1>
+  <p>
+    Screen satellite night-light readings near mangrove coastlines,
+    identify unusual increases, and prepare evidence-based environmental
+    reports.
+  </p>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <div class="metric-label">Monitoring status</div>
+    <div class="metric-value">Active</div>
+    <div class="metric-note">Workspace ready for analysis</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Data source</div>
+    <div class="metric-value">VIIRS</div>
+    <div class="metric-note">Satellite night-light observations</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Analysis type</div>
+    <div class="metric-value">Hybrid</div>
+    <div class="metric-note">Data screening and AI assistance</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>01 / Upload monitoring data</h2>
+    <span class="tag">CSV input</span>
+  </div>
+
+  <div class="upload-area">
+    <h3>Import your satellite readings</h3>
+    <p>Upload a CSV file containing your monitoring observations.</p>
+    <input type="file" id="csvFile" accept=".csv">
+    <div class="notice">Expected columns: site, before, now. Optional: lat, lon.</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="analyzeCSV()">Analyze readings</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('csvFile').value=''">Clear upload</button>
+  </div>
+
+  <div class="result" id="csvResult"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>02 / Satellite hotspot screening</h2>
+    <span class="tag">NASA FIRMS</span>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);line-height:1.7">
+    Screen available thermal hotspot observations near your selected
+    monitoring area. These observations can provide additional context,
+    but they do not directly measure light pollution.
+  </p>
+
+  <div class="field">
+    <label for="location">Monitoring location</label>
+    <input type="text" id="location" placeholder="Enter a coastal area or mangrove site">
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="scanThreats()">Run threat scan</button>
+  </div>
+
+  <div class="result" id="threatResult"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>03 / Source verification</h2>
+    <span class="tag">Evidence checks</span>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);line-height:1.7">
+    Review the evidence and source information associated with your
+    monitoring data.
+  </p>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="checkSources()">Verify sources</button>
+  </div>
+
+  <div class="result" id="sourceResult"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>04 / Monitoring observations</h2>
+    <span class="tag">Analysis results</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Monitoring site</th>
+          <th>Previous reading</th>
+          <th>Current reading</th>
+          <th>Change</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTable">
+        <tr>
+          <td colspan="5" style="text-align:center;color:#748477">
+            Upload a CSV file to view monitoring observations.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="notice">
+    Screening threshold: at least 30% brighter than the previous reading
+    and an increase of at least 1 nW/cm²/sr. This is a prototype screening
+    rule, not a scientific or regulatory standard.
+  </p>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>05 / AI environmental report</h2>
+    <span class="tag">Report generation</span>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);line-height:1.7">
+    Generate a report summarizing observations, possible environmental
+    concerns, supporting evidence, and recommended follow-up actions.
+  </p>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="generateReport()">Generate report</button>
+    <button class="btn btn-secondary" onclick="exportReport('word')">Export Word</button>
+    <button class="btn btn-secondary" onclick="exportReport('powerpoint')">Export PowerPoint</button>
+    <button class="btn btn-secondary" onclick="exportReport('pdf')">Export PDF</button>
+  </div>
+
+  <div class="result" id="reportResult"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>06 / Environmental agencies</h2>
+    <span class="tag">Contact directory</span>
+  </div>
+
+  <p style="font-size:13px;color:var(--muted);line-height:1.7">
+    Identify relevant environmental authorities for your monitoring
+    location. Review any generated report before contacting an agency.
+  </p>
+
+  <div class="result show">
+    <strong>Dubai Municipality</strong><br>
+    Email: info@dm.gov.ae<br>
+    Helpline: 800900<br>
+    <a href="https://www.dm.gov.ae/contact/dubai-municipality-head-office/" target="_blank">Official contact page</a>
+    <hr style="border:0;border-top:1px solid #dce6d9;margin:15px 0">
+    <strong>Dubai Environment and Climate Change Authority</strong><br>
+    Email: info@decca.gov.ae<br>
+    Phone: 04 504 1147<br>
+    <a href="https://www.decca.gov.ae/en/contact" target="_blank">Official contact page</a>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="alert('Review your report and contact the relevant authority manually.')">Demo: send to agency</button>
+  </div>
+
+  <p class="notice">
+    This prototype does not automatically send reports to government
+    agencies. Review the information and contact the authority yourself.
+  </p>
+</section>
 
 </main>
 
 <footer>
-  <h2>Mangrove Light Watch</h2>
-  <p>Monitoring coastal brightness. Supporting informed environmental action.</p>
-  <p><a href="/">Back to project homepage</a></p>
-  <small>Student prototype · Not an official government service</small>
+  Mangrove Light Watch · Student environmental monitoring prototype
 </footer>
 
 <script>
-"use strict";
+const SERVER_URL = "https://mangrove-source-checker.codexdeveloper83.workers.dev";
 
-// =====================================================
-// CONFIGURATION
-// =====================================================
+let csvData = [];
+let generatedReport = null;
 
-const WORKER_BASE =
-  "https://mangrove-source-checker.codexdeveloper83.workers.dev";
-
-const API = {
-  sources: WORKER_BASE + "/api/sources",
-  report: WORKER_BASE + "/api/report",
-  threatScan: WORKER_BASE + "/api/threat-scan"
-};
-
-const MAX_CSV_SIZE = 2 * 1024 * 1024;
-
-const $ = id => document.getElementById(id);
-
-let sites = [];
-let selectedIndex = 0;
-let latestReport = "";
-let latestScan = "";
-let latestSources = [];
-
-const sampleSites = [
-  {
-    n:"Example Bay A",
-    b:2.1,
-    c:4.8,
-    lat:25.30,
-    lon:55.35,
-    colour:""
-  },
-  {
-    n:"Example Estuary B",
-    b:3.0,
-    c:3.2,
-    lat:25.25,
-    lon:55.40,
-    colour:""
-  },
-  {
-    n:"Example Island C",
-    b:0.4,
-    c:0.7,
-    lat:25.20,
-    lon:55.30,
-    colour:""
-  }
-];
-
-// Prototype screening rule.
-function isFlagged(site){
-  return Number(site.c) >= 1 &&
-         Number(site.c) >= Number(site.b) * 1.3;
+function showResult(id, html) {
+  const element = document.getElementById(id);
+  element.innerHTML = html;
+  element.classList.add("show");
 }
 
-function selectedSite(){
-  return sites[selectedIndex] || null;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-function setStatus(id,message,type=""){
-  const element = $(id);
-  if(!element) return;
-
-  element.textContent = message;
-  element.className = "status" + (type ? " " + type : "");
-}
-
-function safeText(value){
-  return String(value ?? "");
-}
-
-function validateHttpUrl(value){
-  let parsed;
-
-  try{
-    parsed = new URL(value);
-  }catch{
-    throw new Error("Please enter a valid webpage URL.");
-  }
-
-  if(
-    parsed.protocol !== "https:" ||
-    !parsed.hostname ||
-    parsed.username ||
-    parsed.password
-  ){
-    throw new Error("Please use a public HTTPS webpage URL.");
-  }
-
-  return parsed;
-}
-
-async function postJSON(url,payload){
-  const response = await fetch(url,{
-    method:"POST",
-    headers:{
-      "Content-Type":"application/json"
-    },
-    body:JSON.stringify(payload)
+async function apiRequest(endpoint, body = {}) {
+  const response = await fetch(SERVER_URL + endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
   });
 
-  const raw = await response.text();
-  let data;
+  const data = await response.json();
 
-  try{
-    data = JSON.parse(raw);
-  }catch{
-    throw new Error(
-      "The Worker returned an invalid response: " + raw.slice(0,250)
-    );
-  }
-
-  if(!response.ok){
-    throw new Error(
-      data.error ||
-      data.message ||
-      ("Server returned HTTP " + response.status)
-    );
-  }
-
-  if(data.success === false && !data.report && !data.answer){
-    throw new Error(data.error || "The Worker could not complete the request.");
+  if (!response.ok) {
+    throw new Error(data.error || "The server request failed.");
   }
 
   return data;
 }
 
-// =====================================================
-// CSV PARSER
-// =====================================================
+function analyzeCSV() {
+  const file = document.getElementById("csvFile").files[0];
 
-function parseCSV(text){
-  const rows = [];
-  let row = [];
-  let field = "";
-  let quoted = false;
+  if (!file) {
+    showResult("csvResult", "Please select a CSV file first.");
+    return;
+  }
 
-  text = text.replace(/^\uFEFF/,"");
+  const reader = new FileReader();
 
-  for(let i=0;i<text.length;i++){
-    const ch = text[i];
+  reader.onload = event => {
+    try {
+      const lines = event.target.result.trim().split(/\r?\n/);
+      const headers = lines[0].split(",").map(v => v.trim().toLowerCase());
 
-    if(quoted){
-      if(ch === '"'){
-        if(text[i+1] === '"'){
-          field += '"';
-          i++;
-        }else{
-          quoted = false;
+      const siteIndex = headers.indexOf("site");
+      const beforeIndex = headers.indexOf("before");
+      const nowIndex = headers.indexOf("now");
+
+      if (siteIndex === -1 || beforeIndex === -1 || nowIndex === -1) {
+        throw new Error("CSV must contain site, before, and now columns.");
+      }
+
+      csvData = lines.slice(1).filter(Boolean).map(line => {
+        const values = line.split(",");
+        const before = Number(values[beforeIndex]);
+        const now = Number(values[nowIndex]);
+
+        if (!Number.isFinite(before) || !Number.isFinite(now)) {
+          return null;
         }
-      }else{
-        field += ch;
-      }
-      continue;
-    }
 
-    if(ch === '"' && field === ""){
-      quoted = true;
-    }else if(ch === ","){
-      row.push(field);
-      field = "";
-    }else if(ch === "\n"){
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
-    }else if(ch !== "\r"){
-      field += ch;
-    }
-  }
-
-  if(quoted){
-    throw new Error("CSV contains an unclosed quotation mark.");
-  }
-
-  row.push(field);
-
-  if(row.some(v => v.trim() !== "")){
-    rows.push(row);
-  }
-
-  return rows;
-}
-
-function numberValue(value,label,rowNumber){
-  const raw = String(value ?? "").trim();
-  const n = Number(raw);
-
-  if(raw === "" || !Number.isFinite(n)){
-    throw new Error(`Row ${rowNumber}: invalid ${label} value.`);
-  }
-
-  return n;
-}
-
-function parseSites(text){
-  const rows = parseCSV(text);
-
-  if(rows.length < 2){
-    throw new Error("CSV needs a header and at least one site.");
-  }
-
-  const header = rows[0].map(v => v.trim().toLowerCase());
-
-  const nameIndex = header.indexOf("site");
-  const beforeIndex = header.indexOf("before");
-  const nowIndex = header.indexOf("now");
-  const latIndex = header.indexOf("lat");
-  const lonIndex = header.indexOf("lon");
-
-  if(nameIndex < 0 || beforeIndex < 0 || nowIndex < 0){
-    throw new Error("Required CSV headers: site,before,now. Optional: lat,lon.");
-  }
-
-  const output = [];
-
-  for(let r=1;r<rows.length;r++){
-    const values = rows[r];
-
-    if(values.every(v => v.trim() === "")) continue;
-
-    const name = String(values[nameIndex] || "").trim();
-
-    if(!name){
-      throw new Error(`Row ${r+1}: site name is missing.`);
-    }
-
-    const before = numberValue(values[beforeIndex],"before",r+1);
-    const now = numberValue(values[nowIndex],"now",r+1);
-
-    if(before < 0 || now < 0){
-      throw new Error(`Row ${r+1}: brightness cannot be negative.`);
-    }
-
-    let lat = null;
-    let lon = null;
-
-    if(latIndex >= 0 && String(values[latIndex] || "").trim() !== ""){
-      lat = numberValue(values[latIndex],"latitude",r+1);
-      if(lat < -90 || lat > 90){
-        throw new Error(`Row ${r+1}: latitude must be between -90 and 90.`);
-      }
-    }
-
-    if(lonIndex >= 0 && String(values[lonIndex] || "").trim() !== ""){
-      lon = numberValue(values[lonIndex],"longitude",r+1);
-      if(lon < -180 || lon > 180){
-        throw new Error(`Row ${r+1}: longitude must be between -180 and 180.`);
-      }
-    }
-
-    if((lat === null) !== (lon === null)){
-      throw new Error(`Row ${r+1}: provide both lat and lon, or leave both blank.`);
-    }
-
-    output.push({
-      n:name,
-      b:before,
-      c:now,
-      lat,
-      lon,
-      colour:""
-    });
-  }
-
-  if(!output.length){
-    throw new Error("No usable site rows were found.");
-  }
-
-  return output;
-}
-
-// =====================================================
-// SITE RENDERING
-// =====================================================
-
-function renderSites(){
-  const list = $("list");
-  list.textContent = "";
-
-  sites.forEach((site,index)=>{
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "site-item" +
-      (index === selectedIndex ? " active" : "");
-
-    button.setAttribute(
-      "aria-pressed",
-      index === selectedIndex ? "true" : "false"
-    );
-
-    const left = document.createElement("span");
-    const title = document.createElement("strong");
-    const subtitle = document.createElement("small");
-
-    title.textContent = site.n;
-    subtitle.textContent =
-      `Before ${site.b} · Now ${site.c} nW/cm²/sr`;
-
-    left.append(title,subtitle);
-
-    const badge = document.createElement("span");
-    badge.className = "pill " + (isFlagged(site) ? "alert" : "ok");
-    badge.textContent = isFlagged(site) ? "Brighter" : "No flag";
-
-    button.append(left,badge);
-
-    button.addEventListener("click",()=>{
-      selectedIndex = index;
-      renderAll();
-    });
-
-    list.append(button);
-  });
-
-  updateStats();
-  renderSelected();
-}
-
-function updateStats(){
-  $("stat-sites").textContent = sites.length;
-  $("stat-flags").textContent = sites.filter(isFlagged).length;
-  $("stat-checked").textContent =
-    sites.filter(s => Boolean(s.colour)).length;
-}
-
-function renderSelected(){
-  const site = selectedSite();
-
-  if(!site){
-    $("selected-site").textContent = "No site selected.";
-    return;
-  }
-
-  const percentage = site.b > 0
-    ? ((site.c-site.b)/site.b*100).toFixed(1)
-    : "Not calculated";
-
-  const status = isFlagged(site)
-    ? "Meets the prototype alert rule"
-    : "Does not meet the prototype alert rule";
-
-  $("selected-site").textContent =
-    `Site: ${site.n}\n` +
-    `Earlier brightness: ${site.b} nW/cm²/sr\n` +
-    `Current brightness: ${site.c} nW/cm²/sr\n` +
-    `Change: ${percentage === "Not calculated" ? percentage : percentage + "%"}\n` +
-    `Status: ${status}\n` +
-    `Colour observation: ${site.colour || "Not checked"}\n` +
-    `Coordinates: ${site.lat ?? "Not supplied"}, ${site.lon ?? "Not supplied"}`;
-
-  $("colour").value = site.colour || "";
-  $("latitude").value = site.lat ?? "";
-  $("longitude").value = site.lon ?? "";
-}
-
-function renderAll(){
-  renderSites();
-}
-
-// =====================================================
-// CSV CONTROLS
-// =====================================================
-
-function loadSample(){
-  sites = sampleSites.map(s=>({...s}));
-  selectedIndex = 0;
-  latestReport = "";
-  latestScan = "";
-  $("report-text").textContent = "";
-  $("scan-result").classList.add("hidden");
-  $("msg").textContent = "Example readings loaded. These are fictional sample values.";
-  renderAll();
-}
-
-$("sample-btn").addEventListener("click",loadSample);
-
-$("file").addEventListener("change",async event=>{
-  const file = event.target.files?.[0];
-  if(!file) return;
-
-  if(file.size > MAX_CSV_SIZE){
-    setStatus("msg","CSV must be smaller than 2 MB.","error");
-    event.target.value = "";
-    return;
-  }
-
-  try{
-    const content = await file.text();
-    sites = parseSites(content);
-    selectedIndex = 0;
-    latestReport = "";
-    latestScan = "";
-    $("report-text").textContent = "";
-    $("scan-result").classList.add("hidden");
-
-    setStatus(
-      "msg",
-      `Loaded ${sites.length} site(s) from ${file.name}.`,
-      "success"
-    );
-
-    renderAll();
-  }catch(error){
-    setStatus("msg",error.message || "Could not read the CSV.","error");
-  }
-});
-
-$("template-btn").addEventListener("click",()=>{
-  const csv =
-    "site,before,now,lat,lon\n" +
-    "Example Bay A,2.1,4.8,25.30,55.35\n" +
-    "Example Estuary B,3.0,3.2,25.25,55.40\n";
-
-  downloadBlob(
-    new Blob([csv],{type:"text/csv;charset=utf-8"}),
-    "mangrove-light-template.csv"
-  );
-});
-
-// =====================================================
-// COLOUR AND LOCATION OBSERVATIONS
-// =====================================================
-
-$("colour").addEventListener("change",()=>{
-  const site = selectedSite();
-  if(!site) return;
-
-  site.colour = $("colour").value;
-  updateStats();
-  renderSelected();
-});
-
-$("save-observation-btn").addEventListener("click",()=>{
-  const site = selectedSite();
-
-  if(!site){
-    $("observation-status").textContent = "Select a site first.";
-    return;
-  }
-
-  const latText = $("latitude").value.trim();
-  const lonText = $("longitude").value.trim();
-
-  if((latText === "") !== (lonText === "")){
-    $("observation-status").textContent =
-      "Enter both latitude and longitude, or leave both blank.";
-    return;
-  }
-
-  if(latText !== ""){
-    const lat = Number(latText);
-    const lon = Number(lonText);
-
-    if(!Number.isFinite(lat) || lat < -90 || lat > 90){
-      $("observation-status").textContent = "Latitude must be between -90 and 90.";
-      return;
-    }
-
-    if(!Number.isFinite(lon) || lon < -180 || lon > 180){
-      $("observation-status").textContent = "Longitude must be between -180 and 180.";
-      return;
-    }
-
-    site.lat = lat;
-    site.lon = lon;
-  }else{
-    site.lat = null;
-    site.lon = null;
-  }
-
-  site.colour = $("colour").value;
-
-  $("observation-status").textContent = "Observation saved in this browser session.";
-  renderAll();
-});
-
-$("location-btn").addEventListener("click",()=>{
-  if(!navigator.geolocation){
-    $("observation-status").textContent =
-      "Geolocation is not supported by this browser.";
-    return;
-  }
-
-  $("observation-status").textContent =
-    "Waiting for location permission...";
-
-  navigator.geolocation.getCurrentPosition(
-    position=>{
-      $("latitude").value = position.coords.latitude.toFixed(6);
-      $("longitude").value = position.coords.longitude.toFixed(6);
-
-      $("observation-status").textContent =
-        "Coordinates filled in. Save the observation to attach them to the selected site.";
-    },
-    error=>{
-      $("observation-status").textContent =
-        "Location unavailable: " + error.message;
-    },
-    {
-      enableHighAccuracy:true,
-      timeout:12000,
-      maximumAge:60000
-    }
-  );
-});
-
-// =====================================================
-// THREAT SCAN
-// =====================================================
-
-function renderSources(listId,sources){
-  const list = $(listId);
-  list.textContent = "";
-
-  if(!Array.isArray(sources) || !sources.length){
-    const li = document.createElement("li");
-    li.textContent = "No source links were returned.";
-    list.append(li);
-    return;
-  }
-
-  sources.forEach(source=>{
-    if(!source || typeof source.url !== "string") return;
-
-    let url;
-
-    try{
-      url = new URL(source.url);
-    }catch{
-      return;
-    }
-
-    if(url.protocol !== "https:" && url.protocol !== "http:") return;
-
-    const li = document.createElement("li");
-    const link = document.createElement("a");
-
-    link.href = url.href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = source.name || url.hostname;
-
-    li.append(link);
-
-    if(source.snippet){
-      const snippet = document.createElement("p");
-      snippet.textContent = source.snippet;
-      li.append(snippet);
-    }
-
-    list.append(li);
-  });
-}
-
-$("scan-btn").addEventListener("click",async()=>{
-  const site = selectedSite();
-
-  if(!site){
-    setStatus("scan-status","Please load and select a site first.","error");
-    return;
-  }
-
-  if(site.lat == null || site.lon == null){
-    setStatus(
-      "scan-status",
-      "Add latitude and longitude to the selected site before requesting a location-based scan.",
-      "error"
-    );
-    return;
-  }
-
-  const extraUrl = $("extra-url").value.trim();
-
-  if(extraUrl){
-    try{
-      validateHttpUrl(extraUrl);
-    }catch(error){
-      setStatus("scan-status",error.message,"error");
-      return;
-    }
-  }
-
-  const button = $("scan-btn");
-  button.disabled = true;
-  button.textContent = "Scanning...";
-
-  $("scan-result").classList.add("hidden");
-  setStatus(
-    "scan-status",
-    "The Worker is researching the selected location. This may take a little while."
-  );
-
-  try{
-    const data = await postJSON(API.threatScan,{
-      site:{
-        name:site.n,
-        before:site.b,
-        now:site.c,
-        flagged:isFlagged(site),
-        lat:site.lat,
-        lon:site.lon,
-        colour:site.colour || ""
-      },
-      extraUrl:extraUrl || ""
-    });
-
-    const report = data.report || data.answer || "";
-
-    if(!report){
-      throw new Error("The Worker did not return a scan report.");
-    }
-
-    latestScan = report;
-    latestSources = Array.isArray(data.sources) ? data.sources : [];
-
-    $("scan-report").textContent = report;
-    renderSources("scan-sources",latestSources);
-    $("scan-result").classList.remove("hidden");
-
-    let message = "Threat scan completed. Review the findings and source links.";
-
-    if(data.warning) message += " " + data.warning;
-    if(data.searchWarning) message += " " + data.searchWarning;
-    if(data.saveWarning) message += " " + data.saveWarning;
-
-    setStatus("scan-status",message,"success");
-
-  }catch(error){
-    setStatus(
-      "scan-status",
-      error.message || "The threat scan failed. Check your Worker deployment.",
-      "error"
-    );
-  }finally{
-    button.disabled = false;
-    button.textContent = "Run threat scan";
-  }
-});
-
-// =====================================================
-// AI REPORT
-// =====================================================
-
-function reportSitePayload(site){
-  return {
-    name:site.n,
-    before:site.b,
-    now:site.c,
-    flagged:isFlagged(site),
-    colour:site.colour || ""
-  };
-}
-
-$("gen-report-btn").addEventListener("click",async()=>{
-  if(!sites.length){
-    setStatus("report-status","Load some readings first.","error");
-    return;
-  }
-
-  const button = $("gen-report-btn");
-  button.disabled = true;
-  button.textContent = "Generating...";
-
-  setStatus(
-    "report-status",
-    "Sending the selected readings to the Worker. The AI report is being prepared."
-  );
-
-  try{
-    const question = $("report-question").value.trim();
-
-    const data = await postJSON(API.report,{
-      sites:sites.map(reportSitePayload),
-      question:question || "Prepare a concise environmental monitoring report."
-    });
-
-    const report = data.report || data.answer || "";
-
-    if(!report){
-      throw new Error("The Worker did not return a report.");
-    }
-
-    latestReport = report;
-    $("report-text").textContent = report;
-
-    let message = "Report generated. Please review the information.";
-
-    if(data.saveWarning) message += " " + data.saveWarning;
-
-    setStatus("report-status",message,"success");
-
-  }catch(error){
-    setStatus(
-      "report-status",
-      error.message || "Could not generate the report. Check the Worker endpoint.",
-      "error"
-    );
-  }finally{
-    button.disabled = false;
-    button.textContent = "Generate a report";
-  }
-});
-
-$("copy-report-btn").addEventListener("click",async()=>{
-  if(!latestReport){
-    setStatus("report-status","Generate a report before copying it.","error");
-    return;
-  }
-
-  try{
-    await navigator.clipboard.writeText(latestReport);
-    setStatus("report-status","Report copied to clipboard.","success");
-  }catch{
-    setStatus("report-status","Clipboard access failed. Select and copy the report text manually.","error");
-  }
-});
-
-// =====================================================
-// DOWNLOAD HELPERS
-// =====================================================
-
-function downloadBlob(blob,filename){
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-
-function getReportForExport(){
-  if(!latestReport){
-    setStatus("download-status","Generate a report before downloading.","error");
-    return null;
-  }
-
-  return latestReport;
-}
-
-$("dl-pdf").addEventListener("click",()=>{
-  const report = getReportForExport();
-  if(!report) return;
-
-  if(!window.jspdf || !window.jspdf.jsPDF){
-    setStatus("download-status","PDF library did not load. Check your internet connection.","error");
-    return;
-  }
-
-  try{
-    const {jsPDF} = window.jspdf;
-    const doc = new jsPDF();
-
-    doc.setFont("helvetica","bold");
-    doc.setFontSize(19);
-    doc.text("Mangrove Light Watch",15,20);
-
-    doc.setFont("helvetica","normal");
-    doc.setFontSize(10);
-    doc.text("Environmental monitoring report",15,28);
-
-    doc.setFontSize(11);
-
-    const lines = doc.splitTextToSize(report,180);
-    let y = 40;
-
-    lines.forEach(line=>{
-      if(y > 280){
-        doc.addPage();
-        y = 18;
-      }
-
-      doc.text(line,15,y);
-      y += 6;
-    });
-
-    doc.save("mangrove-light-report.pdf");
-    setStatus("download-status","PDF report downloaded.","success");
-
-  }catch(error){
-    setStatus("download-status","PDF export failed: " + error.message,"error");
-  }
-});
-
-$("dl-word").addEventListener("click",()=>{
-  const report = getReportForExport();
-  if(!report) return;
-
-  const escaped = report.replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-
-  const html =
-    '<!doctype html><html><head><meta charset="utf-8">' +
-    '<title>Mangrove Light Watch Report</title></head>' +
-    '<body style="font-family:Arial,sans-serif">' +
-    '<h1>Mangrove Light Watch</h1>' +
-    '<h2>Environmental monitoring report</h2>' +
-    '<p><small>AI-generated draft — review before sharing.</small></p>' +
-    '<pre style="white-space:pre-wrap;font-family:Arial,sans-serif">' +
-    escaped +
-    '</pre></body></html>';
-
-  downloadBlob(
-    new Blob([html],{type:"application/msword"}),
-    "mangrove-light-report.doc"
-  );
-
-  setStatus("download-status","Word-compatible document downloaded.","success");
-});
-
-$("dl-ppt").addEventListener("click",async()=>{
-  const report = getReportForExport();
-  if(!report) return;
-
-  if(typeof window.PptxGenJS !== "function"){
-    setStatus("download-status","PowerPoint library did not load. Check your internet connection.","error");
-    return;
-  }
-
-  try{
-    const pptx = new window.PptxGenJS();
-
-    pptx.layout = "LAYOUT_WIDE";
-    pptx.author = "Mangrove Light Watch";
-    pptx.subject = "Environmental monitoring report";
-    pptx.title = "Mangrove Light Watch";
-
-    const slide = pptx.addSlide();
-    slide.background = {color:"EEF5FF"};
-
-    slide.addText("MANGROVE LIGHT WATCH",{
-      x:.7,y:.6,w:11.5,h:.5,
-      fontFace:"Arial",
-      bold:true,
-      fontSize:26,
-      color:"0057FF"
-    });
-
-    slide.addText("Environmental monitoring report",{
-      x:.7,y:1.4,w:11.5,h:.5,
-      fontFace:"Arial",
-      fontSize:19,
-      color:"062A66"
-    });
-
-    slide.addText(
-      "AI-generated draft. Review the readings, observations and sources before sharing.",
-      {
-        x:.7,y:2.1,w:11.5,h:.4,
-        fontSize:12,
-        color:"55709B"
-      }
-    );
-
-    const chunks = report.match(/[\s\S]{1,1800}/g) || [report];
-
-    chunks.forEach((chunk,index)=>{
-      const contentSlide = pptx.addSlide();
-      contentSlide.background = {color:"FFFFFF"};
-
-      contentSlide.addText(
-        index === 0 ? "REPORT FINDINGS" : "REPORT FINDINGS — CONTINUED",
-        {
-          x:.6,y:.4,w:12,h:.5,
-          fontSize:19,
-          bold:true,
-          color:"0057FF"
-        }
+        const change = before === 0 ? null : ((now - before) / before) * 100;
+        const flagged = change !== null && change >= 30 && now - before >= 1;
+
+        return {
+          site: values[siteIndex],
+          before,
+          now,
+          change,
+          flagged
+        };
+      }).filter(Boolean);
+
+      const tbody = document.getElementById("resultsTable");
+
+      tbody.innerHTML = csvData.map(row => `
+        <tr>
+          <td>${escapeHTML(row.site)}</td>
+          <td>${row.before}</td>
+          <td>${row.now}</td>
+          <td>${row.change === null ? "N/A" : row.change.toFixed(1) + "%"}</td>
+          <td><span class="status">${row.flagged ? "Review needed" : "No flag"}</span></td>
+        </tr>
+      `).join("");
+
+      showResult("csvResult",
+        `<strong>Analysis complete.</strong><br>${csvData.length} valid observations processed.`
       );
 
-      contentSlide.addText(chunk,{
-        x:.7,y:1.1,w:11.8,h:5.7,
-        fontFace:"Arial",
-        fontSize:14,
-        color:"062A66",
-        breakLine:false,
-        valign:"top",
-        margin:.08,
-        fit:"shrink"
-      });
-    });
-
-    await pptx.writeFile({fileName:"mangrove-light-report.pptx"});
-    setStatus("download-status","PowerPoint presentation downloaded.","success");
-
-  }catch(error){
-    setStatus("download-status","PowerPoint export failed: " + error.message,"error");
-  }
-});
-
-// =====================================================
-// EMIRATE AGENCY DIRECTORY
-// =====================================================
-
-const agencyCards = document.querySelectorAll(".agency-card");
-
-function updateAgencies(){
-  const emirate = $("emirate").value;
-  let count = 0;
-
-  agencyCards.forEach(card=>{
-    const matches = card.dataset.emirate === emirate;
-    card.hidden = !matches;
-    if(matches) count++;
-  });
-
-  const name = $("emirate").selectedOptions[0].textContent;
-
-  $("agency-status").textContent =
-    count
-      ? `Showing ${count} suggested organisation(s) for ${name}.`
-      : `No organisations are listed for ${name} yet.`;
-}
-
-$("emirate").addEventListener("change",updateAgencies);
-
-// =====================================================
-// AGENCY EMAIL PREPARATION
-// =====================================================
-
-const agencyDirectory = {
-  decca:{
-    name:"Dubai Environment and Climate Change Authority",
-    email:"info@decca.gov.ae"
-  },
-  "dubai-municipality":{
-    name:"Dubai Municipality",
-    email:"info@dm.gov.ae"
-  },
-  epaa:{
-    name:"Environment and Protected Areas Authority",
-    email:""
-  },
-  "sharjah-municipality":{
-    name:"Sharjah Municipality",
-    email:""
-  },
-  ead:{
-    name:"Environment Agency – Abu Dhabi",
-    email:""
-  },
-  other:{
-    name:"Environmental organisation",
-    email:""
-  }
-};
-
-function buildAgencyMessage(){
-  const choice = $("agency-choice").value;
-
-  if(!choice || !agencyDirectory[choice]){
-    throw new Error("Choose an organisation first.");
-  }
-
-  const agency = agencyDirectory[choice];
-
-  const report = latestReport ||
-    "No AI report has been generated yet. Please review the site observations below.";
-
-  const selected = selectedSite();
-
-  const siteSummary = selected
-    ? `Selected site: ${selected.n}\nEarlier reading: ${selected.b}\nCurrent reading: ${selected.c}\nPrototype flag: ${isFlagged(selected) ? "Yes" : "No"}\nColour observation: ${selected.colour || "Not checked"}\nCoordinates: ${selected.lat ?? "Not supplied"}, ${selected.lon ?? "Not supplied"}`
-    : "No site selected.";
-
-  const notes = $("agency-notes").value.trim();
-
-  return {
-    agency,
-    subject:"Environmental observation near a mangrove coastal area",
-    body:
-      `Hello ${agency.name},\n\n` +
-      `I am sharing an environmental observation prepared using the Mangrove Light Watch student prototype.\n\n` +
-      `${siteSummary}\n\n` +
-      `Additional notes:\n${notes || "None supplied."}\n\n` +
-      `Report:\n${report}\n\n` +
-      `This is an initial observation for review, not a confirmed finding of environmental damage. Please advise whether this matter falls within your department's responsibilities and whether further information is required.\n\n` +
-      `Kind regards`
-  };
-}
-
-$("prepare-email-btn").addEventListener("click",()=>{
-  try{
-    const draft = buildAgencyMessage();
-
-    if(!draft.agency.email){
-      $("agency-draft-status").textContent =
-        "No verified email address is configured for this organisation. Open its official website and use its published contact route. The draft can still be copied.";
-      return;
+    } catch (error) {
+      showResult("csvResult", escapeHTML(error.message));
     }
+  };
 
-    const mailto =
-      "mailto:" + encodeURIComponent(draft.agency.email) +
-      "?subject=" + encodeURIComponent(draft.subject) +
-      "&body=" + encodeURIComponent(draft.body);
+  reader.readAsText(file);
+}
 
-    $("agency-draft-status").textContent =
-      "Opening your email application with a draft. Review the recipient and message before sending.";
+async function scanThreats() {
+  const location = document.getElementById("location").value.trim();
 
-    window.location.href = mailto;
-
-  }catch(error){
-    $("agency-draft-status").textContent = error.message;
-  }
-});
-
-$("copy-agency-btn").addEventListener("click",async()=>{
-  try{
-    const draft = buildAgencyMessage();
-
-    await navigator.clipboard.writeText(
-      `To: ${draft.agency.email || "Use the organisation's official contact page"}\n` +
-      `Subject: ${draft.subject}\n\n${draft.body}`
-    );
-
-    $("agency-draft-status").textContent =
-      "Agency message copied. You can paste it into the organisation's official contact channel.";
-
-  }catch(error){
-    $("agency-draft-status").textContent =
-      error.message || "Could not copy the agency message.";
-  }
-});
-
-// =====================================================
-// LIVE PUBLIC SOURCE CHECK
-// =====================================================
-
-$("check-btn").addEventListener("click",async()=>{
-  const url = $("src-url").value.trim();
-  const question = $("source-question").value.trim();
-  const button = $("check-btn");
-
-  $("live-answer").classList.add("hidden");
-  $("answer-text").textContent = "";
-  $("source-list").textContent = "";
-
-  let parsed;
-
-  try{
-    parsed = validateHttpUrl(url);
-  }catch(error){
-    setStatus("check-status",error.message,"error");
+  if (!location) {
+    showResult("threatResult", "Please enter a monitoring location.");
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "Analysing...";
+  showResult("threatResult", "Scanning available satellite data...");
 
-  setStatus(
-    "check-status",
-    "Connecting to the Worker. Public source retrieval and AI analysis are in progress."
-  );
+  try {
+    const data = await apiRequest("/api/threat-scan", { location });
 
-  try{
-    const data = await postJSON(API.sources,{
-      url:parsed.href,
-      urls:[parsed.href],
-      question:question ||
-        "Summarise what this source says about night light near mangrove coasts. Do not invent facts."
+    showResult("threatResult",
+      `<strong>Threat scan completed.</strong><br><pre>${escapeHTML(JSON.stringify(data, null, 2))}</pre>`
+    );
+  } catch (error) {
+    showResult("threatResult", escapeHTML(error.message));
+  }
+}
+
+async function checkSources() {
+  showResult("sourceResult", "Checking available evidence sources...");
+
+  try {
+    const data = await apiRequest("/api/sources", {
+      observations: csvData
     });
 
-    if(typeof data.answer !== "string" || !data.answer.trim()){
-      throw new Error("The Worker returned no source summary.");
-    }
-
-    $("answer-text").textContent = data.answer;
-
-    renderSources(
-      "source-list",
-      Array.isArray(data.sources) ? data.sources : []
+    showResult("sourceResult",
+      `<strong>Source check completed.</strong><br><pre>${escapeHTML(JSON.stringify(data, null, 2))}</pre>`
     );
-
-    $("live-answer").classList.remove("hidden");
-
-    let message = "Source analysis completed. Verify the original webpage.";
-
-    if(data.saved === true){
-      message += " The source check was saved.";
-    }else if(data.saveWarning){
-      message += " Save warning: " + data.saveWarning;
-    }else if(data.saved === false){
-      message += " The result was returned but not saved.";
-    }
-
-    setStatus("check-status",message,"success");
-
-  }catch(error){
-    setStatus(
-      "check-status",
-      error.message || "Source analysis failed. Check the Worker deployment and CORS settings.",
-      "error"
-    );
-  }finally{
-    button.disabled = false;
-    button.textContent = "Analyse source with AI";
+  } catch (error) {
+    showResult("sourceResult", escapeHTML(error.message));
   }
-});
+}
 
-// =====================================================
-// THEME
-// =====================================================
+async function generateReport() {
+  if (!csvData.length) {
+    showResult("reportResult", "Upload and analyze a CSV file before generating a report.");
+    return;
+  }
 
-$("theme-btn").addEventListener("click",()=>{
-  const current = document.documentElement.dataset.theme;
-  const next = current === "dark" ? "light" : "dark";
+  showResult("reportResult", "Generating your environmental report...");
 
-  document.documentElement.dataset.theme = next;
-  $("theme-btn").textContent =
-    next === "dark" ? "Light mode" : "Dark mode";
-});
+  try {
+    generatedReport = await apiRequest("/api/report", {
+      observations: csvData,
+      location: document.getElementById("location").value
+    });
 
-// =====================================================
-// STARTUP
-// =====================================================
+    showResult("reportResult",
+      `<strong>Report generated.</strong><br><pre>${escapeHTML(JSON.stringify(generatedReport, null, 2))}</pre>`
+    );
+  } catch (error) {
+    showResult("reportResult", escapeHTML(error.message));
+  }
+}
 
-loadSample();
-updateAgencies();
+async function exportReport(type) {
+  if (!generatedReport) {
+    alert("Generate a report first.");
+    return;
+  }
 
+  const content = JSON.stringify(generatedReport, null, 2);
+  const blob = new Blob([content], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `mangrove-light-watch-report.${type === "word" ? "doc" : type === "powerpoint" ? "ppt" : "pdf"}`;
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
 </script>
 
 </body>
 </html>
+```
