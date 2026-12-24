@@ -27,7 +27,7 @@ p{margin:0 0 10px}
 a{color:inherit;text-underline-offset:3px;font-weight:600}
 li{margin-bottom:10px}
 
-header{background:var(--bark);color:var(--stone);padding:40px 20px 56px}
+header{position:relative;background:var(--bark);color:var(--stone);padding:124px 20px 56px;border-bottom:8px solid var(--sage)}
 header p{color:var(--stone);opacity:.85;max-width:70ch;margin:0}
 
 main{max-width:1100px;margin:0 auto;padding:16px}
@@ -80,7 +80,22 @@ pre.report{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:v
 input[type=file]{width:100%}
 label{display:block}
 
-@media (max-width:700px){section{padding:18px}header{padding:28px 18px 40px}}
+.badge.open{color:var(--sage)}
+.gmail-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:transparent;color:var(--bark);border:1px solid var(--bark);font:600 .95rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;max-width:100%;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.gmail-pill:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
+.gmail-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.gmail-pill[aria-disabled=true]{opacity:.45;pointer-events:none}
+.gmail-icon{position:relative;display:inline-block;width:20px;height:15px;flex:0 0 auto}
+.gmail-icon::before{content:"";position:absolute;inset:0;background:#EA4335;clip-path:polygon(0 0,14% 0,50% 42%,86% 0,100% 0,100% 100%,80% 100%,80% 28%,50% 55%,20% 28%,20% 100%,0 100%)}
+.gmail-icon::after{content:"";position:absolute;left:14%;right:14%;top:0;height:42%;background:#FBBC05;clip-path:polygon(0 0,100% 0,50% 100%);opacity:.9}
+
+.back-pill{position:absolute;top:16px;left:20px;display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:transparent;color:var(--stone);border:1px solid var(--stone);font:600 .95rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.back-pill:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
+.back-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.back-icon{position:relative;display:inline-block;width:16px;height:12px;flex:0 0 auto}
+.back-icon::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
+.back-icon::after{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+@media (max-width:700px){section{padding:18px}header{padding:104px 18px 40px}.back-pill{left:18px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .dash{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
@@ -104,6 +119,7 @@ section{margin:0;min-height:380px}
 <body>
 
 <header>
+  <a class="back-pill" href="/"><span class="back-icon" aria-hidden="true"></span>Back to site</a>
   <h1>Mangrove Light Watch</h1>
   <p>Spot new night-time light near mangrove coasts, check it, and prepare a report for the right agency before wildlife pays the price.</p>
 </header>
@@ -235,7 +251,7 @@ Student prototype. The sites and readings below are made-up examples, not live s
   <div class="btn-row">
     <button id="email-rebuild" type="button" class="secondary">Rebuild draft from current data</button>
     <button id="email-copy" type="button" class="secondary">Copy draft</button>
-    <a id="email-open" class="badge ok" href="#" target="_self" rel="noopener">Open in my email app</a>
+    <a id="email-open" class="gmail-pill" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open from Gmail App" title="Open from Gmail App"><span class="gmail-icon" aria-hidden="true"></span></a>
   </div>
   <p id="email-status" class="status" role="status" aria-live="polite"></p>
 </section>
@@ -296,42 +312,65 @@ const SOURCES_URL = WORKER_BASE + "/api/sources";
 const REQUEST_TIMEOUT_MS = 90000;
 const MAX_MAILTO_LENGTH = 1800;
 
-// Agency contacts are hard-coded for review. Verify every link and address
-// before relying on it. An entry with url:null shows no link.
+// Agency contacts are hard-coded for review. Verify every link, address,
+// office location and working-hours value before relying on it.
+// An entry with url:null shows no link.
+const WORK_WEEK_UAE = { days: ["Mon","Tue","Wed","Thu","Fri"], start: 450, end: 930, dayLabel: "Mon–Fri" };
+const WORK_WEEK_BD  = { days: ["Sun","Mon","Tue","Wed","Thu"], start: 540, end: 1020, dayLabel: "Sun–Thu" };
+const WORK_WEEK_US  = { days: ["Mon","Tue","Wed","Thu","Fri"], start: 480, end: 1020, dayLabel: "Mon–Fri" };
+
 const AGENCIES = [
   {
     name: "Dubai Municipality",
     area: { latMin: 24.6, latMax: 25.5, lonMin: 54.8, lonMax: 55.7 },
+    office: { lat: 25.2697, lon: 55.3094 },
+    tz: "Asia/Dubai",
+    hours: WORK_WEEK_UAE,
     url: "https://www.dm.gov.ae",
     note: "Municipal environmental and coastal matters in Dubai. Use the official contact page."
   },
   {
     name: "Dubai Environment and Climate Change Authority",
     area: { latMin: 24.6, latMax: 25.5, lonMin: 54.8, lonMax: 55.7 },
+    office: { lat: 25.2048, lon: 55.2708 },
+    tz: "Asia/Dubai",
+    hours: WORK_WEEK_UAE,
     url: null,
     note: "Environment and climate matters in Dubai. Add the official website and contact details after verifying them."
   },
   {
     name: "UAE Ministry of Climate Change and Environment",
     area: { latMin: 22.5, latMax: 26.2, lonMin: 51.5, lonMax: 56.5 },
+    office: { lat: 24.4539, lon: 54.3773 },
+    tz: "Asia/Dubai",
+    hours: WORK_WEEK_UAE,
     url: "https://www.moccae.gov.ae",
     note: "Federal environmental authority for the UAE."
   },
   {
     name: "Bangladesh Department of Environment",
     area: { latMin: 20.5, latMax: 26.7, lonMin: 88.0, lonMax: 92.7 },
+    office: { lat: 23.8103, lon: 90.4125 },
+    tz: "Asia/Dhaka",
+    hours: WORK_WEEK_BD,
     url: "https://www.doe.gov.bd",
     note: "National environmental agency for Bangladesh, including Sundarbans-region concerns."
   },
   {
     name: "Florida Fish and Wildlife Conservation Commission",
     area: { latMin: 24.3, latMax: 31.1, lonMin: -87.7, lonMax: -79.9 },
+    office: { lat: 30.4383, lon: -84.2807 },
+    tz: "America/New_York",
+    hours: WORK_WEEK_US,
     url: "https://myfwc.com",
     note: "Wildlife and coastal habitat concerns in Florida."
   },
   {
     name: "Florida Department of Environmental Protection",
     area: { latMin: 24.3, latMax: 31.1, lonMin: -87.7, lonMax: -79.9 },
+    office: { lat: 30.4383, lon: -84.2807 },
+    tz: "America/New_York",
+    hours: WORK_WEEK_US,
     url: "https://floridadep.gov",
     note: "Environmental regulation and reporting in Florida."
   }
@@ -602,6 +641,42 @@ function matchingAgencies(s) {
   );
 }
 
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function agencyStatus(a, now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: a.tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(now);
+  const get = type => parts.find(p => p.type === type)?.value;
+  const day = get("weekday");
+  const minutes = Number(get("hour")) * 60 + Number(get("minute"));
+  const h = a.hours;
+  const open = h.days.includes(day) && minutes >= h.start && minutes < h.end;
+  const fmt = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const label = open
+    ? `open until ${fmt(h.end)} local time`
+    : `hours ${h.dayLabel}, ${fmt(h.start)}–${fmt(h.end)} local time`;
+  return { open, label };
+}
+
+function rankAgencies(s, now = new Date()) {
+  return (matchingAgencies(s) || [])
+    .map(a => ({
+      agency: a,
+      km: haversineKm(s.lat, s.lon, a.office.lat, a.office.lon),
+      status: agencyStatus(a, now)
+    }))
+    .sort((x, y) => x.km - y.km);
+}
+
 function renderAgencies() {
   const s = sites[selected];
   const box = $("agency-list");
@@ -620,15 +695,32 @@ function renderAgencies() {
     return;
   }
 
-  matches.forEach(a => {
+  const ranked = rankAgencies(s);
+  const nearestOpen = ranked.find(r => r.status.open);
+
+  box.append(el("p", { class: nearestOpen ? "note" : "box",
+    text: nearestOpen
+      ? `Nearest open agency: ${nearestOpen.agency.name} (about ${Math.round(nearestOpen.km)} km away). The email draft is addressed to it.`
+      : "None of the listed agencies is open right now. The nearest one is shown first, and the email draft is addressed to it. Check its hours before sending." }));
+
+  ranked.forEach(({ agency: a, km, status }) => {
     box.append(el("div", { class: "agency" },
       el("h3", { text: a.name }),
+      el("p", {},
+        el("span", { class: status.open ? "badge open" : "badge alert",
+          text: status.open ? "Open now" : "Closed now" }),
+        " ",
+        el("span", { class: "muted", text: `${Math.round(km)} km away · ${status.label}` })
+      ),
       el("p", { class: "muted", text: a.note }),
       a.url
         ? el("p", {}, el("a", { href: a.url, target: "_blank", rel: "noopener noreferrer" }, "Official website"))
         : el("p", { class: "muted", text: "Official link not yet added. Verify before use." })
     ));
   });
+
+  box.append(el("p", { class: "muted",
+    text: "Working hours and office locations are assumed standard values for review. Confirm them on the official website." }));
 }
 
 function renderAll() {
@@ -1288,14 +1380,20 @@ $("dl-pdf").addEventListener("click", () => {
 
 function buildEmailDraft() {
   const s = sites[selected];
-  const matches = matchingAgencies(s) || [];
-  const agencyNames = matches.map(a => a.name).join("; ") || "[relevant agency]";
+  const now = new Date();
+  const ranked = hasCoords(s) ? rankAgencies(s, now) : [];
+  const pick = ranked.find(r => r.status.open) || ranked[0] || null;
+
+  const toLine = pick
+    ? pick.agency.name + (pick.status.open ? "" : " (currently closed, check hours before sending)")
+    : "[relevant agency]";
 
   $("email-subject").value =
     `Possible artificial light increase near mangrove coast: ${s.n} (${localDate()})`;
 
   const lines = [
-    "To: " + agencyNames,
+    "To: " + toLine,
+    "Agency contact: [add official email address]",
     "",
     "Dear Sir or Madam,",
     "",
@@ -1342,20 +1440,27 @@ function updateMailtoLink() {
   const body = $("email-body").value;
   const link = $("email-open");
 
-  const mailto = "mailto:?subject=" + encodeURIComponent(subject) +
+  const url = "https://mail.google.com/mail/?view=cm&fs=1" +
+    "&su=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(body);
 
-  if (mailto.length > MAX_MAILTO_LENGTH) {
+  const setLabel = text => {
+    link.replaceChildren(el("span", { class: "gmail-icon", "aria-hidden": "true" }));
+    link.setAttribute("aria-label", text);
+    link.title = text;
+  };
+
+  if (url.length > MAX_MAILTO_LENGTH) {
     link.removeAttribute("href");
-    link.textContent = "Draft too long for email link. Use Copy draft.";
-    link.classList.add("muted");
+    link.setAttribute("aria-disabled", "true");
+    setLabel("Draft too long for Gmail link. Use Copy draft.");
     return;
   }
 
-  link.href = mailto;
-  link.target = "_self";
-  link.textContent = "Open in my email app";
-  link.classList.remove("muted");
+  link.href = url;
+  link.target = "_blank";
+  link.removeAttribute("aria-disabled");
+  setLabel("Open from Gmail App");
 }
 
 $("email-body").addEventListener("input", () => {
@@ -1385,7 +1490,7 @@ $("email-copy").addEventListener("click", async () => {
 
 $("email-open").addEventListener("click", () => {
   if (!$("email-open").getAttribute("href")) return;
-  setStatus("email-status", "Your email app has opened with the draft. Review it and send it yourself.");
+  setStatus("email-status", "Gmail has opened in a new tab with the draft. Review it and send it yourself.");
 });
 
 // ========================================
