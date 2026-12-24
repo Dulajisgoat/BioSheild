@@ -27,7 +27,7 @@ p{margin:0 0 10px}
 a{color:inherit;text-underline-offset:3px;font-weight:600}
 li{margin-bottom:10px}
 
-header{position:relative;background:var(--bark);color:var(--stone);padding:124px 20px 56px;border-bottom:8px solid var(--sage)}
+header{position:relative;background:var(--bark);color:var(--stone);padding:124px max(20px,calc(50% - 680px)) 56px;border-bottom:8px solid var(--sage)}
 header p{color:var(--stone);opacity:.85;max-width:70ch;margin:0}
 
 main{max-width:1100px;margin:0 auto;padding:16px}
@@ -98,8 +98,8 @@ label{display:block}
 @media (max-width:700px){section{padding:18px}header{padding:104px 18px 40px}.back-pill{left:18px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.dash{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-main{min-width:0;padding:0;margin:0;width:100%}
+.dash{max-width:1392px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+main{min-width:0;padding:0;margin:0;width:100%;max-width:900px}
 .tabs{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--stone);padding:8px 0}
 .tabs button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--paper);color:var(--bark);border-radius:14px;padding:12px 18px;text-align:left}
 .tabs small{opacity:.7;font-weight:400}
@@ -107,8 +107,12 @@ main{min-width:0;padding:0;margin:0;width:100%}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .stats div{background:var(--bark);color:var(--stone);border-radius:14px;padding:12px 16px;font-size:.85rem}
 .stats b{display:block;font:2rem/1.2 Marcellus,Georgia,serif}
-section{margin:0;min-height:380px}
+section{margin:0;min-height:380px;padding:52px 56px}
+@media (max-width:700px){section{padding:28px 22px}}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+.pager #prev,.pager #next{background:transparent;color:var(--bark);border:none;border-radius:0;padding:8px 0;box-shadow:none;transform:none}
+.pager #prev:hover:not(:disabled),.pager #next:hover:not(:disabled){background:transparent;color:var(--sage);transform:none}
+.pager #prev:focus-visible,.pager #next:focus-visible{outline:3px solid var(--sage);outline-offset:4px}
 @media (min-width:900px){
   .dash{grid-template-columns:220px minmax(0,1fr);align-items:start}
   .tabs{flex-direction:column;top:16px;overflow:visible;padding:0}
