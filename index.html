@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#262926">
 <title>BioSheild | Landing page</title>
-<meta name="description" content="A student prototype for monitoring changes in night-time light near mangrove coasts using satellite readings, Groq AI and Tavily source research.">
+<meta name="description" content="Monitor night-time light near mangrove coasts using satellite readings, AI reports and source checks.">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
 
@@ -13,51 +13,71 @@
 :root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--stone);color:var(--bark);font:17px/1.65 Figtree,system-ui,sans-serif}
-h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;margin:0 0 16px;overflow-wrap:break-word}
-h1{font-size:clamp(2.8rem,7vw,4.8rem)}h2{font-size:clamp(2rem,5vw,2.9rem)}h3{font-size:1.35rem}
-.w{max-width:1040px;margin:auto}
+body{margin:0;background:var(--stone);color:var(--bark);font:18px/1.7 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.15;margin:0 0 28px;overflow-wrap:break-word}
+h1{font-size:clamp(2.6rem,6vw,4.2rem)}h2{font-size:clamp(1.9rem,4vw,2.5rem)}h3{font-size:1.4rem}
+p{margin:0 0 26px;max-width:62ch}
+.w{max-width:1240px;margin:auto}
 header,footer{background:var(--bark);color:var(--stone)}
-header{padding:0 20px 80px}
-nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:20px 0;border-bottom:1px solid #eae7e122}
-nav b{margin-right:auto;font:1.25rem Marcellus,Georgia,serif}
-nav a{color:inherit;text-decoration:none;font-size:.95rem}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:56px;align-items:center;padding-top:64px}
-.hero p{font-size:1.2rem;opacity:.85;max-width:32em}
-.hero-img{display:flex;justify-content:center}
-.hero-img img{display:block;width:100%;max-width:380px;height:auto;border-radius:16px}
-section{padding:88px 20px}
+header{padding:0 24px 150px}
+nav{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:center;justify-content:space-between;min-height:88px;padding:0;border-bottom:1px solid #eae7e122}
+nav .brand{display:inline-flex;align-items:center;gap:10px;font:1.3rem/1 Marcellus,Georgia,serif;margin:0}
+nav .brand img{display:block;width:28px;height:28px}
+nav a{color:inherit;text-decoration:none;font-size:1rem;line-height:1;display:inline-flex;align-items:center;min-height:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:88px;align-items:center;padding-top:110px}
+.hero p{font-size:1.25rem;opacity:.85}
+.hero-img{display:block;width:100%}
+.hero-img img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:24px;box-shadow:0 40px 80px -40px #000a}
+section{padding:170px 24px}
 section:nth-of-type(even){background:var(--paper)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:32px}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px;margin:20px 0;box-shadow:0 24px 48px -36px #26292680}
-.grid .box{margin:0;border-top:3px solid var(--sage)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:36px;margin-top:64px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:52px 44px;margin:44px 0}
+.grid .box{margin:0;min-height:300px;border-top:3px solid var(--sage)}
+.grid .box p{margin:0}
 section:nth-of-type(even) .box{background:var(--stone)}
-button,input,.cta,.app-pill,.pill,.file{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 26px;border-radius:999px;border:1px solid var(--bark);max-width:100%;text-decoration:none;transition:background .2s,color .2s,transform .2s}
-button,.app-pill,.file{background:var(--bark);color:var(--stone);cursor:pointer;margin:6px 8px 6px 0}
+button,input,.cta,.app-pill,.pill,.file{font:600 1rem/1.2 Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 28px;border-radius:999px;border:1px solid var(--bark);max-width:100%;text-decoration:none;transition:background .2s,color .2s,transform .2s}
+button,.app-pill,.file{background:var(--bark);color:var(--stone);cursor:pointer;margin:8px 10px 8px 0}
 button:hover:not(:disabled),.app-pill:hover,.file:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
 button:disabled{cursor:not-allowed}
-.cta,nav .pill{background:var(--stone);border-color:var(--stone);color:var(--bark);margin:8px 10px 0 0}
+.cta{background:var(--stone);border-color:var(--stone);color:var(--bark);margin:10px 12px 0 0}
+nav .pill{background:var(--stone);border-color:var(--stone);color:var(--bark);margin:0;min-height:44px;padding:10px 24px}
 .cta.alt{background:transparent;color:var(--stone);border-color:#eae7e166}
 input{justify-content:flex-start;background:#fff;color:var(--bark);border-color:var(--line)}
 :focus-visible,#file:focus-visible+label{outline:3px solid var(--sage);outline-offset:3px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-button.site{display:flex;width:100%;justify-content:space-between;gap:12px;background:var(--paper);color:var(--bark);border-color:var(--line);border-radius:14px;margin:10px 0;text-align:left}
+button.site{display:flex;width:100%;justify-content:space-between;gap:12px;background:var(--paper);color:var(--bark);border-color:var(--line);border-radius:14px;margin:8px 0;text-align:left}
 button.site[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
-.drop{position:relative;max-width:340px;margin:10px 0}
+.drop{position:relative;max-width:340px;margin:12px 0}
 .drop>button{width:100%;justify-content:space-between;background:#fff;color:var(--bark);border-color:var(--line)}
 .drop>button::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .drop ul{position:absolute;z-index:5;left:0;right:0;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 40px -16px #26292655}
 .drop li button{width:100%;margin:0;justify-content:flex-start;background:transparent;color:var(--bark);border:0}
-details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font:1.35rem Marcellus,Georgia,serif}
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font:1.4rem Marcellus,Georgia,serif}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--sage)}details[open] summary::after{content:"\2212"}
-pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
-pre.sample{background:var(--bark);color:var(--stone);border-radius:14px;padding:20px 24px;font-family:ui-monospace,monospace;font-size:.9rem}
-a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
-.note{border-left:3px solid var(--sage);padding:4px 16px;font-size:.95rem}
+details ul{margin:20px 0 0;padding-left:20px}
+pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere;margin:0 0 18px}
+pre.sample{background:var(--bark);color:var(--stone);border-radius:14px;padding:22px 26px;font-family:ui-monospace,monospace;font-size:.95rem}
+a{color:inherit;text-underline-offset:3px}
+li{margin-bottom:22px}
+ol{padding-left:24px;margin:0 0 8px}
+.note{border-left:3px solid var(--sage);padding:4px 16px;font-size:1rem;margin-top:24px}
 #answer-text{white-space:pre-wrap}#answer-text,#source-list,#check-status{overflow-wrap:anywhere}
-@media(max-width:700px){section{padding:56px 18px}.hero{padding-top:32px;gap:32px}nav b{flex-basis:100%}.box{padding:20px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-img img{aspect-ratio:4/3}}
+@media(max-width:700px){section{padding:110px 20px}.hero{padding-top:56px;gap:48px}nav .brand{flex-basis:100%}.box{padding:32px 26px}.grid .box{min-height:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.qa-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;background:none;border:0;border-radius:0;padding:0;margin:0;min-height:0;color:var(--bark);font:1.4rem/1.2 Marcellus,Georgia,serif;text-align:left;cursor:pointer}
+.qa-q:hover{background:none;color:var(--sage);transform:none;border:0}
+.qa-q:focus-visible{outline:3px solid var(--sage);outline-offset:6px}
+.qa-icon{position:relative;flex:0 0 22px;height:22px}
+.qa-icon::before,.qa-icon::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--sage);border-radius:2px;transition:transform .35s ease}
+.qa-icon::after{transform:rotate(90deg)}
+.qa-q[aria-expanded="true"] .qa-icon::after{transform:rotate(0deg)}
+.qa-q[aria-expanded="true"] .qa-icon::before{transform:rotate(0deg)}
+.qa-panel{overflow:hidden;transition:height .4s ease}
+.qa-inner{padding-top:24px;opacity:1;transform:translateY(0);transition:opacity .3s ease,transform .35s ease}
+.qa-panel.is-closed .qa-inner{opacity:0;transform:translateY(-8px)}
 </style>
 </head>
 
@@ -68,7 +88,6 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <b class="brand"><img src="images/icon.png" alt="" width="28" height="28">BioSheild</b>
 <a href="#agencies">For agencies</a>
 <a href="#how">How it works</a>
-<a href="#report">AI report</a>
 <a href="#try">Demo</a>
 <a href="#qa">Q&amp;A</a>
 <a class="pill" href="/app">Open app</a>
@@ -77,13 +96,13 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <div class="hero">
 <div>
 <h1>Catch new coastal light early</h1>
-<p>Mangrove Light Watch helps marine agencies spot brighter night skies near mangroves and decide where to look first.</p>
+<p>Spot brighter night skies near mangroves and decide where to look first.</p>
 <a class="cta" href="#try">Try the demo</a>
-<a class="cta alt" href="#how">See how it works</a>
+<a class="cta alt" href="#how">How it works</a>
 </div>
 
 <div class="hero-img">
-<img src="images/main.png" alt="Night view of a mangrove coast" width="380" height="380">
+<img src="images/main.png" alt="Night view of a mangrove coast">
 </div>
 </div>
 </div>
@@ -94,22 +113,22 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <section>
 <div class="w">
 <h2 id="agencies">Made for marine agencies</h2>
-<p>Agency teams cannot watch every stretch of coast at night. This site is designed to help them decide where to look first.</p>
+<p>No team can watch every stretch of coast at night. BioSheild helps you choose where to look first.</p>
 
 <div class="grid">
 <div class="box">
 <h3>Find the area</h3>
-<p>Compare earlier and recent brightness, and flag coasts that have become noticeably brighter.</p>
+<p>Flag coasts that have become noticeably brighter.</p>
 </div>
 
 <div class="box">
 <h3>Confirm on the ground</h3>
-<p>A person checks the light’s colour from a night photo or field visit, which helps avoid acting on a satellite number alone.</p>
+<p>Check the light colour before acting on a satellite number alone.</p>
 </div>
 
 <div class="box">
 <h3>Act on a short report</h3>
-<p>Groq AI turns the readings into a short report with the site, both readings and the status. You can download it as PDF, Word or PowerPoint, and an agency can inspect the location and consider shielding, re-aiming, dimming or switching to amber lighting.</p>
+<p>Get a plain-English draft you can review and download.</p>
 </div>
 </div>
 </div>
@@ -117,15 +136,13 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 
 <section>
 <div class="w">
-<h2 id="how">How everything works</h2>
+<h2 id="how">How it works</h2>
 <ol>
-<li><b>Collect.</b> Download night-light readings for a mangrove area, from an earlier period and a recent one.</li>
-<li><b>Load.</b> Upload them as a CSV in the app. The file is read inside your browser. Selected readings are sent to the server when you request an AI report or threat scan.</li>
-<li><b>Compare.</b> A site is flagged if it is at least 30% brighter than before and reads at least 1 nW/cm²/sr. This is our starting rule, not a scientific standard.</li>
-<li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
-<li><b>Research.</b> Tavily searches or extracts relevant public webpages. Groq AI uses the retrieved information to prepare a summary.</li>
-<li><b>Check hotspots.</b> NASA FIRMS can provide satellite fire and thermal hotspot information near supplied coordinates. It does not directly measure light pollution.</li>
-<li><b>Report.</b> Groq AI writes a short report from the readings and any relevant scan results. You can download it as PDF, Word or PowerPoint.</li>
+<li><b>Collect.</b> Get night-light readings for a mangrove area, from an earlier period and a recent one.</li>
+<li><b>Load.</b> Upload a CSV in the app. It is read in your browser.</li>
+<li><b>Compare.</b> A site is flagged if it is at least 30% brighter and reads at least 1 nW/cm²/sr. This is a starting rule, not a scientific standard.</li>
+<li><b>Check colour.</b> A person confirms the light colour, since the satellite sensor cannot tell colours apart.</li>
+<li><b>Report.</b> AI writes a short draft you can download as PDF, Word or PowerPoint.</li>
 </ol>
 </div>
 </section>
@@ -133,24 +150,17 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <section>
 <div class="w">
 <h2 id="report">AI report</h2>
-<p>The report is made in the app, not on this page. The app sends the readings to your Cloudflare Worker, which securely calls Groq AI using a private server-side API key.</p>
+<p>Reports are made in the app. Your readings go to a secure Cloudflare Worker, which calls Groq AI with a private key.</p>
 
 <div class="box">
-<h3>Open the app to make a report</h3>
-<p>In the app you can load the sample readings, upload your own CSV, check the colour, run a threat scan and press <b>Generate a Report</b>.</p>
-<a class="app-pill" href="/app">Open the app</a>
-</div>
-
-<div class="box steps-box">
-<h3>How the report works</h3>
+<h3>Make a report in the app</h3>
 <ol>
-<li><b>You load readings.</b> Use the sample sites or upload a CSV with the columns <b>site,before,now</b>. Optional <b>lat,lon</b> columns allow the threat scan to check nearby satellite hotspot data.</li>
-<li><b>The app checks them.</b> Each site is marked as brighter or not, using the 30% and 1 nW/cm²/sr rule.</li>
-<li><b>You press Generate a Report.</b> The app sends the site names, both readings, colour observations and flags to the Worker.</li>
-<li><b>The Worker asks Groq AI.</b> The Worker adds the private API key and asks Groq to write a short, plain-English report with next steps.</li>
-<li><b>You review and download.</b> The report appears in the app. Check it, then download it as PDF, Word or PowerPoint.</li>
+<li><b>Load readings.</b> Use the sample sites or upload your CSV.</li>
+<li><b>Review flags.</b> The app marks each site as brighter or not.</li>
+<li><b>Generate.</b> Press <b>Generate a Report</b>, then check it and download.</li>
 </ol>
-<p class="note">The report is a draft written by AI. Check it against the readings and the colour check before you send it to anyone.</p>
+<p class="note">The report is an AI draft. Check it against the readings and colour check before sharing.</p>
+<a class="app-pill" href="/app">Open the app</a>
 </div>
 </div>
 </section>
@@ -158,11 +168,11 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <section>
 <div class="w">
 <h2 id="try">Try the demo</h2>
-<p>You can test the sample data before using your own readings. Open the app to run the full report and threat-scan features, or try the sample sites below.</p>
+<p>Test the sample sites below, or open the app for the full report and threat scan.</p>
 
 <a class="app-pill" href="/app">Get the demo in the app</a>
 
-<p>Your own CSV should look like this:</p>
+<p>Your CSV needs these columns. <code>lat</code> and <code>lon</code> are optional.</p>
 <pre class="sample">site,before,now,lat,lon
 "Khor Kalba, Sharjah",2.1,4.8,25.01,56.36
 "Eastern Mangroves, Abu Dhabi",3.0,3.2,24.45,54.44
@@ -173,7 +183,7 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <div id="list"><button type="button" class="site" aria-pressed="true"><span>Khor Kalba, Sharjah</span><span>⚠ Brighter</span></button><button type="button" class="site" aria-pressed="false"><span>Eastern Mangroves, Abu Dhabi</span><span>No flag</span></button><button type="button" class="site" aria-pressed="false"><span>Ras Al Khor, Dubai</span><span>No flag</span></button></div>
 
 <div class="box">
-<b>Light colour check</b> (from a night photo or field visit)
+<p><b>Light colour check</b></p>
 <select id="colour" hidden><option value="">Not checked yet</option><option value="white">White or blue-white</option><option value="warm">Yellow or amber</option></select>
 <div class="drop"><button type="button" id="drop-btn" aria-expanded="false"></button><ul id="drop-list" hidden></ul></div>
 
@@ -181,18 +191,19 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <button id="copy" type="button">Copy report</button>
 <button id="send" type="button" disabled="">Demo: send to agency</button>
 <p id="sent" role="status" aria-live="polite"></p>
-<p class="note">Student prototype. The places are real, but the brightness readings are made-up examples, not measurements of these sites. Nothing is sent to any agency.</p>
+<p class="note">Student prototype. Place names are real, but brightness values are made-up examples. Nothing is sent to any agency.</p>
+</div>
 </div>
 </section>
 
 <section>
 <div class="w">
 <h2>Live source check</h2>
-<p>Paste a public webpage URL. Tavily retrieves available information from the page, and Groq AI prepares a summary of the relevant findings.</p>
+<p>Paste a public webpage. Tavily retrieves its content and Groq AI summarises the relevant findings.</p>
 
 <input type="url" id="src-url" placeholder="https://example.com/research-page" aria-label="Source URL" style="width:100%" autocomplete="url">
 
-<p>
+<p style="margin-top:20px">
 <button id="check-btn" type="button">Analyse source with AI</button>
 </p>
 
@@ -213,17 +224,83 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <section>
 <div class="w">
 <h2 id="qa">Q&amp;A</h2>
-<details class="box" open>
-<summary>Where to find the data</summary>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="true" aria-controls="qa-panel-0">
+<span>Where to find the data</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-0">
+<div class="qa-inner">
 <ul>
 <li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
-<li><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a>: view satellite layers on a map.</li>
+<li><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a>: satellite layers on a map.</li>
 <li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
 <li><a href="https://www.globalmangrovewatch.org/" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
 <li><a href="https://eol.jsc.nasa.gov/" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
-<li><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data. These detections are not direct measurements of light pollution.</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a>: fire and thermal hotspots. These do not directly measure light pollution.</li>
 </ul>
-</details>
+</div>
+</div>
+</div>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-1">
+<span>What does the app do?</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-1">
+<div class="qa-inner">
+<p>It loads night-light readings from a CSV, flags sites that have become at least 30% brighter and read at least 1 nW/cm²/sr, lets you check the light colour, and writes a short AI report you can download as PDF, Word or PowerPoint.</p>
+</div>
+</div>
+</div>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-2">
+<span>What CSV format do I need?</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-2">
+<div class="qa-inner">
+<p>Use three columns: <b>site</b>, <b>before</b> and <b>now</b>. Optional <b>lat</b> and <b>lon</b> columns let the threat scan check nearby satellite hotspot data. Files must be under 2 MB.</p>
+</div>
+</div>
+</div>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-3">
+<span>Is my data sent anywhere?</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-3">
+<div class="qa-inner">
+<p>Your CSV is read in your browser. Only the readings you choose are sent to the server when you request an AI report or threat scan. In the demo, nothing is sent to any agency.</p>
+</div>
+</div>
+</div>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-4">
+<span>Is the demo data real?</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-4">
+<div class="qa-inner">
+<p>The place names are real, but the brightness readings are made-up examples. They are not measurements of those sites.</p>
+</div>
+</div>
+</div>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-5">
+<span>What does the source check do?</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-5">
+<div class="qa-inner">
+<p>Paste a public HTTPS webpage. Tavily retrieves its content and Groq AI summarises the relevant findings, including limitations. Always open the original page to verify the summary.</p>
+</div>
+</div>
+</div>
+<div class="box qa-item">
+<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-6">
+<span>Why is a colour check needed?</span><span class="qa-icon" aria-hidden="true"></span>
+</button>
+<div class="qa-panel" id="qa-panel-6">
+<div class="qa-inner">
+<p>The main night-light sensor cannot tell white light from other colours. A person checks the colour from a night photo or field visit before anyone acts on a brightness reading alone.</p>
+</div>
+</div>
+</div>
 </div>
 </section>
 
@@ -232,12 +309,7 @@ a{color:inherit;text-underline-offset:3px}li{margin-bottom:12px}
 <script>
 "use strict";
 
-// ==========================================
-// CONFIGURATION
-// ==========================================
-
-// Cloudflare Worker endpoint.
-// Never put private API keys in this HTML file.
+// Cloudflare Worker endpoint. Never put private API keys in this file.
 const SERVER_URL =
   "https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources";
 
@@ -306,7 +378,6 @@ function draw() {
   $("sent").textContent = "";
 }
 
-
 // Custom dropdown
 function syncDrop(){ $("drop-btn").textContent = $("colour").selectedOptions[0].text; }
 function openDrop(open){ $("drop-list").hidden = !open; $("drop-btn").setAttribute("aria-expanded", open); }
@@ -339,11 +410,7 @@ $("send").onclick = () => {
     "Demo only: this report would now go to a marine agency. Nothing was actually sent.";
 };
 
-// ==========================================
-// CSV PARSER
-// Supports quoted fields and commas inside quotes.
-// ==========================================
-
+// CSV parser: supports quoted fields and commas inside quotes.
 function parseCSV(text) {
   const rows = [];
   let row = [];
@@ -493,10 +560,38 @@ $("file").addEventListener("change",async event => {
 
 draw();
 
-// ==========================================
-// LIVE TAVILY + GROQ SOURCE CHECK
-// ==========================================
+// Q&A dropdowns with height animation
+document.querySelectorAll(".qa-item").forEach(item => {
+  const btn = item.querySelector(".qa-q");
+  const panel = item.querySelector(".qa-panel");
+  let open = btn.getAttribute("aria-expanded") === "true";
 
+  panel.style.height = open ? "auto" : "0px";
+  if (!open) panel.classList.add("is-closed");
+
+  panel.addEventListener("transitionend", e => {
+    if (e.target !== panel || e.propertyName !== "height") return;
+    if (open) panel.style.height = "auto";
+  });
+
+  btn.addEventListener("click", () => {
+    open = !open;
+    btn.setAttribute("aria-expanded", String(open));
+
+    if (open) {
+      panel.classList.remove("is-closed");
+      panel.style.height = panel.scrollHeight + "px";
+    } else {
+      panel.style.height = panel.scrollHeight + "px";
+      panel.classList.add("is-closed");
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        panel.style.height = "0px";
+      }));
+    }
+  });
+});
+
+// Live Tavily + Groq source check
 function showSourceError(message) {
   $("check-status").textContent = message;
   $("check-status").setAttribute("aria-live","assertive");
@@ -579,7 +674,7 @@ $("check-btn").addEventListener("click",async () => {
   button.textContent = "Analysing source...";
 
   $("check-status").textContent =
-    "Connecting to the Worker. Tavily is retrieving source information and Groq AI is preparing the summary. This may take a little while.";
+    "Connecting to the Worker. This may take a little while.";
 
   try {
     const response = await fetch(SERVER_URL,{
