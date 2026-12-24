@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0057ff">
+<meta name="theme-color" content="#262926">
 <title>Mangrove Light Watch</title>
 <meta name="description" content="Monitor possible artificial light increases near mangrove coasts and prepare reports for relevant agencies.">
 
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -15,78 +15,71 @@
 
 <style>
 :root{
-  --blue:#0057ff;
-  --yellow:#ffd60a;
-  --bg:#eef5ff;
-  --card:#ffffff;
-  --ink:#062a66;
-  --muted:#4a6491;
-  --alert:#b42318;
+  --stone:#EAE7E1;
+  --bark:#262926;
+  --sage:#5C7A67;
+  --paper:color-mix(in srgb,var(--stone) 45%,#fff);
+  --line:color-mix(in srgb,var(--bark) 14%,transparent);
+  --ink:var(--bark);
+  --muted:color-mix(in srgb,var(--bark) 70%,transparent);
+  --alert:#8a3b2e;
+  --bg:var(--stone);
+  --card:var(--paper);
+  color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){
-    color-scheme:dark;
-    --bg:#041638;
-    --card:#0a2458;
-    --ink:#eaf2ff;
-    --muted:#9db6e0;
-    --alert:#ff8a80;
-  }
-}
-:root[data-theme=dark]{
-  color-scheme:dark;
-  --bg:#041638;
-  --card:#0a2458;
-  --ink:#eaf2ff;
-  --muted:#9db6e0;
-  --alert:#ff8a80;
-}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;
+  font:17px/1.65 Figtree,system-ui,sans-serif;
 }
 h1,h2,h3{
-  font-family:'Bricolage Grotesque',system-ui,sans-serif;
-  line-height:1.1;
-  margin:0 0 10px;
+  font-family:Marcellus,Georgia,serif;
+  font-weight:400;
+  line-height:1.12;
+  margin:0 0 12px;
+  overflow-wrap:break-word;
 }
-h1{font-size:clamp(1.8rem,5vw,2.6rem);color:var(--yellow)}
-h2{font-size:1.5rem;margin-bottom:12px}
-h3{font-size:1.15rem}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);color:var(--stone)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem)}
+h3{font-size:1.3rem}
 p{margin:0 0 10px}
-a{color:inherit;font-weight:700}
+a{color:inherit;text-underline-offset:3px;font-weight:600}
 
-header{background:var(--blue);color:#fff;padding:28px 16px 20px}
-header p{color:#e8f0ff;max-width:70ch;margin:0}
+header{background:var(--bark);color:var(--stone);padding:40px 20px 56px}
+header p{color:var(--stone);opacity:.85;max-width:70ch;margin:0}
 
 nav{
   position:sticky;top:0;z-index:5;
-  background:var(--card);
-  border-bottom:2px solid var(--blue);
+  background:var(--bark);
+  border-bottom:1px solid #eae7e122;
   overflow-x:auto;white-space:nowrap;
   padding:0 8px;
 }
 nav a{
   display:inline-block;
-  padding:12px 12px;
+  padding:14px 12px;
   text-decoration:none;
-  font-weight:700;
+  color:var(--stone);
+  font-size:.95rem;
 }
-nav a:focus-visible{outline:3px solid #ff8a00;outline-offset:-3px}
+nav a:hover{color:#fff}
+nav a:focus-visible{outline:3px solid var(--sage);outline-offset:-3px}
 
 main{max-width:1100px;margin:0 auto;padding:16px}
 section{
-  background:var(--card);
-  border:2px solid var(--blue);
-  border-radius:12px;
-  padding:16px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-top:3px solid var(--sage);
+  border-radius:16px;
+  padding:24px;
   margin-bottom:18px;
+  box-shadow:0 24px 48px -36px #26292680;
   scroll-margin-top:60px;
 }
 .grid{display:grid;gap:18px;grid-template-columns:1fr}
@@ -96,93 +89,107 @@ section{
 }
 
 button,select,input,textarea{
-  font:inherit;
-  color:var(--ink);
-  background:var(--card);
-  border:2px solid var(--blue);
-  border-radius:8px;
-  padding:10px 14px;
+  font:600 .95rem/1.2 Figtree,system-ui,sans-serif;
+  color:var(--bark);
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:12px 22px;
   max-width:100%;
 }
-textarea{width:100%;min-height:220px;resize:vertical}
+textarea{width:100%;min-height:220px;resize:vertical;border-radius:14px;padding:14px 18px}
 input[type=text],input[type=url],input[type=file]{width:100%}
 button{
-  background:var(--yellow);
-  color:#062a66;
-  font-weight:700;
+  background:var(--bark);
+  color:var(--stone);
   cursor:pointer;
+  transition:background .2s,color .2s,transform .2s;
 }
-button.secondary{background:var(--card);color:var(--ink)}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:hover:not(:disabled){
+  background:var(--sage);
+  border-color:var(--sage);
+  color:#fff;
+  transform:translateY(-1px);
+}
+button.secondary{background:transparent;color:var(--bark);border-color:var(--bark)}
+button.secondary:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
-  outline:3px solid #ff8a00;outline-offset:2px;
+  outline:3px solid var(--sage);outline-offset:3px;
 }
 .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 
 .note{
-  background:var(--yellow);
-  color:#062a66;
-  padding:10px 14px;
-  border-radius:8px;
+  background:transparent;
+  color:var(--bark);
+  border-left:3px solid var(--sage);
+  padding:4px 16px;
   margin:10px 0;
+  font-size:.95rem;
 }
 .muted{color:var(--muted);font-size:.92em}
 .status{min-height:1.4em;margin:8px 0;overflow-wrap:anywhere}
-.status.error{color:var(--alert);font-weight:700}
+.status.error{color:var(--alert);font-weight:600}
 
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.95em}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--blue);vertical-align:top}
-th{font-weight:700}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
 
 .site-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .site-btn{
   display:flex;justify-content:space-between;gap:8px;
   width:100%;text-align:left;
-  background:var(--card);color:var(--ink);font-weight:400;
+  background:var(--stone);color:var(--bark);font-weight:400;
+  border:1px solid var(--line);border-radius:14px;
 }
-.site-btn[aria-pressed=true]{background:var(--blue);color:#fff}
+.site-btn:hover:not(:disabled){background:var(--sage);color:#fff}
+.site-btn[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
 
 .badge{
   display:inline-block;
-  padding:2px 10px;
+  padding:2px 12px;
   border-radius:999px;
   font-size:.85em;
-  font-weight:700;
-  border:2px solid currentColor;
+  font-weight:600;
+  border:1px solid currentColor;
 }
 .badge.alert{color:var(--alert)}
 .badge.ok{color:var(--muted)}
 
 .bars{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .bar-row{display:grid;grid-template-columns:minmax(80px,140px) 1fr;gap:8px;align-items:center}
-.bar-track{background:var(--bg);border-radius:6px;height:14px;overflow:hidden;margin:2px 0}
+.bar-track{background:var(--line);border-radius:6px;height:14px;overflow:hidden;margin:2px 0}
 .bar-fill{height:100%;border-radius:6px}
 .bar-before{background:var(--muted)}
-.bar-now{background:var(--blue)}
+.bar-now{background:var(--sage)}
 .bar-now.flagged{background:var(--alert)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9em;margin-top:6px}
 
-iframe.map{width:100%;height:280px;border:2px solid var(--blue);border-radius:8px}
+iframe.map{width:100%;height:280px;border:1px solid var(--line);border-radius:14px}
 
-.agency{border:2px solid var(--blue);border-radius:10px;padding:12px;margin:10px 0}
+.agency{border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:14px;padding:16px;margin:10px 0;background:var(--stone)}
 .agency ul{margin:6px 0 0;padding-left:18px}
 
 details{margin-bottom:8px}
-summary{font-weight:700;cursor:pointer}
+summary{font-family:Marcellus,Georgia,serif;font-size:1.2rem;cursor:pointer}
 
 pre.report{
   white-space:pre-wrap;overflow-wrap:anywhere;
-  font:inherit;background:var(--bg);
-  padding:12px;border-radius:8px;max-height:360px;overflow:auto;
+  font:inherit;background:var(--stone);
+  padding:16px;border-radius:14px;max-height:360px;overflow:auto;
 }
 
 .hidden{display:none !important}
 
-@media (max-width:480px){
-  nav a{padding:12px 9px}
-  section{padding:12px}
+@media (max-width:700px){
+  section{padding:18px}
+  header{padding:28px 18px 40px}
 }
+@media (max-width:480px){
+  nav a{padding:14px 9px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 
@@ -626,7 +633,7 @@ function renderChart() {
     el("div", { class: "bars" }, rows),
     el("div", { class: "legend" },
       el("span", {}, "■ Before (grey)"),
-      el("span", {}, "■ Now (blue)"),
+      el("span", {}, "■ Now (green)"),
       el("span", {}, "■ Now, flagged (red)"))
   );
 }
@@ -1252,17 +1259,17 @@ async function buildPptx(fileName) {
   pres.title = APP_TITLE;
 
   const first = pres.addSlide();
-  first.background = { color: "0057FF" };
+  first.background = { color: "262926" };
   first.addText(APP_TITLE, { x: 0.7, y: 2.0, w: 12, h: 1.3,
-    fontFace: "Arial", fontSize: 44, bold: true, color: "FFD60A" });
+    fontFace: "Georgia", fontSize: 44, bold: false, color: "EAE7E1" });
   first.addText("Night-light report · " + new Date().toLocaleDateString(), { x: 0.7, y: 3.4, w: 12, h: 0.6,
-    fontFace: "Arial", fontSize: 20, color: "FFFFFF" });
+    fontFace: "Arial", fontSize: 20, color: "EAE7E1" });
 
   sites.forEach(s => {
     const slide = pres.addSlide();
-    slide.background = { color: "EEF5FF" };
+    slide.background = { color: "EAE7E1" };
     slide.addText(s.n, { x: 0.7, y: 0.5, w: 12, h: 0.9,
-      fontFace: "Arial", fontSize: 30, bold: true, color: "062A66" });
+      fontFace: "Georgia", fontSize: 30, color: "262926" });
     slide.addText([
       `Before: ${s.b} nW/cm²/sr`,
       `Now: ${s.c} nW/cm²/sr`,
@@ -1270,7 +1277,7 @@ async function buildPptx(fileName) {
       hasCoords(s) ? `Location: ${s.lat}, ${s.lon}` : "Location: not provided",
       statusText(s)
     ].join("\n"), { x: 0.7, y: 1.7, w: 12, h: 4.5,
-      fontFace: "Arial", fontSize: 20, color: "062A66", valign: "top", fit: "shrink" });
+      fontFace: "Arial", fontSize: 20, color: "262926", valign: "top", fit: "shrink" });
   });
 
   const paragraphs = lastReport ? lastReport.text.split(/\r?\n/) : ["No AI report generated."];
@@ -1287,27 +1294,27 @@ async function buildPptx(fileName) {
     const slide = pres.addSlide();
     slide.background = { color: "FFFFFF" };
     slide.addText(n === 0 ? "AI-generated report" : "AI-generated report (continued)",
-      { x: 0.7, y: 0.5, w: 12, h: 0.8, fontFace: "Arial", fontSize: 28, bold: true, color: "0057FF" });
+      { x: 0.7, y: 0.5, w: 12, h: 0.8, fontFace: "Georgia", fontSize: 28, color: "262926" });
     slide.addText(content, { x: 0.7, y: 1.5, w: 12, h: 5.2,
-      fontFace: "Arial", fontSize: 17, color: "062A66", valign: "top", fit: "shrink" });
+      fontFace: "Arial", fontSize: 17, color: "262926", valign: "top", fit: "shrink" });
   });
 
   if (lastScan && lastScan.rev === dataRevision) {
     const slide = pres.addSlide();
-    slide.background = { color: "EEF5FF" };
+    slide.background = { color: "EAE7E1" };
     slide.addText("Threat scan", { x: 0.7, y: 0.5, w: 12, h: 0.8,
-      fontFace: "Arial", fontSize: 28, bold: true, color: "0057FF" });
+      fontFace: "Georgia", fontSize: 28, color: "262926" });
     slide.addText(lastScan.siteName + "\n\n" + lastScan.report, { x: 0.7, y: 1.5, w: 12, h: 5.2,
-      fontFace: "Arial", fontSize: 16, color: "062A66", valign: "top", fit: "shrink" });
+      fontFace: "Arial", fontSize: 16, color: "262926", valign: "top", fit: "shrink" });
   }
 
   const last = pres.addSlide();
-  last.background = { color: "FFD60A" };
+  last.background = { color: "5C7A67" };
   last.addText("Review before sending", { x: 0.7, y: 2.2, w: 12, h: 1,
-    fontFace: "Arial", fontSize: 34, bold: true, color: "062A66" });
+    fontFace: "Georgia", fontSize: 34, color: "FFFFFF" });
   last.addText(
     "Student prototype. The brightness threshold is experimental. NASA FIRMS detects fire and thermal hotspots, not light pollution. Confirm light colour and review the sources before any agency is contacted.",
-    { x: 0.7, y: 3.4, w: 12, h: 2, fontFace: "Arial", fontSize: 20, color: "062A66" });
+    { x: 0.7, y: 3.4, w: 12, h: 2, fontFace: "Arial", fontSize: 20, color: "FFFFFF" });
 
   await pres.writeFile({ fileName });
 }
