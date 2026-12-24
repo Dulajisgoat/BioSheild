@@ -30,15 +30,8 @@ li{margin-bottom:10px}
 header{background:var(--bark);color:var(--stone);padding:40px 20px 56px}
 header p{color:var(--stone);opacity:.85;max-width:70ch;margin:0}
 
-nav{position:sticky;top:0;z-index:5;background:var(--bark);border-bottom:1px solid #eae7e122;overflow-x:auto;white-space:nowrap;padding:0 8px}
-nav a{display:inline-block;padding:14px 12px;text-decoration:none;color:var(--stone);font-size:.95rem}
-nav a:hover{color:#fff}
-nav a:focus-visible{outline:3px solid var(--sage);outline-offset:-3px}
-
 main{max-width:1100px;margin:0 auto;padding:16px}
 section{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 24px 48px -36px #26292680;scroll-margin-top:60px}
-.grid{display:grid;gap:18px;grid-template-columns:1fr}
-@media (min-width:900px){.grid-2{grid-template-columns:1fr 1fr}.grid-2>section{margin-bottom:0}}
 
 button,select,input,textarea{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 22px;max-width:100%}
 textarea{width:100%;min-height:220px;resize:vertical;border-radius:14px;padding:14px 18px;font-weight:400}
@@ -88,8 +81,23 @@ input[type=file]{width:100%}
 label{display:block}
 
 @media (max-width:700px){section{padding:18px}header{padding:28px 18px 40px}}
-@media (max-width:480px){nav a{padding:14px 9px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.dash{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+main{min-width:0;padding:0;margin:0;width:100%}
+.tabs{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--stone);padding:8px 0}
+.tabs button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--paper);color:var(--bark);border-radius:14px;padding:12px 18px;text-align:left}
+.tabs small{opacity:.7;font-weight:400}
+.tabs button[aria-selected=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stats div{background:var(--bark);color:var(--stone);border-radius:14px;padding:12px 16px;font-size:.85rem}
+.stats b{display:block;font:2rem/1.2 Marcellus,Georgia,serif}
+section{margin:0;min-height:380px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+@media (min-width:900px){
+  .dash{grid-template-columns:220px minmax(0,1fr);align-items:start}
+  .tabs{flex-direction:column;top:16px;overflow:visible;padding:0}
+}
 </style>
 </head>
 
@@ -100,27 +108,32 @@ label{display:block}
   <p>Spot new night-time light near mangrove coasts, check it, and prepare a report for the right agency before wildlife pays the price.</p>
 </header>
 
-<nav aria-label="Sections">
-  <a href="#readings">Readings</a>
-  <a href="#map">Map</a>
-  <a href="#scan">Threat scan</a>
-  <a href="#sources">Source check</a>
-  <a href="#report">AI report</a>
-  <a href="#agencies">Agencies</a>
-  <a href="#email">Email draft</a>
-  <a href="#about">About</a>
+<div class="dash">
+<nav class="tabs" role="tablist" aria-label="Dashboard sections">
+  <button type="button" role="tab" id="tab-readings" aria-controls="readings"><small>01</small>Readings</button>
+  <button type="button" role="tab" id="tab-map" aria-controls="map"><small>02</small>Map</button>
+  <button type="button" role="tab" id="tab-scan" aria-controls="scan"><small>03</small>Threat scan</button>
+  <button type="button" role="tab" id="tab-sources" aria-controls="sources"><small>04</small>Source check</button>
+  <button type="button" role="tab" id="tab-report" aria-controls="report"><small>05</small>AI report</button>
+  <button type="button" role="tab" id="tab-agencies" aria-controls="agencies"><small>06</small>Agencies</button>
+  <button type="button" role="tab" id="tab-email" aria-controls="email"><small>07</small>Email draft</button>
+  <button type="button" role="tab" id="tab-about" aria-controls="about"><small>08</small>About</button>
 </nav>
 
 <main>
+<div class="stats">
+  <div><b id="stat-sites">0</b>Sites</div>
+  <div><b id="stat-flagged">0</b>Flagged</div>
+  <div><b id="stat-checked">0</b>Colour checked</div>
+</div>
 
 <p class="note">
 Student prototype. The sites and readings below are made-up examples, not live satellite data. Nothing is sent to any agency automatically.
 </p>
 
-<div class="grid grid-2">
 
-<section id="readings" aria-labelledby="readings-title">
-  <h2 id="readings-title">1. Night-light readings</h2>
+<section id="readings" role="tabpanel" aria-labelledby="tab-readings">
+  <h2 id="readings-title">Night-light readings</h2>
   <p>Upload a CSV with the columns <b>site,before,now</b> (brightness in nW/cm²/sr). Optional: <b>lat,lon</b> for the map, threat scan and agency lookup.</p>
 
   <label for="file" class="muted">Upload CSV</label>
@@ -137,17 +150,14 @@ Student prototype. The sites and readings below are made-up examples, not live s
   <p class="muted">Prototype rule: flagged when a site is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr. This is an experimental starting rule, not a scientific standard.</p>
 </section>
 
-<section id="map" aria-labelledby="map-title">
-  <h2 id="map-title">2. Location</h2>
+<section id="map" role="tabpanel" aria-labelledby="tab-map">
+  <h2 id="map-title">Location</h2>
   <div id="map-box"></div>
 </section>
 
-</div>
 
-<div class="grid grid-2" style="margin-top:18px">
-
-<section id="scan" aria-labelledby="scan-title">
-  <h2 id="scan-title">3. Threat scan</h2>
+<section id="scan" role="tabpanel" aria-labelledby="tab-scan">
+  <h2 id="scan-title">Threat scan</h2>
   <p>Searches environmental sources (Tavily) and analyses them (Groq AI). If the selected site has coordinates, it also checks NASA FIRMS fire and thermal hotspot data nearby.</p>
   <p class="note">NASA FIRMS detects fire and thermal hotspots. It does not measure light pollution.</p>
 
@@ -168,8 +178,8 @@ Student prototype. The sites and readings below are made-up examples, not live s
   </div>
 </section>
 
-<section id="sources" aria-labelledby="sources-title">
-  <h2 id="sources-title">4. Source check</h2>
+<section id="sources" role="tabpanel" aria-labelledby="tab-sources">
+  <h2 id="sources-title">Source check</h2>
   <p>Looks for published sources about the selected site and summarises them with the existing backend.</p>
 
   <div class="btn-row">
@@ -183,12 +193,9 @@ Student prototype. The sites and readings below are made-up examples, not live s
   </div>
 </section>
 
-</div>
 
-<div class="grid grid-2" style="margin-top:18px">
-
-<section id="report" aria-labelledby="report-title">
-  <h2 id="report-title">5. AI report</h2>
+<section id="report" role="tabpanel" aria-labelledby="tab-report">
+  <h2 id="report-title">AI report</h2>
   <p>Generate a short report covering all sites. Review it before sending it to anyone.</p>
 
   <div class="btn-row">
@@ -209,16 +216,14 @@ Student prototype. The sites and readings below are made-up examples, not live s
   </div>
 </section>
 
-<section id="agencies" aria-labelledby="agencies-title">
-  <h2 id="agencies-title">6. Nearby agencies</h2>
+<section id="agencies" role="tabpanel" aria-labelledby="tab-agencies">
+  <h2 id="agencies-title">Nearby agencies</h2>
   <p class="muted">Based on the selected site's coordinates. Confirm the right office before you contact it.</p>
   <div id="agency-list"></div>
 </section>
 
-</div>
-
-<section id="email" aria-labelledby="email-title" style="margin-top:18px">
-  <h2 id="email-title">7. Agency email draft</h2>
+<section id="email" role="tabpanel" aria-labelledby="tab-email">
+  <h2 id="email-title">Agency email draft</h2>
   <p>This draft is for you to review, edit and send yourself. The app never submits anything.</p>
 
   <label for="email-subject" class="muted">Subject</label>
@@ -235,7 +240,7 @@ Student prototype. The sites and readings below are made-up examples, not live s
   <p id="email-status" class="status" role="status" aria-live="polite"></p>
 </section>
 
-<section id="about" aria-labelledby="about-title" style="margin-top:18px">
+<section id="about" role="tabpanel" aria-labelledby="tab-about">
   <h2 id="about-title">About this prototype</h2>
   <ol>
     <li><b>Collect.</b> Load night-light readings for a mangrove area, from an earlier period and a recent one.</li>
@@ -268,7 +273,13 @@ Student prototype. The sites and readings below are made-up examples, not live s
   </details>
 </section>
 
+<div class="pager">
+  <button type="button" id="prev" class="secondary">← Back</button>
+  <span id="page" class="muted"></span>
+  <button type="button" id="next">Next →</button>
+</div>
 </main>
+</div>
 
 <script>
 "use strict";
@@ -626,6 +637,9 @@ function renderAll() {
   renderChart();
   renderMap();
   renderAgencies();
+  $("stat-sites").textContent = sites.length;
+  $("stat-flagged").textContent = sites.filter(flag).length;
+  $("stat-checked").textContent = sites.filter(s => s.colour).length;
   if (!emailEdited) buildEmailDraft();
 }
 
@@ -1379,6 +1393,41 @@ $("email-open").addEventListener("click", () => {
 // ========================================
 
 renderAll();
+
+// ========================================
+// DASHBOARD TABS
+// ========================================
+
+const tabButtons = [...document.querySelectorAll('[role="tab"]')];
+let current = 0;
+
+function showTab(n) {
+  current = Math.max(0, Math.min(n, tabButtons.length - 1));
+  tabButtons.forEach((tab, k) => {
+    const active = k === current;
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute("aria-controls")).hidden = !active;
+  });
+  tabButtons[current].scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("prev").disabled = current === 0;
+  $("next").disabled = current === tabButtons.length - 1;
+  $("page").textContent = `${current + 1} of ${tabButtons.length}`;
+}
+
+tabButtons.forEach((tab, k) => {
+  tab.addEventListener("click", () => showTab(k));
+  tab.addEventListener("keydown", e => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    showTab(k + step);
+    tabButtons[current].focus();
+  });
+});
+$("prev").addEventListener("click", () => showTab(current - 1));
+$("next").addEventListener("click", () => showTab(current + 1));
+showTab(0);
 
 </script>
 </body>
