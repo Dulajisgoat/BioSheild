@@ -1,327 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f4f8f2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0057ff">
 <title>Mangrove Light Watch | App</title>
-<meta name="description" content="Monitor changes in night-time light near mangrove coastlines.">
+<meta name="description" content="A student prototype for monitoring changes in night-time light near mangrove coasts.">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
 
 <style>
-:root {
-  --bg: #f4f8f2;
-  --surface: #ffffff;
-  --surface-soft: #edf4e9;
-  --green: #286b45;
-  --green-dark: #174b32;
-  --green-light: #dcebdc;
-  --text: #20352a;
-  --muted: #748477;
-  --border: #e1e9df;
-  --warning: #d28a36;
-  --red: #c65d52;
-  --shadow: 0 8px 28px rgba(37, 77, 49, .055);
+:root{
+  --blue:#0057ff;
+  --yellow:#ffd60a;
+  --bg:#eef5ff;
+  --card:#fff;
+  --ink:#062a66;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', sans-serif;
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#041638;
+    --card:#0a2458;
+    --ink:#eaf2ff;
+  }
 }
 
-button, input, select {
-  font: inherit;
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#041638;
+  --card:#0a2458;
+  --ink:#eaf2ff;
 }
 
-button {
-  cursor: pointer;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;
 }
 
-header {
-  height: 76px;
-  padding: 0 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255,255,255,.9);
-  border-bottom: 1px solid var(--border);
+header{
+  background:var(--blue);
+  color:#fff;
+  padding:40px 16px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.w{max-width:760px;margin:auto}
+
+h1,h2{
+  font-family:'Bricolage Grotesque',system-ui,sans-serif;
+  line-height:1.05;
+  margin:0 0 12px;
 }
 
-.logo {
-  width: 39px;
-  height: 39px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: var(--green);
-  color: white;
-  font-size: 20px;
+h1{
+  font-size:clamp(2.4rem,11vw,4.5rem);
+  color:var(--yellow);
 }
 
-.brand-name {
-  font-family: Manrope, sans-serif;
-  font-weight: 800;
-  font-size: 17px;
+h2{
+  font-size:1.8rem;
+  margin-top:40px;
 }
 
-.brand-sub {
-  font-size: 11px;
-  color: var(--muted);
+main{padding:0 16px 48px}
+
+.note{
+  background:var(--yellow);
+  color:#062a66;
+  padding:12px 16px;
+  border-radius:8px;
 }
 
-.header-status {
-  color: var(--green);
-  background: var(--green-light);
-  border-radius: 30px;
-  padding: 8px 13px;
-  font-size: 12px;
-  font-weight: 700;
+.box{
+  background:var(--card);
+  border:2px solid var(--blue);
+  border-radius:12px;
+  padding:16px;
+  margin:12px 0;
 }
 
-main {
-  width: min(1160px, 90%);
-  margin: 42px auto 80px;
+button,select,input{
+  font:inherit;
+  border-radius:8px;
+  border:2px solid var(--blue);
+  padding:10px 14px;
+  background:var(--card);
+  color:var(--ink);
+  max-width:100%;
 }
 
-.intro {
-  margin-bottom: 30px;
+button{
+  background:var(--yellow);
+  color:#062a66;
+  font-weight:700;
+  cursor:pointer;
 }
 
-.eyebrow {
-  color: var(--green);
-  text-transform: uppercase;
-  letter-spacing: 1.8px;
-  font-size: 11px;
-  font-weight: 700;
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
 }
 
-h1, h2, h3 {
-  font-family: Manrope, sans-serif;
+button.pill{
+  display:inline-block;
+  border-radius:999px;
+  background:var(--yellow);
+  color:#000;
+  font-weight:700;
+  border:2px solid #000;
+  padding:10px 22px;
+  margin:6px 8px 6px 0;
 }
 
-h1 {
-  font-size: clamp(29px, 4vw, 42px);
-  letter-spacing: -1.6px;
-  margin: 10px 0;
+button.pill:hover:not(:disabled){filter:brightness(.95)}
+
+:focus-visible{
+  outline:3px solid #ff8a00;
+  outline-offset:2px;
 }
 
-.intro p {
-  color: var(--muted);
-  max-width: 650px;
-  line-height: 1.7;
-  font-size: 14px;
+.site{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  margin:8px 0;
+  text-align:left;
+  background:var(--card);
+  color:var(--ink);
 }
 
-.section-title {
-  font-size: 17px;
-  margin: 0 0 17px;
+.site[aria-pressed=true]{
+  background:var(--blue);
+  color:#fff;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 25px;
+pre{
+  white-space:pre-wrap;
+  font:inherit;
+  overflow-wrap:anywhere;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 21px;
-  box-shadow: var(--shadow);
+a{color:inherit;font-weight:700}
+
+li{margin-bottom:10px}
+
+summary{font-weight:700;cursor:pointer}
+
+#check-status,
+#report-status,
+#report-text,
+#answer-text,
+#download-status{
+  overflow-wrap:anywhere;
 }
 
-.metric-label {
-  font-size: 12px;
-  color: var(--muted);
+#answer-text{white-space:pre-wrap}
+
+.filename{
+  font-size:.9em;
+  opacity:.85;
+  word-break:break-all;
 }
 
-.metric-value {
-  font-family: Manrope, sans-serif;
-  font-weight: 800;
-  font-size: 29px;
-  margin: 12px 0 5px;
-}
+input[type=file]{width:100%}
 
-.metric-note {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 25px;
-  margin-bottom: 20px;
-  box-shadow: var(--shadow);
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 18px;
-}
-
-.panel-header h2 {
-  font-size: 17px;
-  margin: 0;
-}
-
-.tag {
-  font-size: 11px;
-  color: var(--green);
-  background: var(--green-light);
-  padding: 6px 10px;
-  border-radius: 30px;
-  font-weight: 700;
-}
-
-.upload-area {
-  background: #f8fbf6;
-  border: 1.5px dashed #b9cdb9;
-  border-radius: 12px;
-  padding: 32px 15px;
-  text-align: center;
-}
-
-.upload-area p {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.upload-area input {
-  max-width: 100%;
-  margin-top: 10px;
-}
-
-.btn {
-  border: 0;
-  border-radius: 9px;
-  padding: 11px 17px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.btn-primary {
-  color: white;
-  background: var(--green);
-}
-
-.btn-primary:hover {
-  background: var(--green-dark);
-}
-
-.btn-secondary {
-  color: var(--green);
-  background: var(--green-light);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 17px;
-}
-
-input[type="text"] {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 12px;
-  margin-top: 8px;
-  background: white;
-}
-
-.field {
-  margin-bottom: 14px;
-}
-
-.field label {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.result {
-  display: none;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 17px;
-  margin-top: 17px;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.result.show {
-  display: block;
-}
-
-.status {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  background: var(--green-light);
-  color: var(--green);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-th, td {
-  padding: 13px 10px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-th {
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.notice {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.7;
-  margin-top: 15px;
-}
-
-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 11px;
-  padding: 25px;
-}
-
-@media(max-width: 750px) {
-  .grid { grid-template-columns: 1fr; }
-  header { padding: 0 5%; }
-  main { margin-top: 28px; }
-  .panel { padding: 18px; }
-  .panel-header { align-items: flex-start; flex-direction: column; }
-  table { min-width: 520px; }
-  .table-wrap { overflow-x: auto; }
+@media(max-width:480px){
+  body{font-size:16px}
+  header{padding:32px 16px}
+  button.pill{margin:5px 4px 5px 0}
 }
 </style>
 </head>
@@ -329,387 +188,1289 @@ footer {
 <body>
 
 <header>
-  <div class="brand">
-    <div class="logo">🌿</div>
-    <div>
-      <div class="brand-name">Mangrove Light Watch</div>
-      <div class="brand-sub">Coastal environmental monitoring</div>
-    </div>
-  </div>
-  <div class="header-status">● Monitoring workspace</div>
+<div class="w">
+<h1>Mangrove Light Watch</h1>
+<p>Spotting new night-time light near mangrove coasts, so people can check it before wildlife pays the price.</p>
+</div>
 </header>
 
-<main>
+<main class="w">
 
-<section class="intro">
-  <div class="eyebrow">Environmental intelligence</div>
-  <h1>Monitor the light.<br>Protect the mangroves.</h1>
-  <p>
-    Screen satellite night-light readings near mangrove coastlines,
-    identify unusual increases, and prepare evidence-based environmental
-    reports.
-  </p>
-</section>
+<p class="note">
+Student prototype. The sites and readings below are made-up examples, not live satellite data, and nothing is sent to any agency.
+</p>
 
-<section class="grid">
-  <div class="card">
-    <div class="metric-label">Monitoring status</div>
-    <div class="metric-value">Active</div>
-    <div class="metric-note">Workspace ready for analysis</div>
-  </div>
-  <div class="card">
-    <div class="metric-label">Data source</div>
-    <div class="metric-value">VIIRS</div>
-    <div class="metric-note">Satellite night-light observations</div>
-  </div>
-  <div class="card">
-    <div class="metric-label">Analysis type</div>
-    <div class="metric-value">Hybrid</div>
-    <div class="metric-note">Data screening and AI assistance</div>
-  </div>
-</section>
+<h2>Night light readings</h2>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>01 / Upload monitoring data</h2>
-    <span class="tag">CSV input</span>
-  </div>
+<p>
+Choose a site, or upload your own CSV with the columns
+<b>site,before,now</b> (brightness in nW/cm²/sr), plus optional
+<b>lat,lon</b> so the threat scan can check satellite hotspot data near that location.
+</p>
 
-  <div class="upload-area">
-    <h3>Import your satellite readings</h3>
-    <p>Upload a CSV file containing your monitoring observations.</p>
-    <input type="file" id="csvFile" accept=".csv">
-    <div class="notice">Expected columns: site, before, now. Optional: lat, lon.</div>
-  </div>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="Upload CSV">
 
-  <div class="actions">
-    <button class="btn btn-primary" onclick="analyzeCSV()">Analyze readings</button>
-    <button class="btn btn-secondary" onclick="document.getElementById('csvFile').value=''">Clear upload</button>
-  </div>
+<p id="msg" role="status" aria-live="polite"></p>
 
-  <div class="result" id="csvResult"></div>
-</section>
+<div id="list"></div>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>02 / Satellite hotspot screening</h2>
-    <span class="tag">NASA FIRMS</span>
-  </div>
+<div class="box">
 
-  <p style="font-size:13px;color:var(--muted);line-height:1.7">
-    Screen available thermal hotspot observations near your selected
-    monitoring area. These observations can provide additional context,
-    but they do not directly measure light pollution.
-  </p>
+<p><b>AI report</b>: once you're happy with the readings above, generate a written report.</p>
 
-  <div class="field">
-    <label for="location">Monitoring location</label>
-    <input type="text" id="location" placeholder="Enter a coastal area or mangrove site">
-  </div>
+<button id="gen-report-btn" class="pill" type="button">
+Generate a Report
+</button>
 
-  <div class="actions">
-    <button class="btn btn-primary" onclick="scanThreats()">Run threat scan</button>
-  </div>
+<p id="report-status" role="status" aria-live="polite"></p>
 
-  <div class="result" id="threatResult"></div>
-</section>
+<div class="box" id="report-output" hidden>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>03 / Source verification</h2>
-    <span class="tag">Evidence checks</span>
-  </div>
+<h3>AI-generated report</h3>
 
-  <p style="font-size:13px;color:var(--muted);line-height:1.7">
-    Review the evidence and source information associated with your
-    monitoring data.
-  </p>
+<pre id="report-text"></pre>
 
-  <div class="actions">
-    <button class="btn btn-primary" onclick="checkSources()">Verify sources</button>
-  </div>
+<p class="filename">
+File names are built from the site name and your CSV name, plus today's date.
+</p>
 
-  <div class="result" id="sourceResult"></div>
-</section>
+<button id="dl-word" class="pill" type="button">Download as Word (.docx)</button>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>04 / Monitoring observations</h2>
-    <span class="tag">Analysis results</span>
-  </div>
+<button id="dl-ppt" class="pill" type="button">Download as PowerPoint (.pptx)</button>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Monitoring site</th>
-          <th>Previous reading</th>
-          <th>Current reading</th>
-          <th>Change</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="resultsTable">
-        <tr>
-          <td colspan="5" style="text-align:center;color:#748477">
-            Upload a CSV file to view monitoring observations.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+<button id="dl-pdf" class="pill" type="button">Download as PDF</button>
 
-  <p class="notice">
-    Screening threshold: at least 30% brighter than the previous reading
-    and an increase of at least 1 nW/cm²/sr. This is a prototype screening
-    rule, not a scientific or regulatory standard.
-  </p>
-</section>
+<p id="download-status" role="status" aria-live="polite"></p>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>05 / AI environmental report</h2>
-    <span class="tag">Report generation</span>
-  </div>
+<p class="note">
+Report written by AI from the readings above. Review it before sending it to an agency.
+</p>
 
-  <p style="font-size:13px;color:var(--muted);line-height:1.7">
-    Generate a report summarizing observations, possible environmental
-    concerns, supporting evidence, and recommended follow-up actions.
-  </p>
+</div>
+</div>
 
-  <div class="actions">
-    <button class="btn btn-primary" onclick="generateReport()">Generate report</button>
-    <button class="btn btn-secondary" onclick="exportReport('word')">Export Word</button>
-    <button class="btn btn-secondary" onclick="exportReport('powerpoint')">Export PowerPoint</button>
-    <button class="btn btn-secondary" onclick="exportReport('pdf')">Export PDF</button>
-  </div>
+<div class="box">
 
-  <div class="result" id="reportResult"></div>
-</section>
+<label for="colour"><b>Light colour check</b> (from a night photo or field visit)</label>
+<br>
 
-<section class="panel">
-  <div class="panel-header">
-    <h2>06 / Environmental agencies</h2>
-    <span class="tag">Contact directory</span>
-  </div>
+<select id="colour">
+<option value="">Not checked yet</option>
+<option value="white">White or blue-white</option>
+<option value="warm">Yellow or amber</option>
+</select>
 
-  <p style="font-size:13px;color:var(--muted);line-height:1.7">
-    Identify relevant environmental authorities for your monitoring
-    location. Review any generated report before contacting an agency.
-  </p>
+<pre id="report"></pre>
 
-  <div class="result show">
-    <strong>Dubai Municipality</strong><br>
-    Email: info@dm.gov.ae<br>
-    Helpline: 800900<br>
-    <a href="https://www.dm.gov.ae/contact/dubai-municipality-head-office/" target="_blank">Official contact page</a>
-    <hr style="border:0;border-top:1px solid #dce6d9;margin:15px 0">
-    <strong>Dubai Environment and Climate Change Authority</strong><br>
-    Email: info@decca.gov.ae<br>
-    Phone: 04 504 1147<br>
-    <a href="https://www.decca.gov.ae/en/contact" target="_blank">Official contact page</a>
-  </div>
+<button id="copy" type="button">Copy report</button>
 
-  <div class="actions">
-    <button class="btn btn-secondary" onclick="alert('Review your report and contact the relevant authority manually.')">Demo: send to agency</button>
-  </div>
+<button id="send" type="button">Demo: send to agency</button>
 
-  <p class="notice">
-    This prototype does not automatically send reports to government
-    agencies. Review the information and contact the authority yourself.
-  </p>
-</section>
+<p id="sent" role="status" aria-live="polite"></p>
+
+</div>
+
+<h2>How it works</h2>
+
+<ol>
+<li><b>Collect.</b> Download night-light readings from a satellite source for a mangrove area, from an earlier period and a recent one.</li>
+<li><b>Compare.</b> A site is flagged if it is at least 30% brighter than before and reads at least 1 nW/cm²/sr. This is our starting rule, not a scientific standard.</li>
+<li><b>Check the colour.</b> The main night-light sensor cannot tell white light from other colours, so a person confirms it.</li>
+<li><b>Report.</b> A flagged, confirmed site becomes a short report for a trusted marine or environment agency.</li>
+<li><b>Fix.</b> Suggest shielding lamps, pointing them down, dimming them or switching to amber.</li>
+</ol>
+
+<h2>Where to find the sources</h2>
+
+<ul>
+<li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
+<li><a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noopener">NASA Worldview</a>: view satellite layers on a map.</li>
+<li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
+<li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
+<li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data. These detections are not measurements of light pollution.</li>
+</ul>
+
+<h2>Live threat scan</h2>
+
+<p>
+Press the button to search environmental sources using Tavily and analyse the results with Groq AI. The scan can also check NASA FIRMS satellite fire and thermal hotspot data near the selected site's coordinates. Optionally paste one specific page below.
+</p>
+
+<input
+type="url"
+id="src-url"
+placeholder="https://example.com/page (optional)"
+aria-label="Specific source URL (optional)"
+style="width:100%"
+autocomplete="url"
+>
+
+<p>
+<button id="check-btn" type="button">Run threat scan</button>
+</p>
+
+<p id="check-status" role="status" aria-live="polite"></p>
+
+<div class="box" id="live-answer" hidden>
+
+<h3>AI threat findings</h3>
+
+<p id="answer-text"></p>
+
+<h3>Where this came from</h3>
+
+<ul id="source-list"></ul>
+
+<p class="note">
+Findings are AI-generated from available search results and satellite hotspot data. FIRMS detects fire and thermal anomalies; it does not directly measure night-light pollution. Check the sources before acting on this information.
+</p>
+
+</div>
+
+<h2>Questions judges may ask</h2>
+
+<details class="box">
+<summary>Can the satellite see white light?</summary>
+<p>
+Only partly. The VIIRS Day/Night Band does not record colour and has limited sensitivity to some blue wavelengths. That is why we check colour separately.
+</p>
+</details>
+
+<details class="box">
+<summary>Does light harm mangroves?</summary>
+<p>
+Artificial light can change the behaviour of coastal animals, such as turtle hatchlings, fish and crabs. Effects on mangrove trees themselves are less studied, so a flag means investigate, not proven damage.
+</p>
+</details>
+
+<details class="box">
+<summary>Is it real time?</summary>
+<p>
+Night-light readings use data you load yourself. The threat scan makes live calls to Tavily, Groq AI and NASA FIRMS when those services are available.
+</p>
+</details>
+
+<details class="box">
+<summary>What does NASA FIRMS detect?</summary>
+<p>
+NASA FIRMS provides satellite fire and thermal hotspot information. It can provide extra context near a selected site, but it does not measure artificial light pollution or prove that a mangrove area has been damaged.
+</p>
+</details>
+
+<details class="box">
+<summary>How precise is it?</summary>
+<p>
+Black Marble products have spatial resolutions that vary by product. The sensor identifies areas rather than individual lamps. Clouds, moonlight and boats can affect readings. FIRMS hotspot detections cover an area around a site's coordinates, not an exact point.
+</p>
+</details>
 
 </main>
 
-<footer>
-  Mangrove Light Watch · Student environmental monitoring prototype
-</footer>
-
 <script>
-const SERVER_URL = "https://mangrove-source-checker.codexdeveloper83.workers.dev";
+"use strict";
 
-let csvData = [];
-let generatedReport = null;
+// ========================================
+// CONFIGURATION
+// ========================================
 
-function showResult(id, html) {
-  const element = document.getElementById(id);
-  element.innerHTML = html;
-  element.classList.add("show");
+const APP_TITLE = "Mangrove Light Watch";
+
+const SERVER_URL =
+"https://mangrove-source-checker.codexdeveloper83.workers.dev/api/threat-scan";
+
+const REPORT_SERVER_URL =
+"https://mangrove-source-checker.codexdeveloper83.workers.dev/api/report";
+
+// ========================================
+// STATE
+// ========================================
+
+let sites = [
+  {n:"Example Bay A",b:2.1,c:4.8,lat:21.9497,lon:88.9468,colour:""},
+  {n:"Example Estuary B",b:3.0,c:3.2,lat:25.2866,lon:-80.8987,colour:""},
+  {n:"Example Island C",b:0.4,c:0.7,lat:null,lon:null,colour:""}
+];
+
+let i = 0;
+let csvName = "";
+let lastReportText = "";
+let lastThreatScan = null;
+
+// Changes whenever readings or colour observations change.
+// This prevents an older AI response from being used with newer data.
+let dataRevision = 0;
+
+// ========================================
+// HELPERS
+// ========================================
+
+const $ = id => document.getElementById(id);
+
+const flag = s =>
+  s.c >= 1 && s.c >= s.b * 1.3;
+
+function colourText(colour) {
+  if (colour === "white") return "White or blue-white light observed";
+  if (colour === "warm") return "Yellow or amber light observed";
+  return "Not checked";
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+function statusText(s, colour) {
+  if (!flag(s)) return "No alert. Keep monitoring.";
+
+  if (colour === "white") {
+    return "ALERT: brighter, and white light observed.";
+  }
+
+  if (colour === "warm") {
+    return "Brighter, but warm-coloured light was observed. Keep monitoring.";
+  }
+
+  return "Possible problem. Colour check needed.";
 }
 
-async function apiRequest(endpoint, body = {}) {
-  const response = await fetch(SERVER_URL + endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+function invalidateReport() {
+  dataRevision++;
+  lastReportText = "";
+  $("report-output").hidden = true;
+  $("report-status").textContent = "Data changed. Generate a new report.";
+}
+
+function invalidateThreatScan() {
+  lastThreatScan = null;
+  $("live-answer").hidden = true;
+  $("check-status").textContent = "";
+}
+
+function validCoordinates(lat, lon) {
+  if (lat === null || lon === null) return false;
+
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lon >= -180 &&
+    lon <= 180
+  );
+}
+
+// ========================================
+// SITE LIST
+// ========================================
+
+function draw() {
+  $("list").textContent = "";
+
+  sites.forEach((s, k) => {
+    const e = document.createElement("button");
+
+    e.type = "button";
+    e.className = "site";
+    e.setAttribute("aria-pressed", k === i ? "true" : "false");
+
+    const name = document.createElement("span");
+    name.textContent = s.n;
+
+    const status = document.createElement("span");
+    status.textContent = flag(s) ? "⚠ Brighter" : "No flag";
+
+    e.append(name, status);
+
+    e.onclick = () => {
+      if (i === k) return;
+
+      i = k;
+
+      invalidateThreatScan();
+      invalidateReport();
+
+      draw();
+    };
+
+    $("list").append(e);
   });
 
-  const data = await response.json();
+  const s = sites[i];
+  const col = s.colour || "";
 
-  if (!response.ok) {
-    throw new Error(data.error || "The server request failed.");
-  }
+  $("colour").value = col;
 
-  return data;
+  $("report").textContent =
+    `Site: ${s.n}\n` +
+    `Before: ${s.b}\n` +
+    `Now: ${s.c} nW/cm²/sr\n` +
+    `Colour: ${colourText(col)}\n` +
+    `Status: ${statusText(s,col)}`;
+
+  $("send").disabled = !(flag(s) && col === "white");
+
+  $("sent").textContent = "";
 }
 
-function analyzeCSV() {
-  const file = document.getElementById("csvFile").files[0];
+$("colour").addEventListener("change", () => {
+  sites[i].colour = $("colour").value;
 
-  if (!file) {
-    showResult("csvResult", "Please select a CSV file first.");
-    return;
+  invalidateThreatScan();
+  invalidateReport();
+
+  draw();
+});
+
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("report").textContent);
+    $("sent").textContent = "Report copied.";
+  } catch {
+    $("sent").textContent = "Select the report text to copy it.";
   }
+});
 
-  const reader = new FileReader();
+$("send").addEventListener("click", () => {
+  $("sent").textContent =
+    "Demo only: this report would now go to a marine agency. Nothing was actually sent.";
+});
 
-  reader.onload = event => {
-    try {
-      const lines = event.target.result.trim().split(/\r?\n/);
-      const headers = lines[0].split(",").map(v => v.trim().toLowerCase());
+// ========================================
+// CSV PARSER
+// Handles quoted fields and commas inside quotes.
+// ========================================
 
-      const siteIndex = headers.indexOf("site");
-      const beforeIndex = headers.indexOf("before");
-      const nowIndex = headers.indexOf("now");
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
 
-      if (siteIndex === -1 || beforeIndex === -1 || nowIndex === -1) {
-        throw new Error("CSV must contain site, before, and now columns.");
-      }
+  text = text.replace(/^\uFEFF/, "");
 
-      csvData = lines.slice(1).filter(Boolean).map(line => {
-        const values = line.split(",");
-        const before = Number(values[beforeIndex]);
-        const now = Number(values[nowIndex]);
+  for (let p = 0; p < text.length; p++) {
+    const char = text[p];
 
-        if (!Number.isFinite(before) || !Number.isFinite(now)) {
-          return null;
+    if (quoted) {
+      if (char === '"') {
+        if (text[p + 1] === '"') {
+          field += '"';
+          p++;
+        } else {
+          quoted = false;
         }
-
-        const change = before === 0 ? null : ((now - before) / before) * 100;
-        const flagged = change !== null && change >= 30 && now - before >= 1;
-
-        return {
-          site: values[siteIndex],
-          before,
-          now,
-          change,
-          flagged
-        };
-      }).filter(Boolean);
-
-      const tbody = document.getElementById("resultsTable");
-
-      tbody.innerHTML = csvData.map(row => `
-        <tr>
-          <td>${escapeHTML(row.site)}</td>
-          <td>${row.before}</td>
-          <td>${row.now}</td>
-          <td>${row.change === null ? "N/A" : row.change.toFixed(1) + "%"}</td>
-          <td><span class="status">${row.flagged ? "Review needed" : "No flag"}</span></td>
-        </tr>
-      `).join("");
-
-      showResult("csvResult",
-        `<strong>Analysis complete.</strong><br>${csvData.length} valid observations processed.`
-      );
-
-    } catch (error) {
-      showResult("csvResult", escapeHTML(error.message));
+      } else {
+        field += char;
+      }
+      continue;
     }
-  };
 
-  reader.readAsText(file);
-}
-
-async function scanThreats() {
-  const location = document.getElementById("location").value.trim();
-
-  if (!location) {
-    showResult("threatResult", "Please enter a monitoring location.");
-    return;
+    if (char === '"' && field === "") {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(field);
+      field = "";
+    } else if (char === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (char !== "\r") {
+      field += char;
+    }
   }
 
-  showResult("threatResult", "Scanning available satellite data...");
+  if (quoted) throw new Error("CSV contains an unclosed quotation mark.");
+
+  row.push(field);
+
+  if (row.some(value => value.trim() !== "")) {
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function parseNumber(value, label) {
+  const n = Number(String(value).trim());
+
+  if (String(value).trim() === "" || !Number.isFinite(n)) {
+    throw new Error(`Invalid ${label} value.`);
+  }
+
+  return n;
+}
+
+function parseSiteRows(text) {
+  const rows = parseCSV(text);
+
+  if (rows.length < 2) {
+    throw new Error("CSV needs a header and at least one site.");
+  }
+
+  const header = rows[0].map(v => v.trim().toLowerCase());
+
+  const siteIndex = header.indexOf("site");
+  const beforeIndex = header.indexOf("before");
+  const nowIndex = header.indexOf("now");
+  const latIndex = header.indexOf("lat");
+  const lonIndex = header.indexOf("lon");
+
+  if (siteIndex < 0 || beforeIndex < 0 || nowIndex < 0) {
+    throw new Error("Required CSV headers: site,before,now. Optional: lat,lon.");
+  }
+
+  if ((latIndex >= 0) !== (lonIndex >= 0)) {
+    throw new Error("Include both lat and lon columns, or neither.");
+  }
+
+  const result = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const values = rows[r];
+
+    if (values.every(v => v.trim() === "")) continue;
+
+    const name = (values[siteIndex] || "").trim();
+
+    if (!name) {
+      throw new Error(`Row ${r + 1}: site name is missing.`);
+    }
+
+    const before = parseNumber(values[beforeIndex], "before");
+    const now = parseNumber(values[nowIndex], "now");
+
+    if (before < 0 || now < 0) {
+      throw new Error(`Row ${r + 1}: brightness cannot be negative.`);
+    }
+
+    let lat = null;
+    let lon = null;
+
+    if (latIndex >= 0) {
+      const rawLat = (values[latIndex] || "").trim();
+      const rawLon = (values[lonIndex] || "").trim();
+
+      if (rawLat !== "" || rawLon !== "") {
+        lat = parseNumber(rawLat, "latitude");
+        lon = parseNumber(rawLon, "longitude");
+
+        if (!validCoordinates(lat, lon)) {
+          throw new Error(`Row ${r + 1}: coordinates are outside valid limits.`);
+        }
+      }
+    }
+
+    result.push({
+      n:name,
+      b:before,
+      c:now,
+      lat,
+      lon,
+      colour:""
+    });
+  }
+
+  if (!result.length) {
+    throw new Error("No usable site rows were found.");
+  }
+
+  return result;
+}
+
+$("file").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
 
   try {
-    const data = await apiRequest("/api/threat-scan", { location });
+    const text = await file.text();
+    const rows = parseSiteRows(text);
 
-    showResult("threatResult",
-      `<strong>Threat scan completed.</strong><br><pre>${escapeHTML(JSON.stringify(data, null, 2))}</pre>`
-    );
+    sites = rows;
+    i = 0;
+
+    csvName = file.name.replace(/\.csv$/i, "");
+
+    invalidateThreatScan();
+    invalidateReport();
+
+    $("colour").value = "";
+
+    draw();
+
+    $("msg").textContent =
+      `Loaded ${rows.length} sites from ${file.name}.`;
+
   } catch (error) {
-    showResult("threatResult", escapeHTML(error.message));
+    $("msg").textContent = error.message || "Could not read the CSV file.";
   }
-}
+});
 
-async function checkSources() {
-  showResult("sourceResult", "Checking available evidence sources...");
+draw();
+
+// ========================================
+// SERVER REQUEST HELPER
+// ========================================
+
+async function postJSON(url, payload) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 90000);
 
   try {
-    const data = await apiRequest("/api/sources", {
-      observations: csvData
+    const response = await fetch(url, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload),
+      signal:controller.signal
     });
 
-    showResult("sourceResult",
-      `<strong>Source check completed.</strong><br><pre>${escapeHTML(JSON.stringify(data, null, 2))}</pre>`
-    );
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        "The Worker returned an invalid response: " +
+        responseText.slice(0,250)
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `Server error ${response.status}: ` +
+        (data.error || data.message || "Unknown server error") +
+        (data.details ? " — " + data.details : "")
+      );
+    }
+
+    return data;
+
   } catch (error) {
-    showResult("sourceResult", escapeHTML(error.message));
+    if (error.name === "AbortError") {
+      throw new Error("The request took too long. Please try again.");
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error(
+        "Could not connect to the Worker. Check that it is deployed and that CORS allows https://thebionex.pages.dev."
+      );
+    }
+
+    throw error;
+
+  } finally {
+    clearTimeout(timeout);
   }
+}
+
+// ========================================
+// LIVE GROQ + TAVILY THREAT SCAN
+// ========================================
+
+function showSourceError(message) {
+  $("check-status").textContent = message;
+  $("check-status").setAttribute("aria-live","assertive");
+}
+
+$("check-btn").addEventListener("click", async () => {
+  const button = $("check-btn");
+  const extraUrl = $("src-url").value.trim();
+  const status = $("check-status");
+  const panel = $("live-answer");
+
+  const selectedIndex = i;
+  const site = sites[selectedIndex];
+  const requestRevision = dataRevision;
+
+  status.textContent = "";
+  panel.hidden = true;
+
+  $("answer-text").textContent = "";
+  $("source-list").textContent = "";
+
+  if (extraUrl) {
+    let parsed;
+
+    try {
+      parsed = new URL(extraUrl);
+    } catch {
+      showSourceError("Please enter a valid webpage URL.");
+      return;
+    }
+
+    if (
+      parsed.protocol !== "https:" ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password
+    ) {
+      showSourceError("Please enter a public HTTPS webpage URL.");
+      return;
+    }
+  }
+
+  if (
+    (site.lat === null) !== (site.lon === null) ||
+    (site.lat !== null && !validCoordinates(site.lat,site.lon))
+  ) {
+    showSourceError("The selected site's coordinates are invalid.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Scanning...";
+
+  status.textContent =
+    `Searching environmental sources with Tavily and analysing them with Groq AI` +
+    (site.lat !== null ? `, with a NASA FIRMS hotspot check near ${site.n}` : "") +
+    ". This may take a little while.";
+
+  try {
+    const data = await postJSON(SERVER_URL, {
+      site:{
+        name:site.n,
+        before:site.b,
+        now:site.c,
+        flagged:flag(site),
+        lat:site.lat,
+        lon:site.lon,
+        colour:site.colour || "not checked"
+      },
+      extraUrl:extraUrl || undefined
+    });
+
+    if (typeof data.report !== "string" || !data.report.trim()) {
+      throw new Error("The server responded, but no report was returned.");
+    }
+
+    // Discard the result if the user changed sites or readings during the scan.
+    if (
+      i !== selectedIndex ||
+      sites[i] !== site ||
+      dataRevision !== requestRevision
+    ) {
+      status.textContent =
+        "The scan finished, but your site data changed while it was running. Run the scan again.";
+      return;
+    }
+
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+
+    lastThreatScan = {
+      siteName:site.n,
+      siteIndex:selectedIndex,
+      report:data.report,
+      sources
+    };
+
+    $("answer-text").textContent = data.report;
+
+    const list = $("source-list");
+    list.textContent = "";
+
+    sources.forEach(source => {
+      if (!source || typeof source.url !== "string") return;
+
+      try {
+        const url = new URL(source.url);
+
+        if (url.protocol !== "https:" && url.protocol !== "http:") return;
+
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+
+        a.href = url.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = source.name || url.hostname;
+
+        li.append(a);
+        list.append(li);
+
+        if (source.snippet) {
+          const description = document.createElement("p");
+          description.textContent = source.snippet;
+          li.append(description);
+        }
+
+      } catch {
+        // Ignore invalid source URLs.
+      }
+    });
+
+    if (!list.children.length) {
+      const li = document.createElement("li");
+      li.textContent = "No external sources were returned for this scan.";
+      list.append(li);
+    }
+
+    panel.hidden = false;
+
+    const warnings = [
+      data.warning,
+      data.searchWarning,
+      data.saveWarning
+    ].filter(Boolean);
+
+    if (warnings.length) {
+      status.textContent =
+        "Scan completed, but there were warnings: " + warnings.join(" ");
+    } else {
+      status.textContent =
+        "Scan completed. Review the findings and sources below.";
+    }
+
+    invalidateReport();
+
+  } catch (error) {
+    console.error("Threat scan failed:",error);
+
+    showSourceError(
+      error.message || "The threat scan failed."
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Run threat scan";
+  }
+});
+
+// ========================================
+// AI REPORT — GROQ
+// ========================================
+
+function showReportError(message) {
+  $("report-status").textContent = message;
+  $("report-status").setAttribute("aria-live","assertive");
 }
 
 async function generateReport() {
-  if (!csvData.length) {
-    showResult("reportResult", "Upload and analyze a CSV file before generating a report.");
-    return;
-  }
+  const button = $("gen-report-btn");
+  const status = $("report-status");
+  const panel = $("report-output");
 
-  showResult("reportResult", "Generating your environmental report...");
+  const selectedSites = sites.map(s => ({...s}));
+  const scan = lastThreatScan;
+  const requestRevision = dataRevision;
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+
+  status.textContent =
+    "Asking Groq AI to analyse your night-light readings. This may take a little while.";
+
+  panel.hidden = true;
+  $("report-text").textContent = "";
+  $("download-status").textContent = "";
 
   try {
-    generatedReport = await apiRequest("/api/report", {
-      observations: csvData,
-      location: document.getElementById("location").value
+    const payloadSites = selectedSites.map(s => ({
+      name:s.n,
+      before:s.b,
+      now:s.c,
+      flagged:flag(s),
+      colour:s.colour || "not checked",
+      lat:s.lat,
+      lon:s.lon
+    }));
+
+    let question =
+      "Write a short, clear report for a marine or environment agency summarising these night-light readings near mangrove coasts. " +
+      "For each flagged site, explain the prototype rule: at least 30% brighter than before and at least 1 nW/cm2/sr. " +
+      "Include the manual colour observation for each site. Clearly distinguish observations from assumptions. " +
+      "Recommend checking the location and satellite data, and if white or blue-white light is confirmed, suggest shielding, re-aiming, dimming or switching to amber lighting. " +
+      "Do not claim that a satellite reading proves ecological damage. Keep it readable for a non-specialist. " +
+      "Explain that the brightness threshold is an experimental prototype rule, not an established scientific standard.";
+
+    if (
+      scan &&
+      scan.siteIndex === i &&
+      scan.siteName === sites[i].n
+    ) {
+      question +=
+        "\n\nRelevant threat scan for " + scan.siteName + ":\n" +
+        scan.report +
+        "\n\nSources:\n" +
+        scan.sources.map(s => `- ${s.name || s.url}: ${s.url}`).join("\n") +
+        "\n\nClearly identify these as AI-generated external findings and do not present them as verified measurements. " +
+        "NASA FIRMS data represents fire or thermal hotspot detections, not direct measurements of artificial light pollution.";
+    }
+
+    const data = await postJSON(REPORT_SERVER_URL, {
+      sites:payloadSites,
+      question
     });
 
-    showResult("reportResult",
-      `<strong>Report generated.</strong><br><pre>${escapeHTML(JSON.stringify(generatedReport, null, 2))}</pre>`
-    );
+    if (typeof data.report !== "string" || !data.report.trim()) {
+      throw new Error("The server responded, but no report was returned.");
+    }
+
+    // Do not show a report generated from old data.
+    if (dataRevision !== requestRevision) {
+      status.textContent =
+        "Your readings changed while the report was being generated. Please generate a new report.";
+      return;
+    }
+
+    lastReportText = data.report;
+
+    $("report-text").textContent = lastReportText;
+    panel.hidden = false;
+
+    status.textContent =
+      "Report generated successfully. Choose Word, PowerPoint or PDF to download it.";
+
+    if (data.saveWarning) {
+      status.textContent += " Note: " + data.saveWarning;
+    }
+
   } catch (error) {
-    showResult("reportResult", escapeHTML(error.message));
+    console.error("Report generation failed:",error);
+
+    showReportError(
+      error.message || "The report could not be generated."
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Generate a Report";
   }
 }
 
-async function exportReport(type) {
-  if (!generatedReport) {
-    alert("Generate a report first.");
-    return;
+$("gen-report-btn").addEventListener("click",generateReport);
+
+// ========================================
+// REPORT CONTENT
+// Shared by Word, PowerPoint and PDF.
+// ========================================
+
+function localDate() {
+  const d = new Date();
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function slugify(text) {
+  return String(text)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-+|-+$/g,"")
+    .slice(0,80) || "report";
+}
+
+function baseFileName() {
+  const title = document.title.split("|")[0].trim() || APP_TITLE;
+
+  const parts = [title];
+
+  if (csvName) parts.push(csvName);
+
+  parts.push("report",localDate());
+
+  return slugify(parts.join(" "));
+}
+
+function reportLines() {
+  const lines = [
+    {text:APP_TITLE + " — Report",bold:true,size:32},
+    {text:"Date: " + new Date().toLocaleDateString()},
+    {text:""},
+    {text:"AI-generated summary",bold:true,size:26},
+    ...lastReportText.split(/\r?\n/).map(text => ({text})),
+    {text:""},
+    {text:"Site readings",bold:true,size:26}
+  ];
+
+  sites.forEach(s => {
+    lines.push({
+      text:
+        `${s.n}: before ${s.b}, now ${s.c} nW/cm²/sr. ` +
+        `Colour: ${colourText(s.colour)}. ` +
+        statusText(s,s.colour)
+    });
+  });
+
+  if (lastThreatScan) {
+    lines.push({text:""});
+    lines.push({text:"Live threat scan",bold:true,size:26});
+    lines.push({text:"Site: " + lastThreatScan.siteName});
+    lines.push({text:lastThreatScan.report});
+
+    lines.push({text:""});
+    lines.push({text:"Threat scan sources",bold:true,size:22});
+
+    lastThreatScan.sources.forEach(s => {
+      lines.push({text:`${s.name || s.url}: ${s.url}`});
+    });
   }
 
-  const content = JSON.stringify(generatedReport, null, 2);
-  const blob = new Blob([content], { type: "application/json" });
+  lines.push({text:""});
+
+  lines.push({
+    text:
+      "Note: this is a student prototype. The brightness threshold is an experimental rule, not a scientific standard. NASA FIRMS provides fire and thermal hotspot information, not direct light-pollution measurements. A flag means investigate, not proven damage. Review all findings before contacting any agency.",
+    size:18
+  });
+
+  return lines;
+}
+
+function setDownloadStatus(message,isError) {
+  const p = $("download-status");
+
+  p.textContent = message;
+  p.setAttribute("aria-live",isError ? "assertive" : "polite");
+}
+
+function saveBlob(blob,fileName) {
   const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
 
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `mangrove-light-watch-report.${type === "word" ? "doc" : type === "powerpoint" ? "ppt" : "pdf"}`;
-  link.click();
+  a.href = url;
+  a.download = fileName;
 
-  URL.revokeObjectURL(url);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url),2000);
 }
-</script>
 
+// ========================================
+// WORD EXPORT
+// ========================================
+
+function xmlEscape(text) {
+  return String(text)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&apos;");
+}
+
+async function buildDocx(lines) {
+  if (typeof JSZip === "undefined") {
+    throw new Error("Word library did not load.");
+  }
+
+  const body = lines.map(line => {
+    const size = line.size || 22;
+    const bold = line.bold ? "<w:b/>" : "";
+
+    return (
+      `<w:p><w:r><w:rPr>${bold}<w:sz w:val="${size}"/></w:rPr>` +
+      `<w:t xml:space="preserve">${xmlEscape(line.text)}</w:t>` +
+      "</w:r></w:p>"
+    );
+  }).join("");
+
+  const zip = new JSZip();
+
+  zip.file("[Content_Types].xml",
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    "</Types>"
+  );
+
+  zip.folder("_rels").file(".rels",
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    "</Relationships>"
+  );
+
+  zip.folder("word").file("document.xml",
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    "<w:body>" + body +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>' +
+    '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>' +
+    "</w:sectPr></w:body></w:document>"
+  );
+
+  return zip.generateAsync({
+    type:"blob",
+    mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  });
+}
+
+// ========================================
+// POWERPOINT EXPORT
+// ========================================
+
+function getPptxConstructor() {
+  return window.PptxGenJS || window.pptxgen || null;
+}
+
+async function buildPptx(fileName) {
+  const PptxConstructor = getPptxConstructor();
+
+  if (!PptxConstructor) {
+    throw new Error("PowerPoint library did not load. Check the CDN connection.");
+  }
+
+  const pres = new PptxConstructor();
+
+  pres.layout = "LAYOUT_WIDE";
+  pres.title = APP_TITLE;
+
+  const first = pres.addSlide();
+
+  first.background = {color:"0057FF"};
+
+  first.addText(APP_TITLE,{
+    x:0.7,y:2.0,w:12,h:1.3,
+    fontFace:"Arial",fontSize:44,bold:true,color:"FFD60A"
+  });
+
+  first.addText("Night-light report · " + new Date().toLocaleDateString(),{
+    x:0.7,y:3.4,w:12,h:0.6,
+    fontFace:"Arial",fontSize:20,color:"FFFFFF"
+  });
+
+  sites.forEach(s => {
+    const slide = pres.addSlide();
+
+    slide.background = {color:"EEF5FF"};
+
+    slide.addText(s.n,{
+      x:0.7,y:0.5,w:12,h:0.9,
+      fontFace:"Arial",fontSize:30,bold:true,color:"062A66"
+    });
+
+    const details = [
+      `Before: ${s.b} nW/cm²/sr`,
+      `Now: ${s.c} nW/cm²/sr`,
+      `Colour: ${colourText(s.colour)}`,
+      flag(s) ? "Flagged: brightness threshold met" : "Not flagged",
+      statusText(s,s.colour)
+    ].join("\n");
+
+    slide.addText(details,{
+      x:0.7,y:1.7,w:12,h:4.5,
+      fontFace:"Arial",fontSize:20,color:"062A66",
+      valign:"top",breakLine:false,fit:"shrink"
+    });
+  });
+
+  // Break the report into smaller, readable chunks.
+  const paragraphs = lastReportText.split(/\r?\n/);
+  const chunks = [];
+  let current = "";
+
+  paragraphs.forEach(paragraph => {
+    const next = current ? current + "\n" + paragraph : paragraph;
+
+    if (next.length > 650 && current) {
+      chunks.push(current);
+      current = paragraph;
+    } else {
+      current = next;
+    }
+  });
+
+  if (current.trim()) chunks.push(current);
+
+  chunks.forEach((content,n) => {
+    const slide = pres.addSlide();
+
+    slide.background = {color:"FFFFFF"};
+
+    slide.addText(
+      n === 0 ? "AI-generated report" : "AI-generated report (continued)",
+      {
+        x:0.7,y:0.5,w:12,h:0.8,
+        fontFace:"Arial",fontSize:28,bold:true,color:"0057FF"
+      }
+    );
+
+    slide.addText(content,{
+      x:0.7,y:1.5,w:12,h:5.2,
+      fontFace:"Arial",fontSize:17,color:"062A66",
+      valign:"top",fit:"shrink"
+    });
+  });
+
+  if (lastThreatScan) {
+    const slide = pres.addSlide();
+
+    slide.background = {color:"EEF5FF"};
+
+    slide.addText("Live threat scan",{
+      x:0.7,y:0.5,w:12,h:0.8,
+      fontFace:"Arial",fontSize:28,bold:true,color:"0057FF"
+    });
+
+    slide.addText(
+      lastThreatScan.siteName + "\n\n" + lastThreatScan.report,
+      {
+        x:0.7,y:1.5,w:12,h:5.2,
+        fontFace:"Arial",fontSize:16,color:"062A66",
+        valign:"top",fit:"shrink"
+      }
+    );
+  }
+
+  const last = pres.addSlide();
+
+  last.background = {color:"FFD60A"};
+
+  last.addText("Review before sending",{
+    x:0.7,y:2.2,w:12,h:1,
+    fontFace:"Arial",fontSize:34,bold:true,color:"062A66"
+  });
+
+  last.addText(
+    "Student prototype. The brightness threshold is experimental. NASA FIRMS detects fire and thermal hotspots, not light pollution. Review the sources and confirm light colour before any agency is contacted.",
+    {
+      x:0.7,y:3.4,w:12,h:2,
+      fontFace:"Arial",fontSize:20,color:"062A66"
+    }
+  );
+
+  await pres.writeFile({fileName});
+}
+
+// ========================================
+// PDF EXPORT
+// ========================================
+
+function buildPdf() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    throw new Error("PDF library did not load.");
+  }
+
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF();
+
+  const margin = 15;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  const maxWidth = pageWidth - margin * 2;
+  const bottom = pageHeight - margin;
+
+  let y = 20;
+
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(16);
+
+  doc.text(APP_TITLE + " — Report",margin,y);
+
+  y += 10;
+
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(10);
+
+  doc.text("Date: " + new Date().toLocaleDateString(),margin,y);
+
+  y += 10;
+
+  const lines = reportLines();
+
+  lines.forEach(item => {
+    const text = String(item.text || "")
+      .replace(/[^\x20-\x7E]/g,"-");
+
+    doc.setFont("helvetica",item.bold ? "bold" : "normal");
+    doc.setFontSize(Math.min(item.size ? item.size / 2 : 10,14));
+
+    const wrapped = doc.splitTextToSize(text || " ",maxWidth);
+
+    wrapped.forEach(line => {
+      const lineHeight = 5;
+
+      if (y + lineHeight > bottom) {
+        doc.addPage();
+        y = margin;
+      }
+
+      doc.text(line,margin,y);
+      y += lineHeight;
+    });
+
+    y += 2;
+  });
+
+  return doc;
+}
+
+// ========================================
+// DOWNLOAD BUTTONS
+// ========================================
+
+$("dl-word").addEventListener("click",async () => {
+  if (!lastReportText) return;
+
+  try {
+    const fileName = baseFileName() + ".docx";
+    const blob = await buildDocx(reportLines());
+
+    saveBlob(blob,fileName);
+
+    setDownloadStatus("Word report created: " + fileName,false);
+
+  } catch (error) {
+    console.error("Word export failed:",error);
+
+    setDownloadStatus(
+      "Could not create the Word file: " + error.message,
+      true
+    );
+  }
+});
+
+$("dl-ppt").addEventListener("click",async () => {
+  if (!lastReportText) return;
+
+  try {
+    const fileName = baseFileName() + ".pptx";
+
+    await buildPptx(fileName);
+
+    setDownloadStatus("PowerPoint report created: " + fileName,false);
+
+  } catch (error) {
+    console.error("PowerPoint export failed:",error);
+
+    setDownloadStatus(
+      "Could not create the PowerPoint file: " + error.message,
+      true
+    );
+  }
+});
+
+$("dl-pdf").addEventListener("click",() => {
+  if (!lastReportText) return;
+
+  try {
+    const doc = buildPdf();
+    const fileName = baseFileName() + ".pdf";
+
+    doc.save(fileName);
+
+    setDownloadStatus("PDF report created: " + fileName,false);
+
+  } catch (error) {
+    console.error("PDF export failed:",error);
+
+    setDownloadStatus(
+      "Could not create the PDF: " + error.message,
+      true
+    );
+  }
+});
+
+</script>
 </body>
 </html>
-```
