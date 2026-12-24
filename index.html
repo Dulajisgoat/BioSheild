@@ -1,7 +1,6 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0057ff">
 <title>BioSheild | Landing page</title>
@@ -10,100 +9,146 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-:root{--blue:#0057ff;--yellow:#ffd60a;--bg:#eef5ff;--card:#fff;--ink:#062a66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#041638;--card:#0a2458;--ink:#eaf2ff}
+:root{
+  --blue:#0057ff;
+  --yellow:#ffd60a;
+  --bg:#eef5ff;
+  --card:#ffffff;
+  --ink:#062a66;
+  --muted:#4a6491;
+  --alert:#b42318;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#041638;
+    --card:#0a2458;
+    --ink:#eaf2ff;
+    --muted:#9db6e0;
+    --alert:#ff8a80;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#041638;
+  --card:#0a2458;
+  --ink:#eaf2ff;
+  --muted:#9db6e0;
+  --alert:#ff8a80;
+}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
-header{background:var(--blue);color:#fff;padding:40px 16px}
-.w{max-width:760px;margin:auto}
-h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0 0 12px}
-h1{font-size:clamp(2.4rem,11vw,4.5rem);color:var(--yellow)}
-h2{font-size:1.8rem;margin-top:40px}
-main{padding:0 16px 48px}
-.note{background:var(--yellow);color:#062a66;padding:12px 16px;border-radius:8px}
-.box{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:16px;margin:12px 0}
-button,select,input,.cta{font:inherit;border-radius:8px;border:2px solid var(--blue);padding:10px 14px;background:var(--card);color:var(--ink);max-width:100%}
-button,.cta{background:var(--yellow);color:#062a66;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.cta{display:inline-block;text-decoration:none;border-color:var(--yellow);margin:4px 8px 0 0}
-:focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
-.site{display:flex;justify-content:space-between;gap:8px;width:100%;margin:8px 0;text-align:left;background:var(--card);color:var(--ink)}
-.site[aria-pressed=true]{background:var(--blue);color:#fff}
-pre{white-space:pre-wrap;font:inherit}
-a{color:inherit;font-weight:700}
-li{margin-bottom:10px}
-summary{font-weight:700;cursor:pointer}
-header{padding:0 16px 72px;overflow:hidden}
-nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:16px 0}
-nav b{margin-right:auto;font-family:'Bricolage Grotesque',system-ui,sans-serif}
-nav a{color:#fff;text-decoration:none}
-header .w,section .w,footer .w{max-width:1040px}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px;align-items:center;padding-top:40px}
-h1{font-size:clamp(2.8rem,9vw,5.2rem)}
-.hero p{font-size:1.25rem}
-.cta.alt{background:transparent;color:#fff}
-.sky{height:320px;border-radius:24px;background:#041638;position:relative;overflow:hidden}
-.sky i{position:absolute;bottom:96px;width:14px;height:14px;border-radius:50%;background:var(--yellow);box-shadow:0 0 28px 12px #ffd60a66}
-.sky i.wh{background:#fff;width:22px;height:22px;box-shadow:0 0 50px 28px #cfe4ff99}
-.sky span{position:absolute;bottom:56px;width:90px;height:54px;border-radius:50% 50% 12px 12px;background:#0a5c55}
-.sky div{position:absolute;bottom:0;width:100%;height:64px;background:#0057ff}
-section{padding:56px 16px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:17px/1.65 'Atkinson Hyperlegible',system-ui,sans-serif;
+}
+h1,h2,h3{
+  font-family:'Bricolage Grotesque',system-ui,sans-serif;
+  font-weight:800;
+  line-height:1.1;
+  margin:0 0 14px;
+  overflow-wrap:break-word;
+}
+h1{font-size:clamp(2.4rem,6vw,4rem);color:var(--yellow)}
+h2{font-size:clamp(1.8rem,4.5vw,2.6rem)}
+h3{font-size:1.3rem}
+p{margin:0 0 10px}
+a{color:inherit;font-weight:700;text-underline-offset:3px}
+li{margin-bottom:12px}
+
+.w{max-width:1040px;margin:auto}
+header{background:var(--blue);color:#fff;padding:0 20px 80px}
+header p{color:#e8f0ff;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:20px 0;border-bottom:2px solid rgba(255,255,255,.25)}
+nav b{margin-right:auto;font:800 1.3rem 'Bricolage Grotesque',system-ui,sans-serif;color:var(--yellow)}
+nav a{color:#fff;text-decoration:none;font-size:.95rem}
+nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:56px;align-items:center;padding-top:64px}
+.hero p{font-size:1.2rem;color:#e8f0ff;max-width:32em}
+.hero-img{min-height:360px;border-radius:200px 200px 16px 16px;overflow:hidden;background:radial-gradient(circle at 68% 30%,var(--yellow) 0 22px,transparent 23px),linear-gradient(#041638 40%,#0057ff)}
+.hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+section{padding:88px 20px;background:var(--bg)}
 section:nth-of-type(even){background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:32px}
+.box{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:28px;margin:20px 0}
+.grid .box{margin:0;border-top:6px solid var(--yellow)}
 section:nth-of-type(even) .box{background:var(--bg)}
-section h2{margin-top:0;font-size:clamp(2rem,6vw,3rem)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-section[id]{scroll-margin-top:0}
-footer{background:var(--blue);color:#fff;padding:56px 16px;text-align:center}
-footer h2{color:var(--yellow);margin-top:0}
-.hero-img{border-radius:24px;overflow:hidden;background:#041638;min-height:320px;display:grid;place-items:center}
-.hero-img img{width:100%;height:auto;display:block}
-.pill{display:inline-block;padding:8px 18px;border-radius:999px;background:var(--yellow);color:#062a66;border:2px solid var(--yellow);font-weight:700;text-decoration:none}
-.app-pill{display:inline-block;border-radius:999px;background:var(--yellow);color:#000;font-weight:700;border:2px solid #000;padding:10px 22px;margin:6px 8px 6px 0;text-decoration:none}
-.app-pill:hover{filter:brightness(.95)}
-.steps-box li{margin-bottom:12px}
-pre.sample{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:14px;overflow-x:auto}
-#check-status{overflow-wrap:anywhere}
-#answer-text{white-space:pre-wrap;overflow-wrap:anywhere}
-#source-list{overflow-wrap:anywhere}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-img{max-width:100%}
-h1,h2,h3,li{overflow-wrap:break-word}
-nav .pill{color:#062a66}
-@media(pointer:coarse){
-  button,select,input,.cta,.app-pill,summary{min-height:44px}
-  nav a{display:inline-flex;align-items:center;min-height:44px}
-  summary{line-height:44px}
+
+button,input,.cta,.app-pill,.pill,.file{
+  font:700 .95rem/1.2 'Atkinson Hyperlegible',system-ui,sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:12px 26px;
+  border-radius:8px;border:2px solid var(--blue);
+  max-width:100%;text-decoration:none;
+  transition:background .2s,color .2s,transform .2s;
 }
-@media(max-width:700px),(max-height:500px){
-  main{padding:0}
-  header{padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
-  section,footer{padding:36px max(16px,env(safe-area-inset-right)) 36px max(16px,env(safe-area-inset-left))}
-  nav{gap:4px 16px;padding:12px 0}
+button,.app-pill,.file{background:var(--yellow);color:var(--ink);cursor:pointer;margin:6px 8px 6px 0}
+button:hover:not(:disabled),.app-pill:hover,.file:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.cta,nav .pill{background:var(--yellow);border-color:var(--yellow);color:var(--ink);margin:8px 10px 0 0}
+.cta:hover,nav .pill:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.cta.alt{background:transparent;color:#fff;border-color:#fff}
+.cta.alt:hover{background:#fff;color:var(--blue)}
+.app-pill{background:var(--blue);color:#fff;border-color:var(--blue)}
+.app-pill:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+input{
+  justify-content:flex-start;
+  background:var(--card);color:var(--ink);
+  border:2px solid var(--blue);
+  padding:10px 14px;
+}
+input[type=url]{width:100%}
+:focus-visible,#file:focus-visible+label{outline:3px solid #ff8a00;outline-offset:3px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+
+button.site{
+  display:flex;width:100%;justify-content:space-between;gap:12px;
+  background:var(--card);color:var(--ink);
+  border:2px solid var(--blue);border-radius:10px;
+  margin:10px 0;text-align:left;
+}
+button.site:hover:not(:disabled){background:var(--bg);color:var(--ink);border-color:var(--blue);transform:none}
+button.site[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.drop{position:relative;max-width:340px;margin:10px 0}
+.drop>button{width:100%;justify-content:space-between;background:var(--card);color:var(--ink);border-color:var(--blue)}
+.drop>button:hover:not(:disabled){background:var(--bg);color:var(--ink);transform:none}
+.drop>button::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.drop ul{position:absolute;z-index:5;left:0;right:0;margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--blue);border-radius:10px;box-shadow:0 20px 40px -16px #062a6666}
+.drop li{margin:0}
+.drop li button{width:100%;margin:0;justify-content:flex-start;background:transparent;color:var(--ink);border:0}
+.drop li button:hover:not(:disabled){background:var(--bg);color:var(--ink);transform:none}
+
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font:800 1.3rem 'Bricolage Grotesque',system-ui,sans-serif}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue)}
+details[open] summary::after{content:"\2212"}
+
+pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
+pre.sample{background:#041638;color:#eaf2ff;border-radius:10px;padding:20px 24px;font-family:ui-monospace,monospace;font-size:.9rem}
+#answer-text{white-space:pre-wrap}
+#answer-text,#source-list,#check-status{overflow-wrap:anywhere}
+
+.note{background:var(--yellow);color:var(--ink);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:.95rem}
+.muted{color:var(--muted)}
+
+@media(max-width:700px){
+  section{padding:56px 18px}
+  .hero{padding-top:32px;gap:32px}
+  .hero-img{min-height:260px}
   nav b{flex-basis:100%}
-  .hero{gap:24px;padding-top:16px}
-  .hero-img{min-height:0;border-radius:16px}
-  ol,ul{padding-left:22px}
-  .site{flex-wrap:wrap}
+  .box{padding:20px}
 }
-@media(max-width:520px){
-  h1{font-size:clamp(2.4rem,13vw,3.4rem)}
-  .hero p{font-size:1.1rem}
-  .hero .cta,.app-pill,#copy,#send,#check-btn,#colour,#file{display:block;width:100%;margin:8px 0 0;text-align:center}
-  .box{padding:14px}
-}
-@media(orientation:landscape) and (max-height:500px){
-  nav b{flex-basis:auto}
-  .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;padding-top:8px}
-  h1{font-size:clamp(2rem,6vw,3rem)}
-  .hero p{font-size:1rem;margin:8px 0}
-  .hero-img img{max-height:70vh;object-fit:contain}
-  header{padding-bottom:24px}
-  section,footer{padding-top:28px;padding-bottom:28px}
-  section h2{font-size:1.8rem}
-}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 
@@ -116,8 +161,8 @@ nav .pill{color:#062a66}
 <a href="#how">How it works</a>
 <a href="#report">AI report</a>
 <a href="#try">Demo</a>
-<a href="#api">API setup</a>
-<a class="pill" href="/app">Open app</a>
+<a href="#qa">Q&amp;A</a>
+<a class="pill" href="https://thebionex.pages.dev/app">Open app</a>
 </nav>
 
 <div class="hero">
@@ -129,7 +174,7 @@ nav .pill{color:#062a66}
 </div>
 
 <div class="hero-img">
-<img src="images/main.png" alt="Night view of a mangrove coast with lamps, one glaring white">
+<img src="./Mangrove Light Watch _ Landing page_files/main.png" alt="Night view of a mangrove coast" onerror="this.remove()">
 </div>
 </div>
 </div>
@@ -178,13 +223,13 @@ nav .pill{color:#062a66}
 
 <section>
 <div class="w">
-<h2 id="report">The AI-generated report</h2>
+<h2 id="report">AI report</h2>
 <p>The report is made in the app, not on this page. The app sends the readings to your Cloudflare Worker, which securely calls Groq AI using a private server-side API key.</p>
 
 <div class="box">
 <h3>Open the app to make a report</h3>
 <p>In the app you can load the sample readings, upload your own CSV, check the colour, run a threat scan and press <b>Generate a Report</b>.</p>
-<a class="app-pill" href="/app">Open the app</a>
+<a class="app-pill" href="https://thebionex.pages.dev/app">Open the app</a>
 </div>
 
 <div class="box steps-box">
@@ -206,51 +251,28 @@ nav .pill{color:#062a66}
 <h2 id="try">Try the demo</h2>
 <p>You can test the sample data before using your own readings. Open the app to run the full report and threat-scan features, or try the sample sites below.</p>
 
-<a class="app-pill" href="/app">Get the demo in the app</a>
+<a class="app-pill" href="https://thebionex.pages.dev/app">Get the demo in the app</a>
 
 <p>Your own CSV should look like this:</p>
-<pre class="sample">site,before,now
-Example Bay A,2.1,4.8
-Example Estuary B,3.0,3.2
-Example Island C,0.4,0.7</pre>
+<pre class="sample">site,before,now,lat,lon
+"Khor Kalba, Sharjah",2.1,4.8,25.01,56.36
+"Eastern Mangroves, Abu Dhabi",3.0,3.2,24.45,54.44
+"Ras Al Khor, Dubai",0.4,0.7,25.19,55.33</pre>
 
-<input type="file" id="file" accept=".csv,text/csv" aria-label="Upload CSV">
+<input type="file" id="file" accept=".csv,text/csv"><label class="file" for="file">Upload CSV</label>
 <p id="msg" role="status" aria-live="polite"></p>
-<div id="list"></div>
+<div id="list"><button type="button" class="site" aria-pressed="true"><span>Khor Kalba, Sharjah</span><span>⚠ Brighter</span></button><button type="button" class="site" aria-pressed="false"><span>Eastern Mangroves, Abu Dhabi</span><span>No flag</span></button><button type="button" class="site" aria-pressed="false"><span>Ras Al Khor, Dubai</span><span>No flag</span></button></div>
 
 <div class="box">
-<label for="colour"><b>Light colour check</b> (from a night photo or field visit)</label><br>
-<select id="colour">
-<option value="">Not checked yet</option>
-<option value="white">White or blue-white</option>
-<option value="warm">Yellow or amber</option>
-</select>
+<b>Light colour check</b> (from a night photo or field visit)
+<select id="colour" hidden><option value="">Not checked yet</option><option value="white">White or blue-white</option><option value="warm">Yellow or amber</option></select>
+<div class="drop"><button type="button" id="drop-btn" aria-expanded="false"></button><ul id="drop-list" hidden></ul></div>
 
 <pre id="report"></pre>
 <button id="copy" type="button">Copy report</button>
-<button id="send" type="button">Demo: send to agency</button>
+<button id="send" type="button" disabled="">Demo: send to agency</button>
 <p id="sent" role="status" aria-live="polite"></p>
-</div>
-
-<p class="note">Student prototype. The sites and readings are made-up examples, not live satellite data, and nothing is sent to any agency by the demo buttons.</p>
-</div>
-</section>
-
-<section>
-<div class="w">
-<h2 id="api">What the API keys do</h2>
-<p>The app uses private API keys stored as Cloudflare Worker secrets. They must never be placed in this HTML page or committed to GitHub.</p>
-
-<ol>
-<li><b>Groq API key.</b> Allows the Worker to ask Groq AI to write reports and analyse retrieved information.</li>
-<li><b>Tavily API key.</b> Allows the Worker to search for relevant public webpages and extract information from supplied URLs.</li>
-<li><b>NASA FIRMS API key.</b> Allows the Worker to request satellite fire and thermal hotspot data for supported locations.</li>
-<li><b>Supabase service-role key.</b> Allows the Worker to save permitted source checks and threat-scan results to the database. This key must stay private.</li>
-</ol>
-
-<p>When you request a source check, the website sends the supplied webpage URL and question to the Worker. When you request a report or threat scan, the relevant site readings and other required information are sent to the Worker.</p>
-
-<p class="note">The Worker holds the private keys. The browser only communicates with the Worker endpoint. Never paste secret keys into this page, browser JavaScript or a public GitHub repository.</p>
+<p class="note">Student prototype. The places are real, but the brightness readings are made-up examples, not measurements of these sites. Nothing is sent to any agency.</p>
 </div>
 </section>
 
@@ -259,20 +281,13 @@ Example Island C,0.4,0.7</pre>
 <h2>Live source check</h2>
 <p>Paste a public webpage URL. Tavily retrieves available information from the page, and Groq AI prepares a summary of the relevant findings.</p>
 
-<input
-type="url"
-id="src-url"
-placeholder="https://example.com/research-page"
-aria-label="Source URL"
-style="width:100%"
-autocomplete="url"
->
+<input type="url" id="src-url" placeholder="https://example.com/research-page" aria-label="Source URL" style="width:100%" autocomplete="url">
 
 <p>
 <button id="check-btn" type="button">Analyse source with AI</button>
 </p>
 
-<p id="check-status" role="status" aria-live="polite"></p>
+<p id="check-status" role="status"></p>
 
 <div class="box" id="live-answer" hidden>
 <h3>AI source summary</h3>
@@ -288,67 +303,18 @@ autocomplete="url"
 
 <section>
 <div class="w">
-<h2>Where to find the data</h2>
+<h2 id="qa">Q&amp;A</h2>
+<details class="box" open>
+<summary>Where to find the data</summary>
 <ul>
 <li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
-<li><a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noopener">NASA Worldview</a>: view satellite layers on a map.</li>
+<li><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a>: view satellite layers on a map.</li>
 <li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
-<li><a href="https://www.globalmangrovewatch.org" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
-<li><a href="https://eol.jsc.nasa.gov" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
-<li><a href="https://firms.modaps.eosdis.nasa.gov" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data. These detections are not direct measurements of light pollution.</li>
+<li><a href="https://www.globalmangrovewatch.org/" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
+<li><a href="https://eol.jsc.nasa.gov/" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
+<li><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a>: satellite fire and thermal hotspot data. These detections are not direct measurements of light pollution.</li>
 </ul>
-</div>
-</section>
-
-<section>
-<div class="w">
-<h2>Questions judges may ask</h2>
-
-<details class="box">
-<summary>Can the satellite see white light?</summary>
-<p>Only partly. The VIIRS Day/Night Band does not record colour and has limited sensitivity to some blue wavelengths. That is why we check colour separately.</p>
 </details>
-
-<details class="box">
-<summary>Does light harm mangroves?</summary>
-<p>Artificial light can change the behaviour of coastal animals, such as turtle hatchlings, fish and crabs. Effects on mangrove trees themselves are less studied, so a flag means “investigate”, not “proven damage”.</p>
-</details>
-
-<details class="box">
-<summary>Is it real time?</summary>
-<p>No. Night-light readings are supplied by the user. The threat scan can make live requests to Tavily and NASA FIRMS when those services are available. FIRMS data is thermal/fire hotspot information, not a direct night-light measurement.</p>
-</details>
-
-<details class="box">
-<summary>How precise is it?</summary>
-<p>Black Marble products have spatial resolutions that vary by product. The sensor identifies areas rather than individual lamps. Clouds, moonlight and boats can affect readings. FIRMS hotspot detections cover an area around a site's coordinates, not an exact point.</p>
-</details>
-
-<details class="box">
-<summary>Do I need to open the app to make an AI report?</summary>
-<p>Yes. The report button and the server connection live in the app. This landing page explains the process and lets you check the sample data.</p>
-</details>
-
-<details class="box">
-<summary>What does Groq AI do with my CSV?</summary>
-<p>The browser reads the CSV and sends the relevant site names, readings, flags and colour observations to the Worker when you request a report. The Worker sends the information to Groq AI to generate a draft report. The CSV file itself is not uploaded as a file.</p>
-</details>
-
-<details class="box">
-<summary>Does the app save my results?</summary>
-<p>The Worker can save source checks and threat-scan results to the Supabase source_checks table. Saving depends on the database connection and permissions. The report-generation endpoint returns the AI report but does not currently save the report itself.</p>
-</details>
-
-<details class="box">
-<summary>Can I download the report?</summary>
-<p>Yes. The app supports PDF, Word and PowerPoint downloads. You can edit the Word file before sharing it.</p>
-</details>
-
-<details class="box">
-<summary>What happens if an API key is missing?</summary>
-<p>The related server feature may fail until its required secret is configured. The local CSV reading, brightness comparison and colour check can still work in the browser.</p>
-</details>
-
 </div>
 </section>
 
@@ -369,9 +335,9 @@ const SERVER_URL =
 const MAX_CSV_SIZE = 2 * 1024 * 1024;
 
 let sites = [
-  {n:"Example Bay A",b:2.1,c:4.8},
-  {n:"Example Estuary B",b:3.0,c:3.2},
-  {n:"Example Island C",b:0.4,c:0.7}
+  {n:"Khor Kalba, Sharjah",b:2.1,c:4.8},
+  {n:"Eastern Mangroves, Abu Dhabi",b:3.0,c:3.2},
+  {n:"Ras Al Khor, Dubai",b:0.4,c:0.7}
 ];
 
 let i = 0;
@@ -426,9 +392,24 @@ function draw() {
 
   $("send").disabled = !(flag(s) && col === "white");
   $("send").style.opacity = $("send").disabled ? ".45" : "1";
+  syncDrop();
 
   $("sent").textContent = "";
 }
+
+
+// Custom dropdown
+function syncDrop(){ $("drop-btn").textContent = $("colour").selectedOptions[0].text; }
+function openDrop(open){ $("drop-list").hidden = !open; $("drop-btn").setAttribute("aria-expanded", open); }
+for (const o of $("colour").options) {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.type = "button"; b.textContent = o.text;
+  b.onclick = () => { $("colour").value = o.value; $("colour").onchange(); openDrop(false); $("drop-btn").focus(); };
+  li.append(b); $("drop-list").append(li);
+}
+$("drop-btn").onclick = () => openDrop($("drop-list").hidden);
+document.addEventListener("click", e => { if (!e.target.closest(".drop")) openDrop(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") openDrop(false); });
 
 $("colour").onchange = () => {
   sites[i].colour = $("colour").value;
@@ -794,5 +775,7 @@ $("check-btn").addEventListener("click",async () => {
   }
 });
 </script>
+
+
 </body>
 </html>
