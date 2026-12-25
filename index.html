@@ -17,25 +17,31 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--stone);color:var(--bark);font:18px/1.7 Figtree,system-ui,sans-serif}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.15;margin:0 0 28px;overflow-wrap:break-word}
-h1{font-size:clamp(2.6rem,6vw,4.2rem)}h2{font-size:clamp(1.9rem,4vw,2.5rem)}h3{font-size:1.4rem}
+h1{font-size:clamp(2.2rem,min(6vw,8.5vh),4.2rem)}h2{font-size:clamp(1.9rem,4vw,2.5rem)}h3{font-size:1.4rem}
 p{margin:0 0 26px;max-width:62ch}
 .w{max-width:1240px;margin:auto}
 header,footer{background:var(--bark);color:var(--stone)}
-header{padding:0 24px 150px}
-nav{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:center;justify-content:space-between;min-height:88px;padding:0;border-bottom:1px solid #eae7e122}
+header{padding:0 24px 32px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+header>.w{flex:1;display:flex;flex-direction:column;width:100%}
+nav{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:center;justify-content:space-between;min-height:clamp(64px,10vh,88px);padding:0;border-bottom:1px solid #eae7e122}
 nav .brand{display:inline-flex;align-items:center;gap:10px;font:1.3rem/1 Marcellus,Georgia,serif;margin:0}
 nav .brand img{display:block;width:28px;height:28px}
 nav a{color:inherit;text-decoration:none;font-size:1rem;line-height:1;display:inline-flex;align-items:center;min-height:44px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:88px;align-items:center;padding-top:110px}
-.hero p{font-size:1.25rem;opacity:.85}
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(32px,5vw,88px);align-items:center;padding:clamp(16px,4vh,72px) 0 clamp(16px,3vh,40px)}
+.hero h1{margin-bottom:clamp(14px,2.5vh,28px)}
+.hero p{font-size:clamp(1.05rem,2.2vh,1.25rem);opacity:.85;margin-bottom:clamp(18px,3.5vh,26px)}
 .hero-img{display:block;width:100%}
-.hero-img img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:24px;box-shadow:0 40px 80px -40px #000a}
-section{padding:170px 24px}
+.hero-img img{display:block;width:100%;height:min(72vh,620px);height:min(72svh,620px);min-height:240px;object-fit:cover;border-radius:24px;box-shadow:0 40px 80px -40px #000a}
+
+/* Each section is one screen, separated by a dividing line */
+section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:clamp(40px,7vh,96px) 24px;border-top:1px solid var(--bark)}
+
+section>.w{width:100%}
 section:nth-of-type(even){background:var(--paper)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:36px;margin-top:64px}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:52px 44px;margin:44px 0}
-.grid .box{margin:0;min-height:300px;border-top:3px solid var(--sage)}
-.grid .box p{margin:0}
+section h2{margin-bottom:clamp(18px,3vh,28px)}
+section p{margin-bottom:clamp(14px,2.4vh,26px)}
+
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(26px,4vh,52px) clamp(24px,3vw,44px);margin:clamp(16px,3vh,44px) 0}
 section:nth-of-type(even) .box{background:var(--stone)}
 button,input,.cta,.app-pill,.pill,.file{font:600 1rem/1.2 Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 28px;border-radius:999px;border:1px solid var(--bark);max-width:100%;text-decoration:none;transition:background .2s,color .2s,transform .2s}
 button,.app-pill,.file{background:var(--bark);color:var(--stone);cursor:pointer;margin:8px 10px 8px 0}
@@ -54,32 +60,139 @@ button.site[aria-pressed=true]{background:var(--sage);border-color:var(--sage);c
 .drop>button::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .drop ul{position:absolute;z-index:5;left:0;right:0;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 40px -16px #26292655}
 .drop li button{width:100%;margin:0;justify-content:flex-start;background:transparent;color:var(--bark);border:0}
-details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font:1.4rem Marcellus,Georgia,serif}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--sage)}details[open] summary::after{content:"\2212"}
-details ul{margin:20px 0 0;padding-left:20px}
 pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere;margin:0 0 18px}
 pre.sample{background:var(--bark);color:var(--stone);border-radius:14px;padding:22px 26px;font-family:ui-monospace,monospace;font-size:.95rem}
 a{color:inherit;text-underline-offset:3px}
 li{margin-bottom:22px}
 ol{padding-left:24px;margin:0 0 8px}
+ol li{margin-bottom:clamp(10px,1.8vh,22px)}
 .note{border-left:3px solid var(--sage);padding:4px 16px;font-size:1rem;margin-top:24px}
 #answer-text{white-space:pre-wrap}#answer-text,#source-list,#check-status{overflow-wrap:anywhere}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-img img{aspect-ratio:4/3}}
-@media(max-width:700px){section{padding:110px 20px}.hero{padding-top:56px;gap:48px}nav .brand{flex-basis:100%}.box{padding:32px 26px}.grid .box{min-height:0}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.qa-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;background:none;border:0;border-radius:0;padding:0;margin:0;min-height:0;color:var(--bark);font:1.4rem/1.2 Marcellus,Georgia,serif;text-align:left;cursor:pointer}
-.qa-q:hover{background:none;color:var(--sage);transform:none;border:0}
-.qa-q:focus-visible{outline:3px solid var(--sage);outline-offset:6px}
-.qa-icon{position:relative;flex:0 0 22px;height:22px}
-.qa-icon::before,.qa-icon::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--sage);border-radius:2px;transition:transform .35s ease}
-.qa-icon::after{transform:rotate(90deg)}
-.qa-q[aria-expanded="true"] .qa-icon::after{transform:rotate(0deg)}
-.qa-q[aria-expanded="true"] .qa-icon::before{transform:rotate(0deg)}
-.qa-panel{overflow:hidden;transition:height .4s ease}
-.qa-inner{padding-top:24px;opacity:1;transform:translateY(0);transition:opacity .3s ease,transform .35s ease}
-.qa-panel.is-closed .qa-inner{opacity:0;transform:translateY(-8px)}
+/* ---------- Shuffled card deck ---------- */
+.deck-section{overflow-x:clip}
+.deck-stage{
+  --sh:clamp(340px,52vh,440px);
+  --ch:calc(var(--sh)*.76);
+  --cw:calc(var(--ch)*.72);
+  --deck-x:20%;
+  --deck-top:calc(50% - var(--ch)/2);
+  --read-x:40%;
+  --read-w:60%;
+  --spread:90px;
+  --back:repeating-linear-gradient(45deg,#ffffff0d 0 2px,transparent 2px 11px) var(--bark);
+  position:relative;height:var(--sh);margin-top:clamp(8px,2vh,24px)
+}
+.card{
+  position:absolute;left:calc(var(--deck-x) - var(--cw)/2);top:var(--deck-top);
+  width:var(--cw);height:var(--ch);z-index:var(--z,1);perspective:1400px;
+  transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg));
+  transition:left .7s cubic-bezier(.22,.8,.24,1),top .7s cubic-bezier(.22,.8,.24,1),width .7s cubic-bezier(.22,.8,.24,1),height .7s cubic-bezier(.22,.8,.24,1),transform .5s cubic-bezier(.22,.8,.24,1)
+}
+.deck-stage:not(.shuffling) .card:not(.picked):hover{transform:translate(var(--tx,0px),calc(var(--ty,0px) - 12px)) rotate(var(--rot,0deg))}
+.deck-stage.shuffling .card{transition-delay:calc(var(--i,0)*35ms)}
+.deck-stage.spread .card:not(.picked){transform:translate(calc(var(--side,1)*var(--spread)),calc(var(--ty,0px) - 14px)) rotate(calc(var(--side,1)*14deg))}
+.card.picked{left:var(--read-x);top:0;width:var(--read-w);height:100%;z-index:60;transform:none}
+.card-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.2,.2,1)}
+.card.picked .card-inner{transform:rotateY(180deg)}
+.card-back,.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px}
+button.card-back{width:100%;height:100%;min-height:0;margin:0;padding:0;border:1px solid #eae7e133;background:var(--back);box-shadow:0 18px 30px -18px #000c,0 2px 0 #0003}
+button.card-back:hover:not(:disabled){background:var(--back);transform:none;border-color:var(--sage)}
+.card-back::before{content:"";position:absolute;inset:10px;border:1px solid #eae7e133;border-radius:12px}
+.card-back::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--sage);box-shadow:0 0 0 8px #5c7a6740}
+.card-face{transform:rotateY(180deg);background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--sage);box-shadow:0 30px 60px -30px #0007;padding:clamp(20px,4vh,40px) clamp(20px,3vw,44px);display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.card-no{font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);font-weight:600;margin:0 0 10px}
+.card-face h3{font-size:clamp(1.6rem,3vw,2.3rem);margin:0 0 clamp(10px,2vh,20px)}
+.card-face h3:focus{outline:none}
+.card-text{font-size:clamp(1.05rem,2.4vh,1.3rem);line-height:1.6;margin:0 0 clamp(14px,2.5vh,26px)}
+.card-put{align-self:flex-start;margin:0}
+.deck-hint{position:absolute;left:var(--read-x);right:0;top:50%;transform:translateY(-50%);padding-left:clamp(12px,3vw,48px);transition:opacity .4s,visibility .4s}
+.deck-hint.is-off{opacity:0;visibility:hidden}
+.deck-hint h3{font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:12px}
+.deck-hint p{font-size:clamp(1rem,2.2vh,1.2rem);margin-bottom:16px}
+.deck-hint button{margin:0}
+
+/* ---------- Sources you can use: plain lines ---------- */
+.src-list{margin-top:clamp(12px,2.4vh,24px)}
+.src-list p{margin:0 0 clamp(8px,1.6vh,14px);max-width:none;font-size:clamp(1rem,2.3vh,1.1rem);line-height:1.6;font-weight:400}
+.src-list a{font-weight:400;text-decoration:underline;text-underline-offset:3px;color:var(--logo)}
+.src-list a:hover{color:var(--logo-hover)}
+
+/* ---------- FAQ dropdowns (CSS animation) ---------- */
+.faq-list{margin-top:clamp(12px,2.4vh,24px);border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(14px,2.4vh,20px) 0;font:400 clamp(1.1rem,2.4vh,1.25rem)/1.3 Marcellus,Georgia,serif;color:var(--bark);-webkit-tap-highlight-color:transparent;user-select:none;transition:color .25s ease}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:hover{color:var(--logo)}
+.faq-item summary:focus-visible{outline:2px solid var(--logo);outline-offset:4px}
+.faq-icon{position:relative;flex:0 0 18px;height:18px}
+.faq-icon::before,.faq-icon::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--logo);border-radius:2px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.faq-icon::after{transform:rotate(90deg)}
+.faq-item[open]:not(.is-closing) .faq-icon::after{transform:rotate(0deg)}
+.faq-item summary>span:first-child{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.faq-item summary:hover>span:first-child{transform:translateX(4px)}
+.faq-item[open]:not(.is-closing) summary{color:var(--logo)}
+.faq-body{overflow:hidden;padding:0 0 clamp(16px,2.6vh,22px)}
+.faq-item[open] .faq-body{animation:faqDown .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes faqDown{from{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+.js-faq .faq-item[open] .faq-body{animation:none}
+.faq-body p{margin:0;max-width:64ch;font-size:clamp(1rem,2.3vh,1.1rem);line-height:1.6}
+
+/* ---------- How to use the app: one screen ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:clamp(12px,2.4vh,24px);margin:0 0 clamp(18px,3.5vh,32px)}
+.step{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:16px;padding:clamp(18px,3.4vh,30px) clamp(18px,2.4vw,28px);display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px)}
+section:nth-of-type(even) .step{background:var(--stone)}
+.step-no{display:inline-flex;align-items:center;justify-content:center;width:clamp(36px,5vh,44px);height:clamp(36px,5vh,44px);border-radius:50%;background:var(--bark);color:var(--stone);font:1.1rem/1 Marcellus,Georgia,serif}
+.step h3{font-size:clamp(1.2rem,2.4vh,1.45rem);margin:0}
+.step p{font-size:clamp(.95rem,2vh,1.05rem);line-height:1.55;margin:0;max-width:none}
+.howto .app-pill{margin:0}
+
+/* ---------- Try the demo layout ---------- */
+.demo-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.demo-lead{margin-bottom:clamp(10px,2vh,18px)}
+.demo-steps{margin:0 0 clamp(10px,2vh,18px);padding-left:22px}
+.demo-steps li{margin-bottom:clamp(4px,1vh,10px)}
+.demo-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 clamp(12px,2.4vh,20px);padding:0;list-style:none}
+.demo-tabs li{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.88rem}
+.demo-side pre.sample{font-size:.85rem;margin-bottom:12px}
+.demo-side .file{margin:4px 0 8px}
+@media(max-width:800px){.demo-grid{grid-template-columns:1fr}}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;align-content:center;padding:12px 0 16px;gap:clamp(16px,3vh,32px)}
+  .hero-img img{height:min(34vh,360px);height:min(34svh,360px);min-height:0}
+}
+@media(max-width:800px){
+  /* Deck: the picked card covers the whole stage, hint sits under the deck */
+  .deck-stage{--ch:calc(var(--sh)*.68);--deck-x:50%;--deck-top:1%;--read-x:0%;--read-w:100%;--spread:48px}
+  .deck-hint{left:0;right:0;top:auto;bottom:0;transform:none;padding:0;text-align:center}
+  .deck-hint h3{display:none}
+  .deck-hint p{font-size:.95rem;margin:0 auto 4px}
+  /* Steps become a compact 2-column grid */
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .step{padding:16px 16px}
+  .step p{font-size:.9rem}
+}
+@media(max-width:700px){
+  section{padding:48px 20px}
+  nav{gap:10px 20px}
+  nav .brand{flex-basis:100%}
+  .box{padding:32px 26px}
+  .steps{grid-template-columns:1fr;gap:10px}
+  .step{flex-direction:row;align-items:flex-start;flex-wrap:wrap;column-gap:14px}
+  .step-no{flex:0 0 auto}
+  .step h3{flex:1 1 0;margin:4px 0 0}
+  .step p{flex-basis:100%;margin:0}
+}
+/* Short screens (landscape phones, small windows): keep every section on one screen */
+@media(max-height:600px) and (min-width:701px){
+  section{padding:28px 24px}
+  section h2{margin-bottom:12px}
+  section p{margin-bottom:10px}
+  .step{padding:12px 16px}
+  .step p{font-size:.88rem}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 
@@ -91,7 +204,8 @@ ol{padding-left:24px;margin:0 0 8px}
 <a href="#agencies">For agencies</a>
 <a href="#how">How it works</a>
 <a href="#try">Demo</a>
-<a href="#qa">Q&amp;A</a>
+<a href="#sources">Sources</a>
+<a href="#faq">FAQ</a>
 <a class="pill" href="/app">Open app</a>
 </nav>
 
@@ -112,30 +226,85 @@ ol{padding-left:24px;margin:0 0 8px}
 
 <main>
 
-<section>
+<!-- Screen 1: agencies, shuffled card deck -->
+<section class="deck-section">
 <div class="w">
 <h2 id="agencies">Made for marine agencies</h2>
-<p>No team can watch every stretch of coast at night. BioSheild helps you choose where to look first.</p>
+<p>Pick a card from the deck to see how BioSheild helps marine teams.</p>
 
-<div class="grid">
-<div class="box">
-<h3>Find the area</h3>
-<p>Flag coasts that have become noticeably brighter.</p>
+<div class="deck-stage" id="deck">
+
+<div class="card">
+<div class="card-inner">
+<button type="button" class="card-back" aria-label="Pick a card"></button>
+<div class="card-face" inert aria-hidden="true">
+<p class="card-no">Card 1 of 5</p>
+<h3 tabindex="-1">Choose where to look first</h3>
+<p class="card-text">No team can watch every stretch of coast at night. BioSheild helps you choose where to look first.</p>
+<button type="button" class="card-put">Put back in the deck</button>
+</div>
+</div>
 </div>
 
-<div class="box">
-<h3>Confirm on the ground</h3>
-<p>Check the light colour before acting on a satellite number alone.</p>
+<div class="card">
+<div class="card-inner">
+<button type="button" class="card-back" aria-label="Pick a card"></button>
+<div class="card-face" inert aria-hidden="true">
+<p class="card-no">Card 2 of 5</p>
+<h3 tabindex="-1">Find the area</h3>
+<p class="card-text">Flag coasts that have become noticeably brighter, by comparing an earlier reading with a recent one for each mangrove site.</p>
+<button type="button" class="card-put">Put back in the deck</button>
+</div>
+</div>
 </div>
 
-<div class="box">
-<h3>Act on a short report</h3>
-<p>Get a plain-English draft you can review and download.</p>
+<div class="card">
+<div class="card-inner">
+<button type="button" class="card-back" aria-label="Pick a card"></button>
+<div class="card-face" inert aria-hidden="true">
+<p class="card-no">Card 3 of 5</p>
+<h3 tabindex="-1">Confirm on the ground</h3>
+<p class="card-text">Check the light colour before acting on a satellite number alone. The sensor cannot tell colours apart, so a person confirms it.</p>
+<button type="button" class="card-put">Put back in the deck</button>
 </div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-inner">
+<button type="button" class="card-back" aria-label="Pick a card"></button>
+<div class="card-face" inert aria-hidden="true">
+<p class="card-no">Card 4 of 5</p>
+<h3 tabindex="-1">Act on a short report</h3>
+<p class="card-text">Get a plain-English draft you can review and download as PDF, Word or PowerPoint. Check it against the readings before sharing.</p>
+<button type="button" class="card-put">Put back in the deck</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-inner">
+<button type="button" class="card-back" aria-label="Pick a card"></button>
+<div class="card-face" inert aria-hidden="true">
+<p class="card-no">Card 5 of 5</p>
+<h3 tabindex="-1">A starting rule</h3>
+<p class="card-text">A site is flagged if it is at least 30% brighter and reads at least 1 nW/cm²/sr. This is a starting rule, not a scientific standard.</p>
+<button type="button" class="card-put">Put back in the deck</button>
+</div>
+</div>
+</div>
+
+<div class="deck-hint" id="deck-hint">
+<h3>Pick a card</h3>
+<p>Choose a card and read it. Put it back and the deck reshuffles.</p>
+<button type="button" id="shuffle">Shuffle the deck</button>
+</div>
+
 </div>
 </div>
 </section>
 
+<!-- Screen 2: how it works -->
 <section>
 <div class="w">
 <h2 id="how">How it works</h2>
@@ -149,6 +318,7 @@ ol{padding-left:24px;margin:0 0 8px}
 </div>
 </section>
 
+<!-- Screen 3: AI report -->
 <section>
 <div class="w">
 <h2 id="report">AI report</h2>
@@ -167,13 +337,26 @@ ol{padding-left:24px;margin:0 0 8px}
 </div>
 </section>
 
+<!-- Screen 4: try the demo -->
 <section>
-<div class="w">
+<div class="w demo-grid">
+<div class="demo-copy">
 <h2 id="try">Try the demo</h2>
-<p>Test the sample sites below, or open the app for the full report and threat scan.</p>
+<p class="demo-lead">This is only a demo. It shows how the BioSheild app at <code>/app</code> looks and works, using made-up sample sites. Nothing is sent to any agency.</p>
+<ol class="demo-steps">
+<li><b>Load readings.</b> Upload a CSV with site, before and now columns, or use the sample sites.</li>
+<li><b>Pick a site.</b> It is flagged if it is at least 30% brighter and at least 1 nW/cm²/sr.</li>
+<li><b>Confirm colour.</b> Record the light colour seen in a night photo or field visit.</li>
+<li><b>Review in the app.</b> Check the map, threat scan, source check, agencies and AI report.</li>
+<li><b>Draft and send.</b> Edit the email draft, then send it yourself.</li>
+</ol>
+<ul class="demo-tabs" aria-label="App sections">
+<li>Readings</li><li>Map</li><li>Threat scan</li><li>Source check</li><li>AI report</li><li>Agencies</li><li>Email draft</li><li>About</li>
+</ul>
+<a class="app-pill" href="/app">Open the full app</a>
+</div>
 
-<a class="app-pill" href="/app">Get the demo in the app</a>
-
+<div class="demo-side">
 <p>Your CSV needs these columns. <code>lat</code> and <code>lon</code> are optional.</p>
 <pre class="sample">site,before,now,lat,lon
 "Khor Kalba, Sharjah",2.1,4.8,25.01,56.36
@@ -182,22 +365,29 @@ ol{padding-left:24px;margin:0 0 8px}
 
 <input type="file" id="file" accept=".csv,text/csv"><label class="file" for="file">Upload CSV</label>
 <p id="msg" role="status" aria-live="polite"></p>
+</div>
+</div>
+</section>
+
+<!-- Screen 5: try the demo, part 2 -->
+<section>
+<div class="w">
+<h2>Check a site</h2>
+<p>Select a site, then confirm its light colour.</p>
+
 <div id="list"><button type="button" class="site" aria-pressed="true"><span>Khor Kalba, Sharjah</span><span>⚠ Brighter</span></button><button type="button" class="site" aria-pressed="false"><span>Eastern Mangroves, Abu Dhabi</span><span>No flag</span></button><button type="button" class="site" aria-pressed="false"><span>Ras Al Khor, Dubai</span><span>No flag</span></button></div>
 
 <div class="box">
 <p><b>Light colour check</b></p>
 <select id="colour" hidden><option value="">Not checked yet</option><option value="white">White or blue-white</option><option value="warm">Yellow or amber</option></select>
 <div class="drop"><button type="button" id="drop-btn" aria-expanded="false"></button><ul id="drop-list" hidden></ul></div>
-
-<pre id="report"></pre>
-<button id="copy" type="button">Copy report</button>
-<button id="send" type="button" disabled="">Demo: send to agency</button>
-<p id="sent" role="status" aria-live="polite"></p>
+<p id="status" class="note" role="status" aria-live="polite"></p>
 <p class="note">Student prototype. Place names are real, but brightness values are made-up examples. Nothing is sent to any agency.</p>
 </div>
 </div>
 </section>
 
+<!-- Screen 7: live source check -->
 <section>
 <div class="w">
 <h2>Live source check</h2>
@@ -223,85 +413,34 @@ ol{padding-left:24px;margin:0 0 8px}
 </div>
 </section>
 
+<!-- Screen: Sources you can use -->
 <section>
 <div class="w">
-<h2 id="qa">Q&amp;A</h2>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="true" aria-controls="qa-panel-0">
-<span>Where to find the data</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-0">
-<div class="qa-inner">
-<ul>
-<li><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: daily, monthly and yearly night-light data.</li>
-<li><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a>: satellite layers on a map.</li>
-<li><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: night-light composites.</li>
-<li><a href="https://www.globalmangrovewatch.org/" target="_blank" rel="noopener">Global Mangrove Watch</a>: where mangroves are.</li>
-<li><a href="https://eol.jsc.nasa.gov/" target="_blank" rel="noopener">Astronaut photography</a>: colour photos from the space station, where available.</li>
-<li><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a>: fire and thermal hotspots. These do not directly measure light pollution.</li>
-</ul>
+<h2 id="sources">Sources you can use</h2>
+<p>Official night-light, mangrove and fire data. Open each one and check the original before you use any figure.</p>
+
+<div class="src-list">
+<p><a href="https://www.earthdata.nasa.gov/data/projects/black-marble" target="_blank" rel="noopener">NASA Black Marble</a>: Daily, monthly and yearly night-light data.</p>
+<p><a href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener">NASA Worldview</a>: Satellite layers on a map.</p>
+<p><a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noopener">Earth Observation Group</a>: Night-light composites.</p>
+<p><a href="https://www.globalmangrovewatch.org/" target="_blank" rel="noopener">Global Mangrove Watch</a>: Where mangroves are.</p>
+<p><a href="https://eol.jsc.nasa.gov/" target="_blank" rel="noopener">Astronaut photography</a>: Colour photos from the space station, where available.</p>
+<p><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a>: Fire and thermal hotspots. These do not directly measure light pollution.</p>
 </div>
 </div>
-</div>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-1">
-<span>What does the app do?</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-1">
-<div class="qa-inner">
-<p>It loads night-light readings from a CSV, flags sites that have become at least 30% brighter and read at least 1 nW/cm²/sr, lets you check the light colour, and writes a short AI report you can download as PDF, Word or PowerPoint.</p>
-</div>
-</div>
-</div>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-2">
-<span>What CSV format do I need?</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-2">
-<div class="qa-inner">
-<p>Use three columns: <b>site</b>, <b>before</b> and <b>now</b>. Optional <b>lat</b> and <b>lon</b> columns let the threat scan check nearby satellite hotspot data. Files must be under 2 MB.</p>
-</div>
-</div>
-</div>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-3">
-<span>Is my data sent anywhere?</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-3">
-<div class="qa-inner">
-<p>Your CSV is read in your browser. Only the readings you choose are sent to the server when you request an AI report or threat scan. In the demo, nothing is sent to any agency.</p>
-</div>
-</div>
-</div>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-4">
-<span>Is the demo data real?</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-4">
-<div class="qa-inner">
-<p>The place names are real, but the brightness readings are made-up examples. They are not measurements of those sites.</p>
-</div>
-</div>
-</div>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-5">
-<span>What does the source check do?</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-5">
-<div class="qa-inner">
-<p>Paste a public HTTPS webpage. Tavily retrieves its content and Groq AI summarises the relevant findings, including limitations. Always open the original page to verify the summary.</p>
-</div>
-</div>
-</div>
-<div class="box qa-item">
-<button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-panel-6">
-<span>Why is a colour check needed?</span><span class="qa-icon" aria-hidden="true"></span>
-</button>
-<div class="qa-panel" id="qa-panel-6">
-<div class="qa-inner">
-<p>The main night-light sensor cannot tell white light from other colours. A person checks the colour from a night photo or field visit before anyone acts on a brightness reading alone.</p>
-</div>
-</div>
+</section>
+
+<!-- Screen: FAQ -->
+<section id="faq">
+<div class="w">
+<h2>FAQ</h2>
+<div class="faq-list">
+<details class="faq-item"><summary><span>What does the app do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>It loads night-light readings from a CSV, flags sites that have become at least 30% brighter and read at least 1 nW/cm²/sr, lets you check the light colour, and writes a short AI report you can download as PDF, Word or PowerPoint.</p></div></details>
+<details class="faq-item"><summary><span>What CSV format do I need?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Use three columns: <b>site</b>, <b>before</b> and <b>now</b>. Optional <b>lat</b> and <b>lon</b> columns let the threat scan check nearby satellite hotspot data. Files must be under 2 MB.</p></div></details>
+<details class="faq-item"><summary><span>Is my data sent anywhere?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Your CSV is read in your browser. Only the readings you choose are sent to the server when you request an AI report or threat scan. In the demo, nothing is sent to any agency.</p></div></details>
+<details class="faq-item"><summary><span>Is the demo data real?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The place names are real, but the brightness readings are made-up examples. They are not measurements of those sites.</p></div></details>
+<details class="faq-item"><summary><span>What does the source check do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Paste a public HTTPS webpage. Tavily retrieves its content and Groq AI summarises the relevant findings, including limitations. Always open the original page to verify the summary.</p></div></details>
+<details class="faq-item"><summary><span>Why is a colour check needed?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The main night-light sensor cannot tell white light from other colours. A person checks the colour from a night photo or field visit before anyone acts on a brightness reading alone.</p></div></details>
 </div>
 </div>
 </section>
@@ -368,16 +507,8 @@ function draw() {
         ? "Brighter, but the light seen is warm. Keep monitoring."
         : "Possible problem. Colour check needed.";
 
-  $("report").textContent =
-    `Site: ${s.n}\nBefore: ${s.b}   Now: ${s.c} nW/cm²/sr\n` +
-    `Colour: ${col === "white" ? "White or blue-white" : col === "warm" ? "Yellow or amber" : "Not checked"}\n` +
-    `Status: ${status}`;
-
-  $("send").disabled = !(flag(s) && col === "white");
-  $("send").style.opacity = $("send").disabled ? ".45" : "1";
+  $("status").textContent = "Status: " + status;
   syncDrop();
-
-  $("sent").textContent = "";
 }
 
 // Custom dropdown
@@ -396,20 +527,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") openDrop(fal
 $("colour").onchange = () => {
   sites[i].colour = $("colour").value;
   draw();
-};
-
-$("copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("report").textContent);
-    $("sent").textContent = "Report copied.";
-  } catch {
-    $("sent").textContent = "Select the report text to copy it.";
-  }
-};
-
-$("send").onclick = () => {
-  $("sent").textContent =
-    "Demo only: this report would now go to a marine agency. Nothing was actually sent.";
 };
 
 // CSV parser: supports quoted fields and commas inside quotes.
@@ -562,36 +679,170 @@ $("file").addEventListener("change",async event => {
 
 draw();
 
-// Q&A dropdowns with height animation
-document.querySelectorAll(".qa-item").forEach(item => {
-  const btn = item.querySelector(".qa-q");
-  const panel = item.querySelector(".qa-panel");
-  let open = btn.getAttribute("aria-expanded") === "true";
+// Shuffled card deck: pick a card, read it, put it back and the deck reshuffles
+(() => {
+  const stage = $("deck");
+  const hint = $("deck-hint");
+  const cards = [...stage.querySelectorAll(".card")];
+  let picked = null;
+  let busy = false;
 
-  panel.style.height = open ? "auto" : "0px";
-  if (!open) panel.classList.add("is-closed");
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  panel.addEventListener("transitionend", e => {
-    if (e.target !== panel || e.propertyName !== "height") return;
-    if (open) panel.style.height = "auto";
-  });
-
-  btn.addEventListener("click", () => {
-    open = !open;
-    btn.setAttribute("aria-expanded", String(open));
-
-    if (open) {
-      panel.classList.remove("is-closed");
-      panel.style.height = panel.scrollHeight + "px";
-    } else {
-      panel.style.height = panel.scrollHeight + "px";
-      panel.classList.add("is-closed");
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        panel.style.height = "0px";
-      }));
+  // Give every card a new random position in the stack
+  function deal() {
+    const order = cards.map((_, k) => k);
+    for (let k = order.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [order[k], order[j]] = [order[j], order[k]];
     }
+    order.forEach((idx, pos) => {
+      const c = cards[idx];
+      c.style.setProperty("--z", pos + 1);
+      c.style.setProperty("--i", pos);
+      c.style.setProperty("--side", pos % 2 ? 1 : -1);
+      c.style.setProperty("--tx", rand(-16, 16).toFixed(1) + "px");
+      c.style.setProperty("--ty", rand(-10, 10).toFixed(1) + "px");
+      c.style.setProperty("--rot", rand(-9, 9).toFixed(1) + "deg");
+    });
+  }
+
+  // Riffle shuffle: cards fan out to both sides, then merge in a new order
+  function shuffle() {
+    if (busy || picked) return;
+    busy = true;
+    stage.classList.add("shuffling", "spread");
+    setTimeout(() => {
+      deal();
+      stage.classList.remove("spread");
+      setTimeout(() => {
+        stage.classList.remove("shuffling");
+        busy = false;
+      }, 700);
+    }, 560);
+  }
+
+  function showFace(card, on) {
+    const face = card.querySelector(".card-face");
+    face.inert = !on;
+    if (on) face.removeAttribute("aria-hidden");
+    else face.setAttribute("aria-hidden", "true");
+    card.querySelector(".card-back").inert = on;
+  }
+
+  function pick(card) {
+    if (busy) return;
+    if (picked && picked !== card) release(picked);
+    picked = card;
+    card.classList.add("picked");
+    showFace(card, true);
+    hint.classList.add("is-off");
+    hint.inert = true;
+    setTimeout(() => card.querySelector("h3").focus({ preventScroll: true }), 350);
+  }
+
+  function release(card) {
+    card.classList.remove("picked");
+    showFace(card, false);
+    if (picked === card) picked = null;
+  }
+
+  function putBack(card) {
+    release(card);
+    setTimeout(() => {
+      if (picked) return;
+      hint.classList.remove("is-off");
+      hint.inert = false;
+      card.querySelector(".card-back").focus({ preventScroll: true });
+      shuffle();
+    }, 720);
+  }
+
+  cards.forEach(card => {
+    card.querySelector(".card-back").addEventListener("click", () => pick(card));
+    card.querySelector(".card-put").addEventListener("click", () => putBack(card));
   });
-});
+
+  $("shuffle").addEventListener("click", shuffle);
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && picked) putBack(picked);
+  });
+
+  deal();
+
+  // Shuffle once when the deck first scrolls into view
+  new IntersectionObserver((entries, obs) => {
+    if (entries[0].isIntersecting) {
+      shuffle();
+      obs.disconnect();
+    }
+  }, { threshold: 0.6 }).observe(stage);
+})();
+
+// FAQ dropdowns: fluid open and close (Web Animations API, works on touch and in Safari)
+(() => {
+  const list = document.querySelector(".faq-list");
+  if (!list) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = "cubic-bezier(.22, 1, .36, 1)";
+  list.classList.add("js-faq");
+
+  list.querySelectorAll(".faq-item").forEach(item => {
+    const sum = item.querySelector("summary");
+    const body = item.querySelector(".faq-body");
+    const text = body.firstElementChild;
+    let anims = [];
+
+    sum.addEventListener("click", e => {
+      if (reduce || !body.animate) return;
+      e.preventDefault();
+
+      anims.forEach(a => a.cancel());
+      anims = [];
+
+      const opening = !item.open || item.classList.contains("is-closing");
+      item.classList.remove("is-closing");
+
+      if (opening) {
+        item.open = true;
+        const h = body.offsetHeight;
+        const pb = getComputedStyle(body).paddingBottom;
+        anims.push(
+          body.animate(
+            [{ height: "0px", paddingBottom: "0px", opacity: 0 },
+             { height: h + "px", paddingBottom: pb, opacity: 1 }],
+            { duration: 520, easing: ease }),
+          text.animate(
+            [{ opacity: 0, transform: "translateY(-10px)" },
+             { opacity: 1, transform: "none" }],
+            { duration: 480, delay: 90, easing: ease, fill: "backwards" })
+        );
+      } else {
+        item.classList.add("is-closing");
+        const h = body.offsetHeight;
+        const pb = getComputedStyle(body).paddingBottom;
+        const closing = body.animate(
+          [{ height: h + "px", paddingBottom: pb, opacity: 1 },
+           { height: "0px", paddingBottom: "0px", opacity: 0 }],
+          { duration: 380, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
+        anims.push(
+          closing,
+          text.animate(
+            [{ opacity: 1, transform: "none" },
+             { opacity: 0, transform: "translateY(-6px)" }],
+            { duration: 220, easing: "ease-in", fill: "forwards" })
+        );
+        closing.onfinish = () => {
+          item.open = false;
+          item.classList.remove("is-closing");
+          anims.forEach(a => a.cancel());
+          anims = [];
+        };
+      }
+    });
+  });
+})();
 
 // Live Tavily + Groq source check
 function showSourceError(message) {
