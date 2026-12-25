@@ -1,1 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#262926">
+<link rel="icon" type="image/png" sizes="64x64" href="/images/icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<title>BioSheild | Chatbot</title>
+<meta name="description" content="Ask the BioSheild assistant about night-time light near mangrove coasts. Answers come with web sources you can check.">
 
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+
+<style>
+:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 70%,transparent);color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--stone);color:var(--bark);font:17px/1.6 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100svh}
+h1{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;margin:0;font-size:clamp(1.9rem,5vw,2.6rem)}
+p{margin:0}
+a{color:inherit;text-underline-offset:3px}
+button,textarea{font:inherit}
+button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--bark);background:var(--bark);color:var(--stone);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+button:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.chip{background:#fff;color:var(--bark);border-color:var(--line);font-size:.9rem;min-height:40px;padding:8px 16px}
+button.chip:hover:not(:disabled){background:var(--sage);color:#fff;border-color:var(--sage)}
+button.link{background:transparent;color:var(--bark);border:0;padding:4px 0;min-height:0;text-decoration:underline;text-underline-offset:3px}
+button.link:hover:not(:disabled){background:transparent;color:var(--sage);transform:none}
+:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header, same colours as the landing page */
+header{background:var(--bark);color:var(--stone);border-bottom:8px solid var(--sage);padding:18px max(20px,calc(50% - 540px)) 24px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:1.3rem/1 Marcellus,Georgia,serif;text-decoration:none}
+.brand img{display:block;width:30px;height:30px}
+.nav{display:flex;flex-wrap:wrap;gap:10px}
+.nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid #eae7e166;color:var(--stone);text-decoration:none;font-weight:600;font-size:.9rem;transition:background .2s,border-color .2s}
+.nav a:hover{background:var(--sage);border-color:var(--sage);color:#fff}
+header h1{margin-top:20px}
+header p{margin-top:8px;opacity:.85;max-width:62ch}
+
+/* Chat */
+main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-direction:column;min-height:0}
+.chat{position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:16px;box-shadow:0 24px 48px -36px #26292680;overflow:hidden}
+#log{flex:1 1 auto;min-height:300px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:86%;padding:12px 16px;border-radius:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:var(--sage);color:#fff;border-bottom-right-radius:4px}
+.msg.error{align-self:stretch;background:#fff;border:1px solid var(--alert);color:var(--alert);border-radius:12px}
+.sources{align-self:flex-start;max-width:86%;font-size:.9rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:12px;padding:10px 14px;overflow-wrap:anywhere}
+.sources p{font-weight:600;color:var(--muted);margin:0 0 4px}
+.sources ol{margin:0;padding-left:20px}
+.sources li{margin:0 0 4px}
+.sources a{font-weight:600}
+
+/* Thinking dots */
+.typing{display:flex;gap:6px;align-items:center;padding:16px 18px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--sage);animation:blink 1.2s infinite ease-in-out}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 14px}
+
+/* Composer */
+.composer{display:flex;gap:10px;align-items:flex-end;padding:14px 16px;border-top:1px solid var(--line);background:var(--paper)}
+textarea{flex:1 1 auto;resize:none;min-height:48px;max-height:160px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:#fff;color:var(--bark);font-size:1rem;line-height:1.45}
+textarea:focus{outline:3px solid var(--sage);outline-offset:2px;border-color:var(--sage)}
+.composer button{min-width:96px;min-height:48px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 18px 14px;background:var(--paper);font-size:.85rem;color:var(--muted)}
+
+.foot{width:100%;max-width:880px;margin:0 auto;padding:12px 16px 24px;font-size:.85rem;color:var(--muted)}
+
+@media(max-width:600px){
+  header{padding:16px 16px 20px}
+  #log{padding:16px}
+  .msg,.sources{max-width:94%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="top">
+    <a class="brand" href="/"><img src="/images/icon.png" alt="" width="30" height="30">BioSheild</a>
+    <nav class="nav" aria-label="Site">
+      <a href="/app">Open app</a>
+      <a href="/">Home</a>
+    </nav>
+  </div>
+  <h1>Ask BioSheild</h1>
+  <p>Ask about night-time light near mangrove coasts, satellite readings, or how the app works. Answers list web sources you can check.</p>
+</header>
+
+<main>
+  <section class="chat" aria-label="Chat with BioSheild">
+    <div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+    <div class="chips" id="chips"></div>
+
+    <form class="composer" id="form">
+      <label for="q" class="sr">Your question</label>
+      <textarea id="q" rows="1" maxlength="1000" placeholder="Ask a question…" autocomplete="off"></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+
+    <div class="meta">
+      <span id="count">0 / 1000</span>
+      <button type="button" class="link" id="clear">Clear chat</button>
+    </div>
+  </section>
+
+  <p class="foot">AI answers can be wrong. Open the sources and check them before you use any figure. Student prototype: nothing here is sent to any agency.</p>
+</main>
+
+<script>
+"use strict";
+
+// Calls the Cloudflare Worker. The Groq and Tavily keys are Worker secrets and never appear in this page.
+const WORKER_BASE = "https://mangrove-source-checker.codexdeveloper83.workers.dev";
+const CHAT_URL = WORKER_BASE + "/api/chat";
+
+const MAX_CHARS = 1000;
+const HISTORY_LIMIT = 10;
+const TIMEOUT_MS = 90000;
+
+const SUGGESTIONS = [
+  "What is artificial light at night?",
+  "What does NASA FIRMS detect?",
+  "Why is a colour check needed?",
+  "How do I prepare a CSV for the app?"
+];
+
+const $ = id => document.getElementById(id);
+const log = $("log");
+const form = $("form");
+const q = $("q");
+const send = $("send");
+const chips = $("chips");
+const count = $("count");
+
+let history = [];
+let busy = false;
+
+function scrollDown() {
+  log.scrollTop = log.scrollHeight;
+}
+
+function addMessage(kind, text) {
+  const el = document.createElement("div");
+  el.className = "msg " + kind;
+  el.textContent = text;
+  log.append(el);
+  scrollDown();
+  return el;
+}
+
+// Tidy simple markdown so the answer reads cleanly as plain text
+function plain(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "• ");
+}
+
+function safeUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function addSources(list) {
+  const items = (Array.isArray(list) ? list : [])
+    .map(s => ({
+      name: s && typeof s.name === "string" ? s.name : "",
+      href: s ? safeUrl(s.url) : null
+    }))
+    .filter(s => s.href)
+    .slice(0, 6);
+
+  if (!items.length) return;
+
+  const box = document.createElement("div");
+  box.className = "sources";
+
+  const title = document.createElement("p");
+  title.textContent = "Sources to check";
+
+  const ol = document.createElement("ol");
+
+  for (const s of items) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = s.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = (s.name || s.href).slice(0, 120);
+    li.append(a);
+    ol.append(li);
+  }
+
+  box.append(title, ol);
+  log.append(box);
+  scrollDown();
+}
+
+function showTyping() {
+  const el = document.createElement("div");
+  el.className = "msg bot typing";
+  el.setAttribute("role", "status");
+  el.setAttribute("aria-label", "BioSheild is thinking");
+  for (let k = 0; k < 3; k++) el.append(document.createElement("span"));
+  log.append(el);
+  scrollDown();
+  return el;
+}
+
+function setBusy(on) {
+  busy = on;
+  send.disabled = on;
+  send.textContent = on ? "Thinking…" : "Send";
+}
+
+function autosize() {
+  q.style.height = "auto";
+  q.style.height = Math.min(q.scrollHeight, 160) + "px";
+  count.textContent = q.value.length + " / " + MAX_CHARS;
+}
+
+async function ask(text) {
+  if (busy) return;
+
+  setBusy(true);
+  chips.hidden = true;
+
+  addMessage("user", text);
+  history.push({ role: "user", content: text });
+
+  const typing = showTyping();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const response = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history.slice(-HISTORY_LIMIT) }),
+      signal: controller.signal
+    });
+
+    const raw = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error("The assistant sent an unexpected reply. Please try again.");
+    }
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The assistant could not answer right now.");
+    }
+
+    if (typeof data.answer !== "string" || !data.answer.trim()) {
+      throw new Error("No answer was returned. Please try again.");
+    }
+
+    const answer = plain(data.answer.trim());
+
+    typing.remove();
+    addMessage("bot", answer);
+    history.push({ role: "assistant", content: answer });
+    addSources(data.sources);
+
+  } catch (error) {
+    typing.remove();
+
+    // Drop the unanswered question so the next try starts cleanly
+    if (history.length && history[history.length - 1].role === "user") {
+      history.pop();
+    }
+
+    let message;
+    if (error.name === "AbortError") {
+      message = "That took too long. Please try again.";
+    } else if (error instanceof TypeError) {
+      message = "Could not reach the assistant. Check your connection and try again.";
+    } else {
+      message = error.message || "Something went wrong. Please try again.";
+    }
+
+    addMessage("error", message);
+
+  } finally {
+    clearTimeout(timer);
+    setBusy(false);
+    q.focus();
+  }
+}
+
+function welcome() {
+  addMessage(
+    "bot",
+    "Hi! I can explain night-time light near mangroves, how the BioSheild app works, and what satellite data does and does not show. Ask me anything, or pick a suggestion below."
+  );
+}
+
+function renderChips() {
+  chips.textContent = "";
+  for (const text of SUGGESTIONS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = text;
+    b.addEventListener("click", () => ask(text));
+    chips.append(b);
+  }
+  chips.hidden = false;
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (busy) return;
+
+  const text = q.value.trim();
+  if (!text) return;
+
+  q.value = "";
+  autosize();
+  ask(text);
+});
+
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+q.addEventListener("input", autosize);
+
+$("clear").addEventListener("click", () => {
+  if (busy) return;
+  history = [];
+  log.textContent = "";
+  welcome();
+  renderChips();
+  q.focus();
+});
+
+welcome();
+renderChips();
+autosize();
+</script>
+</body>
+</html>
