@@ -1,7 +1,7 @@
 const MODEL = "openai/gpt-oss-20b";
 
 const ALLOWED_ORIGINS = [
-  "https://biosheild.pages.dev"
+  "https://biosheild-chatbot.pages.dev"
 ];
 
 const FIRMS_SOURCE = "VIIRS_SNPP_NRT";
