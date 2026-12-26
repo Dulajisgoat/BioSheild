@@ -3,123 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#262926">
+<meta name="theme-color" content="#EAE7E1">
 <link rel="icon" type="image/png" sizes="64x64" href="/images/icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-<title>BioSheild | Chatbot</title>
-<meta name="description" content="Ask the BioSheild assistant about night-time light near mangrove coasts. Answers come with web sources you can check.">
+<title>BioSheild | Chat</title>
+<meta name="description" content="Chat with the BioSheild assistant about night-time light near mangrove coasts.">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
 
 <style>
-:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 70%,transparent);color-scheme:light}
+:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 65%,transparent);color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--stone);color:var(--bark);font:17px/1.6 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100svh}
-h1{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;margin:0;font-size:clamp(1.9rem,5vw,2.6rem)}
+html,body{height:100%}
+body{margin:0;background:var(--stone);color:var(--bark);font:17px/1.6 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 p{margin:0}
-a{color:inherit;text-underline-offset:3px}
 button,textarea{font:inherit}
-button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--bark);background:var(--bark);color:var(--stone);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
-button:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
-button.chip{background:#fff;color:var(--bark);border-color:var(--line);font-size:.9rem;min-height:40px;padding:8px 16px}
-button.chip:hover:not(:disabled){background:var(--sage);color:#fff;border-color:var(--sage)}
-button.link{background:transparent;color:var(--bark);border:0;padding:4px 0;min-height:0;text-decoration:underline;text-underline-offset:3px}
-button.link:hover:not(:disabled){background:transparent;color:var(--sage);transform:none}
 :focus-visible{outline:3px solid var(--sage);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* Header, same colours as the landing page */
-header{background:var(--bark);color:var(--stone);border-bottom:8px solid var(--sage);padding:18px max(20px,calc(50% - 540px)) 24px}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:inline-flex;align-items:center;gap:10px;font:1.3rem/1 Marcellus,Georgia,serif;text-decoration:none}
-.brand img{display:block;width:30px;height:30px}
-.nav{display:flex;flex-wrap:wrap;gap:10px}
-.nav a{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid #eae7e166;color:var(--stone);text-decoration:none;font-weight:600;font-size:.9rem;transition:background .2s,border-color .2s}
-.nav a:hover{background:var(--sage);border-color:var(--sage);color:#fff}
-header h1{margin-top:20px}
-header p{margin-top:8px;opacity:.85;max-width:62ch}
+/* Conversation area */
+#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;justify-content:center;padding:24px 16px 8px}
+#log{width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px;min-height:100%}
 
-/* Chat */
-main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-direction:column;min-height:0}
-.chat{position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:16px;box-shadow:0 24px 48px -36px #26292680;overflow:hidden}
-#log{flex:1 1 auto;min-height:300px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
-.msg{max-width:86%;padding:12px 16px;border-radius:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg.user{align-self:flex-end;background:var(--sage);color:#fff;border-bottom-right-radius:4px}
-.msg.error{align-self:stretch;background:#fff;border:1px solid var(--alert);color:var(--alert);border-radius:12px}
-.sources{align-self:flex-start;max-width:86%;font-size:.9rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:12px;padding:10px 14px;overflow-wrap:anywhere}
+.msg{max-width:85%;padding:12px 16px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.user{align-self:flex-end;background:var(--sage);color:#fff;border-bottom-right-radius:6px}
+.msg.error{align-self:stretch;background:#fff;border:1px solid var(--alert);color:var(--alert);border-radius:14px}
+.sources{align-self:flex-start;max-width:85%;font-size:.9rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}
 .sources p{font-weight:600;color:var(--muted);margin:0 0 4px}
 .sources ol{margin:0;padding-left:20px}
 .sources li{margin:0 0 4px}
-.sources a{font-weight:600}
+.sources a{font-weight:600;color:var(--bark)}
 
-/* Thinking dots */
+/* Placeholder in the middle of the screen */
+.placeholder{margin:auto;padding:24px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.placeholder img{width:64px;height:64px;border-radius:16px;display:block}
+.placeholder h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.1rem);margin:0;line-height:1.2}
+.placeholder p{color:var(--muted);max-width:44ch}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+button.chip{font:600 .9rem/1.2 Figtree,system-ui,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--bark);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
+
 .typing{display:flex;gap:6px;align-items:center;padding:16px 18px}
 .typing span{width:7px;height:7px;border-radius:50%;background:var(--sage);animation:blink 1.2s infinite ease-in-out}
 .typing span:nth-child(2){animation-delay:.2s}
 .typing span:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
 
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 14px}
-
-/* Composer */
-.composer{display:flex;gap:10px;align-items:flex-end;padding:14px 16px;border-top:1px solid var(--line);background:var(--paper)}
-textarea{flex:1 1 auto;resize:none;min-height:48px;max-height:160px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:#fff;color:var(--bark);font-size:1rem;line-height:1.45}
-textarea:focus{outline:3px solid var(--sage);outline-offset:2px;border-color:var(--sage)}
-.composer button{min-width:96px;min-height:48px}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 18px 14px;background:var(--paper);font-size:.85rem;color:var(--muted)}
-
-.foot{width:100%;max-width:880px;margin:0 auto;padding:12px 16px 24px;font-size:.85rem;color:var(--muted)}
+/* Bottom input bar */
+.bottom{flex:0 0 auto;padding:8px 16px 14px;background:var(--stone)}
+.composer{width:100%;max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:8px 8px 8px 18px;box-shadow:0 10px 30px -22px #26292699}
+textarea,textarea:focus,textarea:focus-visible{outline:none!important;box-shadow:none}
+textarea{flex:1 1 auto;resize:none;border:0;outline:0;background:transparent;color:var(--bark);font-size:1rem;line-height:1.45;padding:10px 0;min-height:24px;max-height:180px}
+textarea::placeholder{color:var(--muted)}
+#send{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .2s}
+#send:hover:not(:disabled){background:var(--sage);color:#fff;transform:translateY(-1px)}
+#send:disabled{opacity:.45;cursor:not-allowed}
+#send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.foot{max-width:760px;margin:8px auto 0;text-align:center;font-size:.78rem;color:var(--muted)}
 
 @media(max-width:600px){
-  header{padding:16px 16px 20px}
-  #log{padding:16px}
-  .msg,.sources{max-width:94%}
+  .msg,.sources{max-width:92%}
+  #scroll{padding:16px 12px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 
 <body>
-<header>
-  <div class="top">
-    <a class="brand" href="/"><img src="/images/icon.png" alt="" width="30" height="30">BioSheild</a>
-    <nav class="nav" aria-label="Site">
-      <a href="/app">Open app</a>
-      <a href="/">Home</a>
-    </nav>
-  </div>
-  <h1>Ask BioSheild</h1>
-  <p>Ask about night-time light near mangrove coasts, satellite readings, or how the app works. Answers list web sources you can check.</p>
-</header>
 
-<main>
-  <section class="chat" aria-label="Chat with BioSheild">
-    <div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
-
-    <div class="chips" id="chips"></div>
-
-    <form class="composer" id="form">
-      <label for="q" class="sr">Your question</label>
-      <textarea id="q" rows="1" maxlength="1000" placeholder="Ask a question…" autocomplete="off"></textarea>
-      <button type="submit" id="send">Send</button>
-    </form>
-
-    <div class="meta">
-      <span id="count">0 / 1000</span>
-      <button type="button" class="link" id="clear">Clear chat</button>
+<main id="scroll" aria-label="Conversation">
+  <div id="log" role="log" aria-live="polite" aria-relevant="additions">
+    <div class="placeholder" id="placeholder">
+      <img src="/images/icon.png" alt="" width="64" height="64">
+      <h2>How can I help?</h2>
+      <p>Ask about night-time light near mangrove coasts, satellite readings, or how the app works.</p>
+      <div class="chips" id="chips"></div>
     </div>
-  </section>
-
-  <p class="foot">AI answers can be wrong. Open the sources and check them before you use any figure. Student prototype: nothing here is sent to any agency.</p>
+  </div>
 </main>
+
+<div class="bottom">
+  <form class="composer" id="form">
+    <label for="q" class="sr">Message</label>
+    <textarea id="q" rows="1" maxlength="1000" placeholder="Message BioSheild" autocomplete="off"></textarea>
+    <button type="submit" id="send" aria-label="Send message">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+    </button>
+  </form>
+  <p class="foot">AI answers can be wrong. Check the sources before you use any figure.</p>
+</div>
 
 <script>
 "use strict";
 
-// Calls the Cloudflare Worker. The Groq and Tavily keys are Worker secrets and never appear in this page.
+// The Groq and Tavily keys are Worker secrets. They never appear in this page.
 const WORKER_BASE = "https://biosheild-worker.codexdeveloper83.workers.dev";
 const CHAT_URL = WORKER_BASE + "/api/chat";
 
@@ -135,30 +114,31 @@ const SUGGESTIONS = [
 ];
 
 const $ = id => document.getElementById(id);
+const scroll = $("scroll");
 const log = $("log");
 const form = $("form");
 const q = $("q");
 const send = $("send");
 const chips = $("chips");
-const count = $("count");
+const placeholder = $("placeholder");
 
 let history = [];
 let busy = false;
 
 function scrollDown() {
-  log.scrollTop = log.scrollHeight;
+  scroll.scrollTop = scroll.scrollHeight;
 }
 
 function addMessage(kind, text) {
   const el = document.createElement("div");
   el.className = "msg " + kind;
   el.textContent = text;
-  log.append(el);
+  // Insert before the placeholder so new messages sit above the bottom bar
+  log.insertBefore(el, placeholder.nextSibling);
   scrollDown();
   return el;
 }
 
-// Tidy simple markdown so the answer reads cleanly as plain text
 function plain(text) {
   return text
     .replace(/\*\*(.+?)\*\*/g, "$1")
@@ -194,7 +174,6 @@ function addSources(list) {
   title.textContent = "Sources to check";
 
   const ol = document.createElement("ol");
-
   for (const s of items) {
     const li = document.createElement("li");
     const a = document.createElement("a");
@@ -207,7 +186,7 @@ function addSources(list) {
   }
 
   box.append(title, ol);
-  log.append(box);
+  log.insertBefore(box, placeholder.nextSibling);
   scrollDown();
 }
 
@@ -217,7 +196,7 @@ function showTyping() {
   el.setAttribute("role", "status");
   el.setAttribute("aria-label", "BioSheild is thinking");
   for (let k = 0; k < 3; k++) el.append(document.createElement("span"));
-  log.append(el);
+  log.insertBefore(el, placeholder.nextSibling);
   scrollDown();
   return el;
 }
@@ -225,20 +204,22 @@ function showTyping() {
 function setBusy(on) {
   busy = on;
   send.disabled = on;
-  send.textContent = on ? "Thinking…" : "Send";
+}
+
+function hidePlaceholder() {
+  placeholder.hidden = true;
 }
 
 function autosize() {
   q.style.height = "auto";
-  q.style.height = Math.min(q.scrollHeight, 160) + "px";
-  count.textContent = q.value.length + " / " + MAX_CHARS;
+  q.style.height = Math.min(q.scrollHeight, 180) + "px";
 }
 
 async function ask(text) {
   if (busy) return;
 
+  hidePlaceholder();
   setBusy(true);
-  chips.hidden = true;
 
   addMessage("user", text);
   history.push({ role: "user", content: text });
@@ -282,7 +263,6 @@ async function ask(text) {
   } catch (error) {
     typing.remove();
 
-    // Drop the unanswered question so the next try starts cleanly
     if (history.length && history[history.length - 1].role === "user") {
       history.pop();
     }
@@ -305,13 +285,6 @@ async function ask(text) {
   }
 }
 
-function welcome() {
-  addMessage(
-    "bot",
-    "Hi! I can explain night-time light near mangroves, how the BioSheild app works, and what satellite data does and does not show. Ask me anything, or pick a suggestion below."
-  );
-}
-
 function renderChips() {
   chips.textContent = "";
   for (const text of SUGGESTIONS) {
@@ -322,7 +295,6 @@ function renderChips() {
     b.addEventListener("click", () => ask(text));
     chips.append(b);
   }
-  chips.hidden = false;
 }
 
 form.addEventListener("submit", e => {
@@ -346,18 +318,9 @@ q.addEventListener("keydown", e => {
 
 q.addEventListener("input", autosize);
 
-$("clear").addEventListener("click", () => {
-  if (busy) return;
-  history = [];
-  log.textContent = "";
-  welcome();
-  renderChips();
-  q.focus();
-});
-
-welcome();
 renderChips();
 autosize();
+q.focus();
 </script>
 </body>
 </html>
