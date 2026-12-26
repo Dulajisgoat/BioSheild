@@ -1109,6 +1109,17 @@ async function handleChat(request, env, origin) {
     }, 400, origin);
   }
 
+  // Questions about who built the chatbot get a fixed answer
+  const ownerQuestion = /who\s+(is|are)\s+(your|the)\s+(owner|creator|developer|maker)|who\s+(built|made|created|owns)\s+you|why\s+(did|was|were)\s+you\s+(built|made|created)|why\s+.*\b(build|built|made|created)\s+you\b/i;
+
+  if (ownerQuestion.test(latest.content)) {
+    return json({
+      success: true,
+      answer: "I was built by mapledevplz. You can see the developer's GitHub page here: https://github.com/Dulajisgoat\n\nI am the BioSheild assistant, an AI chatbot built to help a student mangrove monitoring project. I can explain night-time light near mangrove coasts, satellite readings, how the BioSheild app works, and how to check sources. I am an AI, so please check important answers against the sources.",
+      sources: []
+    }, 200, origin);
+  }
+
   let sources = [];
   let searchWarning = null;
 
