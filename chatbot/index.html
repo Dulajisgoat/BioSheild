@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#262926">
 <link rel="icon" type="image/png" sizes="64x64" href="/images/icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
-<title>BioSheild | Chat</title>
+<title>BioSheild</title>
 <meta name="description" content="Chat with the BioSheild assistant about night-time light near mangrove coasts.">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 try{var t=localStorage.getItem("biosheild-theme-v1");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";}catch(e){}
@@ -153,10 +154,158 @@ body.snow-grab,body.snow-grab *{cursor:grab}
 body.snow-hold,body.snow-hold *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Sign-in screen ---------- */
+
+:root{
+  --surface:#fff;--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;
+  --paper:color-mix(in srgb,var(--stone) 45%,#fff);
+  --line:color-mix(in srgb,var(--bark) 14%,transparent);
+  --alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 62%,transparent);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --stone:#181a18;--bark:#EAE7E1;--surface:#262926;--alert:#e39a8b;
+  --paper:#1f221f;color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0; color:var(--bark); font:16px/1.6 Figtree,system-ui,sans-serif;
+  min-height:100dvh; position:relative; overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+
+/* Full-screen background */
+.bg{ position:fixed; inset:0; z-index:0; background:var(--stone); }
+.bg img{ width:100%; height:100%; object-fit:cover; display:block; opacity:.55; }
+.bg::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, color-mix(in srgb,var(--stone) 35%,transparent), color-mix(in srgb,var(--stone) 70%,transparent));
+}
+
+/* Page content above the background */
+.page{ position:relative; z-index:1; min-height:100dvh; display:grid; place-items:center; padding:20px; }
+
+/* Centred box */
+.box{
+  background:var(--surface); border-radius:26px; padding:40px 30px 34px;
+  width:min(380px,100%); display:flex; flex-direction:column; align-items:center;
+  gap:18px; text-align:center; box-shadow:0 18px 40px -24px #26292699;
+}
+.box .logo{width:96px;height:96px;border-radius:24px;display:block}
+.box h1{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:2rem;margin:0;line-height:1.2}
+
+/* Pill buttons */
+.pill{
+  min-height:48px; padding:12px 28px; border-radius:999px;
+  border:1px solid var(--line); background:var(--bark); color:var(--stone);
+  font-weight:600; font-size:1rem; transition:background .2s,color .2s,border-color .2s;
+}
+.pill:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
+.pill:disabled{opacity:.5;cursor:not-allowed}
+.pill.ghost{background:var(--surface);color:var(--bark)}
+.pill.ghost:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
+
+/* Popup */
+.back{
+  position:fixed; inset:0; z-index:90; background:#26292699;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.back .bg{z-index:0}
+.modal{position:relative;z-index:1;
+  background:var(--surface); border-radius:22px; padding:26px 24px 24px;
+  width:min(400px,100%); box-shadow:0 30px 60px -20px #0009;
+  display:flex; flex-direction:column; gap:18px;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between}
+.modal-head h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.5rem;margin:0}
+.close{
+  width:36px;height:36px;border-radius:50%;border:0;background:transparent;
+  color:var(--bark);font-size:1.4rem;line-height:1;
+}
+.close:hover{background:var(--line)}
+
+#authForm{display:flex;flex-direction:column;gap:14px}
+#authForm .field{display:flex;flex-direction:column;gap:6px;text-align:left}
+#authForm .field label{font-size:.9rem;font-weight:600;color:var(--muted)}
+#authForm .field input{
+  width:100%; padding:12px 16px; border-radius:14px; border:1px solid var(--line);
+  background:var(--paper); color:var(--bark); font-size:1rem;
+}
+#authForm .field input:focus{outline:2px solid var(--sage);outline-offset:0;border-color:transparent}
+
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pills .pill{width:100%;padding:12px 16px}
+
+.error{
+  border:1px solid var(--alert); color:var(--alert); background:var(--surface);
+  border-radius:12px; padding:10px 14px; font-size:.95rem; text-align:left;
+}
+.notice{
+  border:1px solid var(--sage); color:var(--bark);
+  border-radius:12px; padding:10px 14px; font-size:.95rem; text-align:left;
+}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Sign-in gate: the chat stays hidden until the user is signed in */
+body:not(.authed) .app,
+body:not(.authed) #snow,
+body:not(.authed) .dlg-back { display:none!important; }
+body.authed #loginScreen { display:none; }
+
 </style>
 </head>
 
 <body>
+<div id="loginScreen">
+<div class="bg">
+  <img src="/images/background.png" alt="">
+</div>
+
+<main class="page">
+  <section class="box">
+    <img class="logo" src="/images/icon.png" alt="BioSheild logo">
+    <h1>BioSheild</h1>
+
+    <button type="button" class="pill" id="authOpenBtn">Login/Register</button>
+
+    <div class="back" id="authModal" hidden>
+<div class="bg"><img src="/images/background.png" alt=""></div>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal-head">
+          <h2 id="authModalTitle">Welcome</h2>
+          <button type="button" class="close" id="authCloseBtn" aria-label="Close">×</button>
+        </div>
+
+        <form id="authForm" novalidate>
+          <div class="field">
+            <label for="authUsername">Username</label>
+            <input id="authUsername" autocomplete="username" maxlength="20">
+          </div>
+
+          <div class="field">
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" autocomplete="current-password" maxlength="72">
+          </div>
+
+          <p class="error" id="authError" role="alert" hidden></p>
+          <p class="notice" id="authNotice" role="status" hidden></p>
+
+          <div class="pills">
+            <button type="button" class="pill" id="authLoginBtn">Login</button>
+            <button type="button" class="pill ghost" id="authRegisterBtn">Register</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </section>
+</main>
+</div>
 <div class="app">
 
   <aside class="side collapsed" id="side" aria-label="Chats">
@@ -1373,6 +1522,140 @@ setDock(isMobile() ? false : dockPref !== "closed", false);
 setTheme(document.documentElement.dataset.theme === "dark", false);
 autosize();
 q.focus();
+</script>
+<script>
+(function () {
+"use strict";
+
+// Shows the chat once the user is signed in
+function enterChat() {
+  document.body.classList.add("authed");
+}
+
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";   // the anon public key only, never the service-role key
+const SESSION_KEY = "biosheild-session-v1";
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const authModal = $("authModal");
+const authOpenBtn = $("authOpenBtn");
+const authCloseBtn = $("authCloseBtn");
+const authForm = $("authForm");
+const authUsername = $("authUsername");
+const authPassword = $("authPassword");
+const authError = $("authError");
+const authNotice = $("authNotice");
+const authLoginBtn = $("authLoginBtn");
+const authRegisterBtn = $("authRegisterBtn");
+
+const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+let authBusy = false;
+
+function showAuthError(message) {
+  authNotice.hidden = true;
+  authError.textContent = message;     // textContent only, never innerHTML
+  authError.hidden = false;
+}
+function showAuthNotice(message) {
+  authError.hidden = true;
+  authNotice.textContent = message;
+  authNotice.hidden = false;
+}
+function clearAuthMessages() {
+  authError.hidden = true;
+  authNotice.hidden = true;
+}
+
+function friendlyAuthError(raw, action) {
+  const msg = (raw || "").toLowerCase();
+  if (msg.includes("username taken")) return "That username is already taken.";
+  if (msg.includes("invalid username")) return "Username must be 3–20 letters, numbers or underscores.";
+  if (msg.includes("weak password")) return "Password must be at least 8 characters.";
+  if (msg.includes("wrong username or password")) return "Wrong username or password.";
+  return action === "register" ? "Could not create the account. Please try again." : "Could not log in. Please try again.";
+}
+
+function setAuthBusy(on) {
+  authBusy = on;
+  authLoginBtn.disabled = on;
+  authRegisterBtn.disabled = on;
+}
+
+function openAuthModal() {
+  authModal.hidden = false;
+  clearAuthMessages();
+  authUsername.focus();
+}
+function closeAuthModal() {
+  if (!authBusy) authModal.hidden = true;
+}
+
+authOpenBtn.addEventListener("click", openAuthModal);
+authCloseBtn.addEventListener("click", closeAuthModal);
+authModal.addEventListener("click", e => { if (e.target === authModal) closeAuthModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !authModal.hidden) closeAuthModal(); });
+
+function readAuthInputs() {
+  const username = authUsername.value.trim();
+  const password = authPassword.value;
+  if (!USERNAME_RE.test(username)) {
+    showAuthError("Username must be 3–20 letters, numbers or underscores.");
+    return null;
+  }
+  if (password.length < 8) {
+    showAuthError("Password must be at least 8 characters.");
+    return null;
+  }
+  return { username, password };
+}
+
+async function runAuth(action) {
+  if (authBusy) return;
+  const input = readAuthInputs();
+  if (!input) return;
+
+  clearAuthMessages();
+  setAuthBusy(true);
+
+  try {
+    if (action === "register") {
+      const { error } = await sb.rpc("register_user", {
+        p_username: input.username,
+        p_password: input.password
+      });
+      if (error) throw new Error(friendlyAuthError(error.message, "register"));
+      showAuthNotice("Account created. Logging you in…");
+    }
+
+    const { data: token, error } = await sb.rpc("login_user", {
+      p_username: input.username,
+      p_password: input.password
+    });
+    if (error) throw new Error(friendlyAuthError(error.message, "login"));
+
+    localStorage.setItem(SESSION_KEY, token);
+    enterChat();
+  } catch (err) {
+    showAuthError(err.message || "Something went wrong. Please try again.");
+  } finally {
+    setAuthBusy(false);
+  }
+}
+
+authLoginBtn.addEventListener("click", () => runAuth("login"));
+authRegisterBtn.addEventListener("click", () => runAuth("register"));
+authForm.addEventListener("submit", e => { e.preventDefault(); runAuth("login"); });
+
+// Already signed in? Skip straight to chat.
+(async () => {
+  const token = localStorage.getItem(SESSION_KEY);
+  if (!token) return;
+  const { data: username } = await sb.rpc("check_session", { p_token: token });
+  if (username) enterChat();
+})();
+})();
 </script>
 </body>
 </html>
