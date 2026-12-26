@@ -51,7 +51,7 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 /* Pushes a short chat down to the input bar, but shrinks to nothing when the chat is long, so the top messages stay reachable */
 #log::before{content:"";flex:1 1 auto;min-height:0}
 
-.item{display:flex;flex-direction:column;gap:8px;width:100%;content-visibility:auto;contain-intrinsic-size:auto 120px}
+.item{display:flex;flex-direction:column;gap:8px;width:100%}
 .item.user{align-items:flex-end}
 .item.bot{align-items:flex-start}
 .bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -348,6 +348,11 @@ function scrollDown() {
   scroll.scrollTop = scroll.scrollHeight;
 }
 
+// True when the reader is at, or close to, the newest message
+function nearBottom() {
+  return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
+}
+
 function renderChat() {
   log.textContent = "";
   log.append(placeholder);
@@ -408,9 +413,11 @@ function buildItem(item) {
 function addItem(chat, item) {
   chat.items.push(item);
   if (chat === current) {
+    // Your own message always scrolls into view. A reply only scrolls if you were already at the bottom.
+    const follow = item.kind === "user" || nearBottom();
     placeholder.hidden = true;
     log.append(buildItem(item));
-    scrollDown();
+    if (follow) scrollDown();
   }
   save();
 }
@@ -428,8 +435,9 @@ function showThinking() {
     el.textContent = THINK_STEPS[step];
   }, 1800);
 
+  const follow = nearBottom();
   log.append(el);
-  scrollDown();
+  if (follow) scrollDown();
   return el;
 }
 
