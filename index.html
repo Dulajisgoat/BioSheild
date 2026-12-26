@@ -192,27 +192,64 @@ section:nth-of-type(even) .step{background:var(--stone)}
   .step{padding:12px 16px}
   .step p{font-size:.88rem}
 }
-/* ---------- Chatbot section (Student Prototype) ---------- */
-.bot-copy p,.bot-side p{font-size:clamp(.9rem,1.8vh,1rem);line-height:1.55;margin-bottom:12px;max-width:58ch}
-.bot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,56px);align-items:center}
-.proto-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--sage);color:var(--sage);border-radius:999px;padding:5px 13px;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
-.proto-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sage);animation:bot-pulse 2.2s ease-in-out infinite}
-@keyframes bot-pulse{0%,100%{opacity:.3}50%{opacity:1}}
-.bot-h{font-size:clamp(1.05rem,2.2vh,1.25rem);margin:clamp(12px,2.2vh,20px) 0 10px}
-.bot-qs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
-.bot-qs button{font-size:.83rem;min-height:36px;padding:7px 13px;background:#fff;color:var(--bark);border:1px solid var(--line)}
-.bot-qs button:hover:not(:disabled){background:var(--sage);color:#fff}
-.bot-qs button[aria-pressed="true"]{background:var(--bark);color:var(--stone);border-color:var(--bark)}
-.bot-answer{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:14px;padding:14px 16px;min-height:132px;font-size:.9rem;line-height:1.55}
-.bot-answer.swap{animation:bot-in .4s ease both}
-@keyframes bot-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.bot-list{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
-.bot-list li{margin:0;padding-left:20px;position:relative;font-size:.9rem;line-height:1.5}
-.bot-list li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--sage)}
-.bot-list li b{font-weight:600}
-.reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
-.reveal.in{opacity:1;transform:none}
-@media(max-width:800px){.bot-grid{grid-template-columns:1fr}}
+
+
+
+/* Chatbot for BioSheild: fits one screen, two columns */
+#chatbot{min-height:100vh;min-height:100svh;display:flex;align-items:center}
+#chatbot .w{width:100%}
+#chatbot h2{margin-bottom:clamp(10px,2vh,18px)}
+#chatbot>.w>p{margin-bottom:clamp(18px,3vh,30px)}
+.chatbot-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-bottom:clamp(18px,3vh,30px)}
+.chatbot-col h3{margin-bottom:10px}
+.chatbot-col p{font-size:clamp(.92rem,1.9vh,1.05rem);line-height:1.6;margin-bottom:0}
+.chatbot-col ul{margin:0;padding-left:22px}
+.chatbot-col li{margin-bottom:10px;font-size:clamp(.92rem,1.9vh,1.05rem);line-height:1.5}
+@media(max-width:800px){
+  #chatbot{min-height:0}
+  .chatbot-grid{grid-template-columns:1fr;gap:20px}
+}
+
+/* Benefits mini card-deck (same pattern as the agencies deck, scaled down) */
+.cb-deck{
+  --sh:clamp(160px,22vh,210px);--ch:calc(var(--sh)*.82);--cw:calc(var(--ch)*.82);
+  --deck-x:26%;--deck-top:calc(50% - var(--ch)/2);--read-x:46%;--read-w:54%;
+  --back:repeating-linear-gradient(45deg,#ffffff0d 0 2px,transparent 2px 11px) var(--bark);
+  position:relative;height:var(--sh)
+}
+.cb-card{
+  position:absolute;left:calc(var(--deck-x) - var(--cw)/2);top:var(--deck-top);
+  width:var(--cw);height:var(--ch);z-index:var(--z,1);perspective:1200px;
+  transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg));
+  transition:left .6s cubic-bezier(.22,.8,.24,1),top .6s cubic-bezier(.22,.8,.24,1),width .6s cubic-bezier(.22,.8,.24,1),height .6s cubic-bezier(.22,.8,.24,1),transform .45s cubic-bezier(.22,.8,.24,1)
+}
+.cb-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1)}
+.cb-card.picked .cb-inner{transform:rotateY(180deg)}
+.cb-card.picked{left:var(--read-x);top:0;width:var(--read-w);height:100%;z-index:60;transform:none}
+.cb-back,.cb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px}
+button.cb-back{width:100%;height:100%;min-height:0;margin:0;padding:0;border:1px solid #eae7e133;background:var(--back);box-shadow:0 12px 22px -14px #000c}
+button.cb-back:hover:not(:disabled){background:var(--back);transform:none;border-color:var(--sage)}
+.cb-back::before{content:"";position:absolute;inset:8px;border:1px solid #eae7e133;border-radius:9px}
+.cb-face{transform:rotateY(180deg);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);box-shadow:0 20px 40px -24px #0007;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.cb-no{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);font-weight:600;margin:0 0 6px}
+.cb-text{font-size:.9rem;line-height:1.5;margin:0}
+.cb-hint{position:absolute;left:var(--read-x);right:0;top:50%;transform:translateY(-50%);padding-left:16px;transition:opacity .35s,visibility .35s}
+.cb-hint.is-off{opacity:0;visibility:hidden}
+.cb-hint p{font-size:.88rem;color:var(--muted);margin:0;max-width:none}
+.cb-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px}
+button.cb-arrow{flex:0 0 auto;width:38px;height:38px;min-height:0;padding:0;margin:0;border-radius:50%}
+button.cb-arrow svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.cb-count{min-width:8ch;text-align:center;font-size:.82rem;font-weight:600;color:var(--bark);max-width:none;margin:0}
+@media(max-width:800px){
+  .cb-deck{--deck-x:50%;--deck-top:1%;--read-x:0%;--read-w:100%}
+  .cb-hint{left:0;right:0;top:auto;bottom:2px;transform:none;padding:0;text-align:center}
+}
+
+/* Arrows under the agencies deck */
+.deck-nav{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,28px);margin-top:clamp(12px,2.4vh,22px)}
+button.deck-arrow{flex:0 0 auto;width:52px;height:52px;min-height:0;padding:0;margin:0;border-radius:50%}
+button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.deck-count{min-width:9ch;text-align:center;font-size:.95rem;font-weight:600;letter-spacing:.04em;margin:0;max-width:none;color:var(--bark)}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
@@ -228,7 +265,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <a href="#try">Demo</a>
 <a href="#sources">Sources</a>
 <a href="#faq">FAQ</a>
-<a href="/chatbot">Chatbot</a>
+<a href="#chatbot">Chatbot</a>
 <a class="pill" href="/app">Open app</a>
 </nav>
 
@@ -324,6 +361,16 @@ section:nth-of-type(even) .step{background:var(--stone)}
 </div>
 
 </div>
+
+<div class="deck-nav" role="group" aria-label="Browse the cards">
+<button type="button" class="deck-arrow" id="deck-prev" aria-label="Previous card">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<p class="deck-count" id="deck-count" role="status" aria-live="polite">5 cards</p>
+<button type="button" class="deck-arrow" id="deck-next" aria-label="Next card">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</div>
 </div>
 </section>
 
@@ -360,39 +407,126 @@ section:nth-of-type(even) .step{background:var(--stone)}
 </div>
 </section>
 
-<!-- Screen: chatbot (Student Prototype) -->
+<!-- Screen: Chatbot for BioSheild -->
 <section id="chatbot">
-<div class="w bot-grid">
-<div class="bot-copy">
-<span class="proto-tag">Student Prototype</span>
-<h2>Ask BioSheild</h2>
-<p>A chatbot for questions about night-time light near mangrove coasts, satellite readings and the app. Every answer lists the web sources it used, so you can open and check them.</p>
-<p class="bot-h">Try a question</p>
-<div class="bot-qs" role="group" aria-label="Example questions">
-<button type="button" data-q="0" aria-pressed="false">What is artificial light at night?</button>
-<button type="button" data-q="1" aria-pressed="false">What does NASA FIRMS detect?</button>
-<button type="button" data-q="2" aria-pressed="false">How do I prepare a CSV?</button>
+<div class="w">
+<h2>Chatbot for BioSheild</h2>
+<p>A chatbot that answers questions about night-time light near mangrove coasts, satellite readings and how the app works. Every answer lists the web sources it used, so you can check them before you rely on a figure.</p>
+
+<div class="chatbot-grid">
+<div class="chatbot-col">
+<h3>Why is it built?</h3>
+<div class="cb-deck" id="whyDeck">
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">1 of 3</p>
+<p class="cb-text">Reading satellite data and research pages takes time.</p>
 </div>
-<div class="bot-answer" id="bot-answer" aria-live="polite">Pick a question to see an example answer.</div>
+</div>
 </div>
 
-<div class="bot-side">
-<h3 class="bot-h">How the AI works</h3>
-<ol class="bot-list">
-<li><b>You ask</b> a question in plain words.</li>
-<li><b>Web search</b> (Tavily) finds public pages on the topic.</li>
-<li><b>Groq AI</b> writes a clear answer from those pages and lists the sources.</li>
-</ol>
-<h3 class="bot-h">Benefits</h3>
-<ul class="bot-list">
-<li>Explains light pollution and satellite data in plain English.</li>
-<li>Gives step-by-step help with the app.</li>
-<li>Shows sources you can open and check.</li>
-<li>Saves your chats in your own browser.</li>
-</ul>
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">2 of 3</p>
+<p class="cb-text">This is a student project without a research team behind it.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">3 of 3</p>
+<p class="cb-text">The chatbot gives a quick, plain-English starting point, with sources attached so nothing is taken on trust.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-hint" id="whyHint">
+<p>Pick a card to see why it was built.</p>
+</div>
+
+</div>
+<div class="cb-nav" role="group" aria-label="Browse why it was built">
+<button type="button" class="cb-arrow" id="whyPrev" aria-label="Previous reason">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<p class="cb-count" id="whyCount" role="status" aria-live="polite">3 reasons</p>
+<button type="button" class="cb-arrow" id="whyNext" aria-label="Next reason">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</div>
+</div>
+
+<div class="chatbot-col">
+<h3>Benefits</h3>
+<div class="cb-deck" id="cbDeck">
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">1 of 4</p>
+<p class="cb-text">Explains light pollution and satellite data in plain English.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">2 of 4</p>
+<p class="cb-text">Gives step-by-step help with the app, such as preparing a CSV.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">3 of 4</p>
+<p class="cb-text">Lists the web sources behind each answer, so you can check them.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">4 of 4</p>
+<p class="cb-text">Saves your chats in your own browser, with nothing sent to an agency.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-hint" id="cbHint">
+<p>Pick a card to see a benefit.</p>
+</div>
+
+</div>
+<div class="cb-nav" role="group" aria-label="Browse the benefits">
+<button type="button" class="cb-arrow" id="cbPrev" aria-label="Previous benefit">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<p class="cb-count" id="cbCount" role="status" aria-live="polite">4 benefits</p>
+<button type="button" class="cb-arrow" id="cbNext" aria-label="Next benefit">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</div>
+</div>
+</div>
+
 <a class="app-pill" href="/chatbot">Open the chatbot</a>
 <p class="note">Student prototype. The chatbot can be wrong, so check the sources before you use any figure.</p>
-</div>
 </div>
 </section>
 
@@ -743,9 +877,18 @@ draw();
 (() => {
   const stage = $("deck");
   const hint = $("deck-hint");
+  const prevBtn = $("deck-prev");
+  const nextBtn = $("deck-next");
+  const count = $("deck-count");
   const cards = [...stage.querySelectorAll(".card")];
   let picked = null;
   let busy = false;
+
+  function updateCount() {
+    count.textContent = picked
+      ? `Card ${cards.indexOf(picked) + 1} of ${cards.length}`
+      : `${cards.length} cards`;
+  }
 
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -798,6 +941,7 @@ draw();
     showFace(card, true);
     hint.classList.add("is-off");
     hint.inert = true;
+    updateCount();
     setTimeout(() => card.querySelector("h3").focus({ preventScroll: true }), 350);
   }
 
@@ -805,6 +949,16 @@ draw();
     card.classList.remove("picked");
     showFace(card, false);
     if (picked === card) picked = null;
+    updateCount();
+  }
+
+  // Step to the previous or next card. With no card open, next opens the
+  // first card and previous opens the last.
+  function go(step) {
+    if (busy) return;
+    const total = cards.length;
+    const from = picked ? cards.indexOf(picked) : (step > 0 ? -1 : total);
+    pick(cards[(from + step + total) % total]);
   }
 
   function putBack(card) {
@@ -824,12 +978,15 @@ draw();
   });
 
   $("shuffle").addEventListener("click", shuffle);
+  prevBtn.addEventListener("click", () => go(-1));
+  nextBtn.addEventListener("click", () => go(1));
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && picked) putBack(picked);
   });
 
   deal();
+  updateCount();
 
   // Shuffle once when the deck first scrolls into view
   new IntersectionObserver((entries, obs) => {
@@ -1092,41 +1249,88 @@ $("check-btn").addEventListener("click",async () => {
   }
 });
 
-// Chatbot section: example answers and gentle reveal on scroll
-(() => {
-  const examples = [
-    "Artificial light at night is light from streets, buildings and boats that shines in the dark. Satellites can measure how bright a coast is at night, so a sudden rise can show where to look first.\n\nBrightness alone does not show what the light is. Check the colour on the ground before you act.",
-    "NASA FIRMS detects fire and heat hotspots from satellites.\n\nIt does not measure light pollution. A hotspot is a reason to check the area, not proof of damage.",
-    "Use three columns: site, before and now. Add lat and lon if you have them.\n\nKeep the file under 2 MB, then upload it in the app. Each site is flagged if it is at least 30% brighter and reads at least 1 nW/cm²/sr. This is a student starting rule."
-  ];
+// Mini card decks (Benefits, Why is it built): pick a card or use the arrows
+function initMiniDeck(deckId, hintId, prevId, nextId, countId, noun) {
+  const stage = document.getElementById(deckId);
+  if (!stage) return;
+  const hint = document.getElementById(hintId);
+  const prevBtn = document.getElementById(prevId);
+  const nextBtn = document.getElementById(nextId);
+  const count = document.getElementById(countId);
+  const cards = [...stage.querySelectorAll(".cb-card")];
+  let picked = null;
+  let busy = false;
 
-  const answer = document.getElementById("bot-answer");
-  const buttons = [...document.querySelectorAll(".bot-qs button")];
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  buttons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.q);
-      buttons.forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
-      answer.textContent = examples[idx];
-      answer.classList.remove("swap");
-      void answer.offsetWidth;
-      answer.classList.add("swap");
+  function updateCount() {
+    count.textContent = picked
+      ? `${noun} ${cards.indexOf(picked) + 1} of ${cards.length}`
+      : `${cards.length} ${noun.toLowerCase()}s`;
+  }
+
+  function deal() {
+    const order = cards.map((_, k) => k);
+    for (let k = order.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [order[k], order[j]] = [order[j], order[k]];
+    }
+    order.forEach((idx, pos) => {
+      const c = cards[idx];
+      c.style.setProperty("--z", pos + 1);
+      c.style.setProperty("--tx", rand(-8, 8).toFixed(1) + "px");
+      c.style.setProperty("--ty", rand(-6, 6).toFixed(1) + "px");
+      c.style.setProperty("--rot", rand(-6, 6).toFixed(1) + "deg");
     });
+  }
+
+  function showFace(card, on) {
+    const face = card.querySelector(".cb-face");
+    face.inert = !on;
+    if (on) face.removeAttribute("aria-hidden");
+    else face.setAttribute("aria-hidden", "true");
+    card.querySelector(".cb-back").inert = on;
+  }
+
+  function pick(card) {
+    if (busy) return;
+    if (picked && picked !== card) release(picked);
+    picked = card;
+    card.classList.add("picked");
+    showFace(card, true);
+    hint.classList.add("is-off");
+    hint.inert = true;
+    updateCount();
+  }
+
+  function release(card) {
+    card.classList.remove("picked");
+    showFace(card, false);
+    if (picked === card) picked = null;
+    updateCount();
+  }
+
+  function go(step) {
+    if (busy) return;
+    const total = cards.length;
+    const from = picked ? cards.indexOf(picked) : (step > 0 ? -1 : total);
+    pick(cards[(from + step + total) % total]);
+  }
+
+  cards.forEach(card => {
+    card.querySelector(".cb-back").addEventListener("click", () => pick(card));
   });
 
-  // Gentle reveal as each part of the section comes into view
-  const items = document.querySelectorAll("#chatbot .bot-copy > *, #chatbot .bot-side > *");
-  items.forEach(el => el.classList.add("reveal"));
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) {
-        en.target.classList.add("in");
-        io.unobserve(en.target);
-      }
-    });
-  }, { threshold: 0.2 });
-  items.forEach(el => io.observe(el));
-})();
+  prevBtn.addEventListener("click", () => go(-1));
+  nextBtn.addEventListener("click", () => go(1));
+
+  deal();
+  updateCount();
+}
+
+initMiniDeck("cbDeck", "cbHint", "cbPrev", "cbNext", "cbCount", "Benefit");
+initMiniDeck("whyDeck", "whyHint", "whyPrev", "whyNext", "whyCount", "Reason");
+
 </script>
 
 </body>
