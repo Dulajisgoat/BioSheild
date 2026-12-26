@@ -261,28 +261,38 @@ body.authed #loginScreen { display:none; }
 /* ---------- Account: profile icon, menu, settings ---------- */
 .avatar{width:36px;height:36px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
 .avatar:hover,.avatar[aria-expanded="true"]{background:var(--sage);color:#fff}
-/* Profile box: "Quality of life" */
-.qol-panel{position:fixed;z-index:70;width:280px;max-width:calc(100vw - 16px);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -16px #000a;padding:16px}
-.qol-head{padding-bottom:12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-.qol-title{font-family:Marcellus,Georgia,serif;font-size:1.15rem;margin:0;line-height:1.3}
-.qol-head .pm-name{font-size:.85rem;color:var(--muted);margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qol-list{display:flex;flex-direction:column;gap:2px}
+/* Profile modal: a big centred box with profile info and a Quality of life dropdown */
+.profile-modal{display:flex;flex-direction:column;gap:18px}
+.profile-info{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px}
+.profile-info .avatar{width:64px;height:64px;font-size:1.5rem}
+.profile-username{font-family:Marcellus,Georgia,serif;font-size:1.2rem;margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Quality of life: a labelled dropdown section */
+.qol-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 4px;border:0;background:transparent;font:600 1rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.qol-chevron{position:relative;display:block;width:10px;height:10px;flex:0 0 10px}
+.qol-chevron::before{content:"";position:absolute;left:1px;top:-1px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s ease}
+.qol-toggle[aria-expanded="true"] .qol-chevron::before{transform:rotate(225deg);top:2px}
+
+/* The dropdown itself animates open/closed with a CSS grid-rows transition */
+.qol-collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.qol-collapse.open{grid-template-rows:1fr}
+.qol-collapse>div{overflow:hidden;min-height:0}
+.qol-body{display:flex;flex-direction:column;gap:2px;padding-top:6px}
 .qol-row{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;font-weight:600;font-size:.95rem}
 .switch{position:relative;width:42px;height:24px;flex:0 0 42px;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:0;transition:background .2s,border-color .2s}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--bark);transition:transform .2s,background .2s}
 .switch[aria-checked="true"]{background:var(--sage);border-color:var(--sage)}
 .switch[aria-checked="true"]::after{transform:translateX(18px);background:#fff}
-.qol-foot{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+
+.profile-foot{display:flex;flex-direction:column;gap:4px}
 .qol-action{width:100%;text-align:left;border:0;background:transparent;padding:10px 8px;border-radius:10px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark)}
 .qol-action:hover,.qol-action:focus-visible{background:var(--line);outline:none}
 .qol-action.danger-text{color:#b3261e}
 .qol-action.danger-text:hover,.qol-action.danger-text:focus-visible{background:#b3261e14}
 
-/* New chat icon: a rounded square with a plus, drawn with CSS only */
-.compose{position:relative;display:block;width:18px;height:18px;flex:0 0 18px;border:1.7px solid currentColor;border-radius:6px;box-sizing:border-box}
-.compose::before,.compose::after{content:"";position:absolute;background:currentColor;border-radius:1px}
-.compose::before{left:50%;top:4px;bottom:4px;width:1.6px;transform:translateX(-50%)}
-.compose::after{top:50%;left:4px;right:4px;height:1.6px;transform:translateY(-50%)}
+/* New chat icon: a compose mark, drawn with CSS */
+.compose{position:relative;display:block;width:17px;height:17px;flex:0 0 17px;border:1.8px solid currentColor;border-radius:5px;box-sizing:border-box}
+.compose::after{content:"";position:absolute;left:8px;top:3px;width:10px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
 /* Profile picture */
 </style>
 </head>
@@ -388,25 +398,42 @@ body.authed #loginScreen { display:none; }
 
 <canvas id="snow" aria-hidden="true"></canvas>
 
-<div class="qol-panel" id="profileMenu" role="dialog" aria-labelledby="qolTitle" hidden>
-  <div class="qol-head">
-    <p class="qol-title" id="qolTitle">Quality of life</p>
-    <p class="pm-name" id="profileName"></p>
-  </div>
-  <div class="qol-list">
-    <div class="qol-row">
-      <span>Dark mode</span>
-      <button type="button" class="switch" id="qolDark" role="switch" aria-checked="false" aria-label="Dark mode"></button>
+<div class="back" id="profileModal" hidden>
+  <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-head">
+      <h2 id="profileModalTitle">Profile</h2>
+      <button type="button" class="close" id="profileCloseBtn" aria-label="Close">×</button>
     </div>
-    <div class="qol-row">
-      <span>Snow</span>
-      <button type="button" class="switch" id="qolSnow" role="switch" aria-checked="true" aria-label="Snow"></button>
+
+    <div class="profile-info">
+      <div class="avatar" id="profileBigAvatar" aria-hidden="true">?</div>
+      <p class="profile-username" id="profileName"></p>
     </div>
-  </div>
-  <div class="qol-foot">
-    <button type="button" class="qol-action" id="logoutBtn">Log out</button>
-    <button type="button" class="qol-action danger-text" id="settingsClear">Delete all chats</button>
-  </div>
+
+    <div>
+      <button type="button" class="qol-toggle" id="qolToggle" aria-expanded="false" aria-controls="qolBody">
+        <span>Quality of life</span>
+        <span class="qol-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="qol-collapse" id="qolCollapse"><div>
+        <div class="qol-body" id="qolBody">
+          <div class="qol-row">
+            <span>Dark mode</span>
+            <button type="button" class="switch" id="qolDark" role="switch" aria-checked="false" aria-label="Dark mode"></button>
+          </div>
+          <div class="qol-row">
+            <span>Snow</span>
+            <button type="button" class="switch" id="qolSnow" role="switch" aria-checked="true" aria-label="Snow"></button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="profile-foot">
+      <button type="button" class="qol-action" id="logoutBtn">Log out</button>
+      <button type="button" class="qol-action danger-text" id="settingsClear">Delete all chats</button>
+    </div>
+  </section>
 </div>
 
 <div class="dlg-back" id="dlg" hidden>
@@ -1568,8 +1595,12 @@ renderChips();
 /* ---------- Accounts: each account has its own saved chats ---------- */
 
 const profileBtn = $("profileBtn");
-const profileMenu = $("profileMenu");
+const profileModal = $("profileModal");
+const profileCloseBtn = $("profileCloseBtn");
 const profileName = $("profileName");
+const profileBigAvatar = $("profileBigAvatar");
+const qolToggle = $("qolToggle");
+const qolCollapse = $("qolCollapse");
 const qolDark = $("qolDark");
 const qolSnow = $("qolSnow");
 const settingsClear = $("settingsClear");
@@ -1587,7 +1618,9 @@ function startChat(username) {
   save();
   autosize();
   q.focus();
-  profileBtn.textContent = username.charAt(0).toUpperCase();
+  const letter = username.charAt(0).toUpperCase();
+  profileBtn.textContent = letter;
+  profileBigAvatar.textContent = letter;
   profileName.textContent = username;
 }
 
@@ -1602,25 +1635,31 @@ function endChat() {
   closeProfile();
 }
 
+function openProfile() {
+  profileModal.hidden = false;
+  syncQol();
+  profileCloseBtn.focus();
+}
+
 function closeProfile() {
-  profileMenu.hidden = true;
+  if (profileModal.hidden) return;
+  profileModal.hidden = true;
   profileBtn.setAttribute("aria-expanded", "false");
 }
 
-profileBtn.addEventListener("click", e => {
-  e.stopPropagation();
+profileBtn.addEventListener("click", () => {
   closeMenu();
-  const open = profileMenu.hidden;
-  profileMenu.hidden = !open;
-  profileBtn.setAttribute("aria-expanded", String(open));
-  if (open) {
-    const r = profileBtn.getBoundingClientRect();
-    profileMenu.style.top = (r.bottom + 6) + "px";
-    profileMenu.style.left = "auto";
-    profileMenu.style.right = Math.max(8, window.innerWidth - r.right) + "px";
-    syncQol();
-    qolDark.focus();
-  }
+  profileBtn.setAttribute("aria-expanded", "true");
+  openProfile();
+});
+profileCloseBtn.addEventListener("click", closeProfile);
+profileModal.addEventListener("click", e => { if (e.target === profileModal) closeProfile(); });
+
+// Quality of life: a dropdown section that opens and closes with a CSS animation
+qolToggle.addEventListener("click", () => {
+  const open = qolToggle.getAttribute("aria-expanded") !== "true";
+  qolToggle.setAttribute("aria-expanded", String(open));
+  qolCollapse.classList.toggle("open", open);
 });
 
 // Keeps the switches in step with the real dark mode and snow settings
@@ -1644,13 +1683,9 @@ settingsClear.addEventListener("click", () => {
   closeProfile();
 });
 
-document.addEventListener("click", e => {
-  if (!profileMenu.hidden && !profileMenu.contains(e.target) && e.target !== profileBtn) closeProfile();
-});
-
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (!profileMenu.hidden) closeProfile();
+  if (!profileModal.hidden) closeProfile();
 });
 </script>
 <script>
