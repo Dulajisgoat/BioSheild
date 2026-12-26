@@ -1148,6 +1148,63 @@ async function handleChat(request, env, origin) {
 }
 
 /* ==========================================
+   11B. CHAT TITLES (/api/title)
+   Groq names a chat from its first message.
+========================================== */
+
+async function handleTitle(request, env, origin) {
+  let body;
+
+  try {
+    body = await readJson(request);
+  } catch {
+    return json({
+      error: "Invalid JSON request."
+    }, 400, origin);
+  }
+
+  const message =
+    typeof body?.message === "string"
+      ? body.message.trim().slice(0, 500)
+      : "";
+
+  if (!message) {
+    return json({
+      error: "Provide a message to title."
+    }, 400, origin);
+  }
+
+  try {
+    const raw = await callGroqChat(env, [
+      {
+        role: "system",
+        content: "You name chat conversations. Write a short title of 2 to 5 words that describes the user's message. Reply with the title only: no quotes, no full stop at the end, no emojis."
+      },
+      { role: "user", content: message }
+    ]);
+
+    const title = raw
+      .split("\n")[0]
+      .replace(/^["'“”‘’*#\s]+|["'“”‘’*.!?\s]+$/g, "")
+      .slice(0, 60);
+
+    if (!title) {
+      throw new Error("Groq returned an empty title.");
+    }
+
+    return json({
+      success: true,
+      title
+    }, 200, origin);
+
+  } catch (error) {
+    return json({
+      error: error.message || "Could not create a title."
+    }, 502, origin);
+  }
+}
+
+/* ==========================================
    12. MAIN WORKER ROUTER
 ========================================== */
 
@@ -1196,7 +1253,8 @@ export default {
           "POST /api/sources",
           "POST /api/report",
           "POST /api/threat-scan",
-          "POST /api/chat"
+          "POST /api/chat",
+          "POST /api/title"
         ]
       }, 200, origin);
     }
@@ -1221,6 +1279,10 @@ export default {
 
     if (url.pathname === "/api/chat") {
       return handleChat(request, env, origin);
+    }
+
+    if (url.pathname === "/api/title") {
+      return handleTitle(request, env, origin);
     }
 
     return json({
