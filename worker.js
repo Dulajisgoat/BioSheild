@@ -1,6 +1,7 @@
 const MODEL = "openai/gpt-oss-20b";
 
 const ALLOWED_ORIGINS = [
+  "https://biosheild.pages.dev",
   "https://biosheild-chatbot.pages.dev"
 ];
 
@@ -1058,7 +1059,10 @@ ${source.snippet || "No snippet available."}`).join("\n\n")
   return `You are the BioSheild assistant for a student mangrove monitoring project. Help people understand night-time artificial light near mangrove coasts, satellite night-light readings, NASA FIRMS fire data, how the BioSheild app works, and how to check sources.
 
 RULES
-- Be accurate, cautious and clear. Keep answers short and easy for a school project.
+- Answer clearly and directly. Start with a one or two sentence answer, then give the detail.
+- When the user asks how to do something or about a process, give numbered steps (1., 2., 3.). One action per step, short and specific.
+- Use short paragraphs and simple words. Avoid long walls of text.
+- For greetings or small talk, reply warmly in one or two sentences, then offer help. Do not cite sources for small talk.
 - Use the web sources below when they help. Cite them as [1], [2] and so on, matching their numbers. Only cite sources you actually used.
 - If the sources do not answer the question, say so. Do not guess.
 - Never invent measurements, sources, citations, study results or links.
@@ -1108,14 +1112,19 @@ async function handleChat(request, env, origin) {
   let sources = [];
   let searchWarning = null;
 
-  try {
-    sources = await tavilySearch(
-      env,
-      `${latest.content} mangroves coastal artificial light`,
-      5
-    );
-  } catch (error) {
-    searchWarning = `Web search unavailable: ${error.message}`;
+  // Greetings and small talk do not need a web search
+  const smallTalk = /^\s*(hi+|hello|hey|yo|good (morning|afternoon|evening)|thanks?|thank you|ok(ay)?|bye)[\s!.?]*$/i;
+
+  if (!smallTalk.test(latest.content)) {
+    try {
+      sources = await tavilySearch(
+        env,
+        `${latest.content} mangroves coastal artificial light`,
+        5
+      );
+    } catch (error) {
+      searchWarning = `Web search unavailable: ${error.message}`;
+    }
   }
 
   try {
