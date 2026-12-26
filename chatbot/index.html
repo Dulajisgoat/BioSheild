@@ -100,6 +100,32 @@ textarea::placeholder{color:var(--muted)}
   .bubble-user{max-width:92%}
   .placeholder h2{font-size:1.6rem}
 }
+/* Chat rows with a three-dot options button */
+.hist-row{display:flex;align-items:center;border-radius:10px;padding-right:4px}
+.hist-row:hover{background:#eae7e116}
+.hist-row.active{background:#eae7e122}
+.hist-row .hist-item{flex:1 1 auto;min-width:0;background:transparent}
+.hist-row .hist-item:hover{background:transparent}
+.dots{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--stone);display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s}
+.dots:hover,.dots[aria-expanded="true"]{background:#eae7e11f}
+.hist-row:hover .dots,.hist-row.active .dots,.dots[aria-expanded="true"]{opacity:1}
+@media(hover:none){.dots{opacity:1}}
+
+/* Options menu: fixed, so the sidebar never cuts it off */
+.menu{position:fixed;z-index:70;min-width:170px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px #000a;padding:6px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:#b3261e;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:#b3261e14;outline:none}
+
+/* Delete warning */
+.dlg-back{position:fixed;inset:0;z-index:80;background:#26292699;display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{background:#fff;border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 30px 60px -20px #0009}
+.dlg h3{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.4rem;margin:0 0 8px;color:var(--bark)}
+.dlg p{color:var(--muted);margin:0 0 20px;line-height:1.5}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.dlg button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;min-height:42px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--bark);cursor:pointer}
+.dlg .danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.dlg .danger:hover{background:#8f1d17;border-color:#8f1d17}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -147,6 +173,17 @@ textarea::placeholder{color:var(--muted)}
         </button>
       </form>
       <p class="foot">AI answers can be wrong. Check the sources before you use any figure.</p>
+    </div>
+  </div>
+</div>
+
+<div class="dlg-back" id="dlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">Delete this chat?</h3>
+    <p>The data in this chat will be lost forever. This cannot be undone.</p>
+    <div class="row">
+      <button type="button" id="dlgCancel">Cancel</button>
+      <button type="button" class="danger" id="dlgDelete">Delete chat</button>
     </div>
   </div>
 </div>
@@ -294,17 +331,138 @@ function openChat(id) {
 }
 
 function renderHistory() {
+  closeMenu();
   historyList.textContent = "";
   for (const c of chats) {
+    const row = document.createElement("div");
+    row.className = "hist-row" + (c === current ? " active" : "");
+
     const b = document.createElement("button");
     b.type = "button";
     b.className = "hist-item";
     b.textContent = c.title;
     b.setAttribute("aria-current", c === current ? "true" : "false");
     b.addEventListener("click", () => openChat(c.id));
-    historyList.append(b);
+
+    const dots = document.createElement("button");
+    dots.type = "button";
+    dots.className = "dots";
+    dots.setAttribute("aria-label", "Options for " + c.title);
+    dots.setAttribute("aria-haspopup", "menu");
+    dots.setAttribute("aria-expanded", "false");
+    dots.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+    dots.addEventListener("click", e => {
+      e.stopPropagation();
+      if (busy) return;
+      if (menuChat === c && !menu.hidden) closeMenu();
+      else openMenu(dots, c);
+    });
+
+    row.append(b, dots);
+    historyList.append(row);
   }
 }
+
+/* ---------- Chat options: three dots and delete ---------- */
+
+const menu = document.createElement("div");
+menu.className = "menu";
+menu.hidden = true;
+menu.setAttribute("role", "menu");
+
+const menuDelete = document.createElement("button");
+menuDelete.type = "button";
+menuDelete.setAttribute("role", "menuitem");
+menuDelete.textContent = "Delete chat";
+menu.append(menuDelete);
+document.body.append(menu);
+
+const dlg = $("dlg");
+const dlgCancel = $("dlgCancel");
+const dlgDelete = $("dlgDelete");
+
+let menuChat = null;
+let menuAnchor = null;
+let pendingDelete = null;
+
+function closeMenu() {
+  menu.hidden = true;
+  menuChat = null;
+  if (menuAnchor) menuAnchor.setAttribute("aria-expanded", "false");
+  menuAnchor = null;
+}
+
+function openMenu(anchor, chat) {
+  closeMenu();
+  const r = anchor.getBoundingClientRect();
+  menu.style.top = (r.bottom + 6) + "px";
+  menu.style.left = Math.max(8, Math.min(r.right - 170, window.innerWidth - 178)) + "px";
+  menu.hidden = false;
+  menuChat = chat;
+  menuAnchor = anchor;
+  anchor.setAttribute("aria-expanded", "true");
+  menuDelete.focus();
+}
+
+function askDelete(chat) {
+  closeMenu();
+  if (busy) return;
+  pendingDelete = chat;
+  dlg.hidden = false;
+  dlgCancel.focus();
+}
+
+function cancelDelete() {
+  pendingDelete = null;
+  dlg.hidden = true;
+}
+
+function confirmDelete() {
+  const chat = pendingDelete;
+  cancelDelete();
+  if (!chat || busy) return;
+
+  const index = chats.indexOf(chat);
+  if (index < 0) return;
+  chats.splice(index, 1);
+
+  if (current === chat) {
+    current = chats[0] || null;
+    if (!current) {
+      current = makeChat();
+      chats.unshift(current);
+    }
+    renderChat();
+  }
+
+  renderHistory();
+  save();
+}
+
+menuDelete.addEventListener("click", () => {
+  const chat = menuChat;
+  closeMenu();
+  if (chat) askDelete(chat);
+});
+
+dlgCancel.addEventListener("click", cancelDelete);
+dlgDelete.addEventListener("click", confirmDelete);
+dlg.addEventListener("click", e => {
+  if (e.target === dlg) cancelDelete();
+});
+
+document.addEventListener("click", e => {
+  if (!menu.hidden && !menu.contains(e.target) && !e.target.closest(".dots")) closeMenu();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!dlg.hidden) cancelDelete();
+  else if (!menu.hidden) closeMenu();
+});
+
+window.addEventListener("resize", closeMenu);
+historyList.addEventListener("scroll", closeMenu);
 
 function setTitle(chat, title) {
   const clean = String(title).replace(/\s+/g, " ").trim().slice(0, 60);
