@@ -1168,19 +1168,28 @@ async function handleTitle(request, env, origin) {
       ? body.message.trim().slice(0, 500)
       : "";
 
+  const answer =
+    typeof body?.answer === "string"
+      ? body.answer.trim().slice(0, 600)
+      : "";
+
   if (!message) {
     return json({
       error: "Provide a message to title."
     }, 400, origin);
   }
 
+  const conversation = answer
+    ? `User message:\n${message}\n\nAssistant reply:\n${answer}`
+    : `User message:\n${message}`;
+
   try {
     const raw = await callGroqChat(env, [
       {
         role: "system",
-        content: "You name chat conversations. Write a short title of 2 to 5 words that describes the user's message. Reply with the title only: no quotes, no full stop at the end, no emojis."
+        content: "You name chat conversations in a list of past chats. Write a short title of 2 to 5 words that says what the conversation is about. Examples: Greeting, Night light near mangroves, How to upload a CSV. Reply with the title only: no quotes, no full stop at the end, no emojis."
       },
-      { role: "user", content: message }
+      { role: "user", content: conversation }
     ]);
 
     const title = raw
