@@ -126,6 +126,14 @@ textarea::placeholder{color:var(--muted)}
 .dlg .danger{background:#b3261e;border-color:#b3261e;color:#fff}
 .dlg .danger:hover{background:#8f1d17;border-color:#8f1d17}
 
+/* ---------- Snow theme ---------- */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+#snow[hidden]{display:none!important}
+.topbar .spacer{flex:1 1 auto}
+#snowBtn{position:relative}
+#snowBtn[aria-pressed="false"]{opacity:.55}
+#snowBtn[aria-pressed="false"]::after{content:"";position:absolute;width:22px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -151,6 +159,10 @@ textarea::placeholder{color:var(--muted)}
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <span class="title">BioSheild</span>
+      <span class="spacer"></span>
+      <button type="button" class="navbtn" id="snowBtn" aria-pressed="true" aria-label="Turn snow off" title="Snow on/off">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.5l3.4.9-.9 3.4M21 13.5l-3.4-.9.9-3.4M3 13.5l3.4-.9-.9-3.4M21 10.5l-3.4.9.9 3.4"/></svg>
+      </button>
     </header>
 
     <main id="scroll" aria-label="Conversation">
@@ -176,6 +188,8 @@ textarea::placeholder{color:var(--muted)}
     </div>
   </div>
 </div>
+
+<canvas id="snow" aria-hidden="true"></canvas>
 
 <div class="dlg-back" id="dlg" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
@@ -794,6 +808,181 @@ q.addEventListener("keydown", e => {
 });
 
 q.addEventListener("input", autosize);
+
+/* ---------- Snow theme ---------- */
+
+(function () {
+  const SNOW_KEY = "biosheild-snow-v1";
+  const canvas = $("snow");
+  const btn = $("snowBtn");
+  const ctx = canvas.getContext("2d");
+  const STEP = 4;                 // pile column width in px
+  const MAX_GROUND = 70;          // tallest pile on the screen floor
+  const MAX_SHELF = 14;           // tallest pile on the message box
+  const GROW = 0.45;              // px added per landed flake
+
+  let on = true;
+  let flakes = [];
+  let surfaces = [];
+  let w = 0, h = 0, dpr = 1;
+  let raf = 0, last = 0;
+
+  let saved = null;
+  try { saved = localStorage.getItem(SNOW_KEY); } catch {}
+  if (saved === "off") on = false;
+  else if (saved !== "on" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) on = false;
+
+  function makeSurface(x0, x1, y, max) {
+    const n = Math.max(1, Math.ceil((x1 - x0) / STEP));
+    return { x0, x1, y, max, n, h: new Float32Array(n) };
+  }
+
+  function buildSurfaces() {
+    const old = surfaces;
+    surfaces = [makeSurface(0, w, h, MAX_GROUND)];
+    const c = document.querySelector(".composer");
+    if (c) {
+      const r = c.getBoundingClientRect();
+      // the shelf sits along the flat top of the rounded box
+      surfaces.push(makeSurface(r.left + 26, r.right - 26, r.top, MAX_SHELF));
+    }
+    // keep the existing piles when the window changes size
+    for (let i = 0; i < surfaces.length && i < old.length; i++) {
+      const a = old[i].h, b = surfaces[i].h;
+      for (let k = 0; k < b.length; k++) b[k] = a[Math.floor(k * a.length / b.length)] || 0;
+    }
+  }
+
+  function spawn(anywhere) {
+    return {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -10,
+      r: 1.2 + Math.random() * 2.6,
+      vy: 25 + Math.random() * 45,
+      ph: Math.random() * 6.28,
+      sw: 8 + Math.random() * 18
+    };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildSurfaces();
+    const target = Math.min(140, Math.round(w / 9));
+    while (flakes.length < target) flakes.push(spawn(true));
+    flakes.length = target;
+  }
+
+  function land(s, x) {
+    const i = Math.max(0, Math.min(s.n - 1, Math.floor((x - s.x0) / STEP)));
+    if (s.h[i] < s.max) s.h[i] += GROW;
+    // let the snow slump so the pile is smooth and rounded
+    for (let k = 0; k < 3; k++) {
+      for (const j of [i - 1, i + 1]) {
+        if (j >= 0 && j < s.n && s.h[i] - s.h[j] > 1.6) {
+          s.h[i] -= 0.4;
+          s.h[j] += 0.4;
+        }
+      }
+    }
+  }
+
+  function groundAt(s, x) {
+    if (x < s.x0 || x > s.x1) return null;
+    const i = Math.min(s.n - 1, Math.floor((x - s.x0) / STEP));
+    return s.y - s.h[i];
+  }
+
+  function step(dt, t) {
+    for (const f of flakes) {
+      f.y += f.vy * dt;
+      f.x += Math.sin(t / 1000 + f.ph) * f.sw * dt;
+      if (f.x < -5) f.x = w + 5;
+      if (f.x > w + 5) f.x = -5;
+
+      for (const s of surfaces) {
+        const top = groundAt(s, f.x);
+        if (top !== null && f.y >= top && f.y - f.vy * dt <= top + 2) {
+          land(s, f.x);
+          Object.assign(f, spawn(false));
+          break;
+        }
+      }
+      if (f.y > h + 10) Object.assign(f, spawn(false));
+    }
+  }
+
+  function drawPile(s) {
+    let any = false;
+    for (let k = 0; k < s.n; k++) if (s.h[k] > 0.3) { any = true; break; }
+    if (!any) return;
+    ctx.beginPath();
+    ctx.moveTo(s.x0, s.y + 2);
+    for (let k = 0; k < s.n; k++) ctx.lineTo(s.x0 + k * STEP + STEP / 2, s.y - s.h[k]);
+    ctx.lineTo(s.x1, s.y + 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.shadowColor = "rgba(38,41,38,.28)";
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = "#fff";
+    for (const f of flakes) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 8;
+    for (const s of surfaces) drawPile(s);
+    ctx.shadowBlur = 0;
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    step(dt, now);
+    draw();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function apply() {
+    canvas.hidden = !on;
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? "Turn snow off" : "Turn snow on");
+    if (on && !document.hidden) start(); else stop();
+  }
+
+  btn.addEventListener("click", () => {
+    on = !on;
+    try { localStorage.setItem(SNOW_KEY, on ? "on" : "off"); } catch {}
+    apply();
+  });
+
+  document.addEventListener("visibilitychange", apply);
+  window.addEventListener("resize", resize);
+  // the message box grows with long text, so re-measure the shelf now and then
+  setInterval(() => { if (on) buildSurfaces(); }, 2000);
+
+  resize();
+  apply();
+})();
 
 /* ---------- Start ---------- */
 
