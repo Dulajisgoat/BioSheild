@@ -11,8 +11,11 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
 
+<script>
+try{var t=localStorage.getItem("biosheild-theme-v1");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";}catch(e){}
+</script>
 <style>
-:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 62%,transparent);--side:#1f221f;color-scheme:light}
+:root{--surface:#fff;--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 62%,transparent);--side:#1f221f;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -27,22 +30,35 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 /* ---------- Layout: sidebar + main ---------- */
 .app{display:flex;height:100vh;height:100dvh;width:100%}
 
-.side{flex:0 0 260px;background:var(--side);color:var(--stone);display:flex;flex-direction:column;padding:12px;gap:12px;transition:flex-basis .25s ease,padding .25s ease,opacity .25s ease;overflow:hidden}
+.side{flex:0 0 260px;min-width:0;box-shadow:inset -1px 0 0 #eae7e114;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:12px;gap:12px;transition:flex-basis .25s ease,padding .25s ease,opacity .25s ease;overflow:hidden}
 .side.collapsed{flex-basis:0;padding:12px 0;opacity:0}
-.newchat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid #eae7e11f;color:var(--stone);font-weight:600;font-size:.95rem;text-align:left;transition:background .2s}
+.newchat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid #eae7e11f;color:#fff;font-weight:600;font-size:.95rem;text-align:left;transition:background .2s}
 .newchat:hover{background:#eae7e11a}
 .newchat svg,.navbtn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.history-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#eae7e18a;padding:8px 12px 2px}
+.history-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:8px 12px 2px}
 .history{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
-.hist-item{display:block;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:var(--stone);text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.hist-item{display:block;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:#fff;text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 .hist-item:hover{background:#eae7e116;opacity:1}
 .hist-item[aria-current="true"]{background:#eae7e122;opacity:1}
-.side-foot{margin-top:auto;padding:8px 12px;font-size:.78rem;color:#eae7e18a;font-family:Marcellus,Georgia,serif}
+.side-foot{margin-top:auto;padding:8px 12px;font-size:.78rem;color:#fff;font-family:Marcellus,Georgia,serif}
 
 .main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%;position:relative}
 .topbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;flex:0 0 auto}
 .navbtn{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--bark);display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
 .navbtn:hover{background:var(--line)}
+/* Chevron icon, drawn with CSS only: points right when the dock is closed, and turns to point left when it is open */
+.chev{position:relative;display:block;width:18px;height:18px}
+.chev::before{content:"";position:absolute;left:4.5px;top:4.5px;width:9px;height:9px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);transition:transform .25s ease}
+#toggle[aria-expanded="true"] .chev::before{transform:rotate(225deg)}
+
+/* Dark mode colours */
+html[data-theme="dark"]{--stone:#181a18;--bark:#EAE7E1;--side:#0f110f;--surface:#262926;--alert:#e39a8b;color-scheme:dark}
+/* Light mode shows a moon: a solid disc with a circle cut from its top right, which leaves a crescent */
+.theme-icon{position:relative;display:block;width:16px;height:16px;border-radius:50%;background:currentColor;-webkit-mask:radial-gradient(circle at 11.5px 4.8px,transparent 7px,#000 7.5px);mask:radial-gradient(circle at 11.5px 4.8px,transparent 7px,#000 7.5px)}
+.theme-icon::before{display:none}
+/* Dark mode shows a sun: a solid core with eight rays, from a ring-shaped mask over a conic gradient */
+html[data-theme="dark"] .theme-icon{width:18px;height:18px;border-radius:0;background:radial-gradient(circle,currentColor 0 4.5px,transparent 5px);-webkit-mask:none;mask:none}
+html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0;display:block;background:repeating-conic-gradient(currentColor 0deg 10deg,transparent 10deg 45deg);-webkit-mask:radial-gradient(circle,transparent 6px,#000 6.5px 9px,transparent 9.5px);mask:radial-gradient(circle,transparent 6px,#000 6.5px 9px,transparent 9.5px)}
 .topbar .title{font-family:Marcellus,Georgia,serif;font-size:1.15rem}
 
 /* ---------- Conversation ---------- */
@@ -57,7 +73,7 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .item.bot{align-items:flex-start}
 .bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .answer{width:100%;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 2px}
-.answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);background:#fff;border-radius:12px;padding:12px 14px;line-height:1.5}
+.answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);background:var(--surface);border-radius:12px;padding:12px 14px;line-height:1.5}
 
 .sources{width:100%;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
 .sources p{font-weight:600;color:var(--muted);margin:0 0 4px}
@@ -65,13 +81,13 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .sources li{margin:0 0 3px}
 .sources a{font-weight:600;color:var(--bark)}
 
-/* Placeholder in the middle */
-.placeholder{margin:auto auto 6vh;padding:24px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+/* New chat: the placeholder sits at the bottom, right above the message box */
+.placeholder{width:100%;max-width:768px;margin:auto auto 20vh;padding:24px 8px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .placeholder img{width:60px;height:60px;border-radius:16px;display:block}
 .placeholder h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.1rem);margin:0;line-height:1.2}
-.placeholder p{color:var(--muted);max-width:46ch}
+.placeholder p{color:var(--muted);max-width:100%;font-size:1.02rem}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
-button.chip{font:600 .9rem/1.2 Figtree,system-ui,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--bark);transition:background .2s,color .2s,border-color .2s}
+button.chip{font:600 .9rem/1.2 Figtree,system-ui,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bark);transition:background .2s,color .2s,border-color .2s}
 button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
 
 /* Thinking animation: opacity only, so scrolling never repaints for it */
@@ -80,7 +96,7 @@ button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
 
 /* ---------- Bottom composer ---------- */
 .bottom{flex:0 0 auto;padding:6px 16px 12px;background:var(--stone)}
-.composer{width:100%;max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:8px 8px 8px 18px;box-shadow:0 8px 28px -20px #26292699}
+.composer{width:100%;max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:8px 8px 8px 18px;box-shadow:0 8px 28px -20px #26292699}
 textarea{flex:1 1 auto;resize:none;border:0;outline:0;background:transparent;color:var(--bark);font-size:1rem;line-height:1.5;padding:10px 0;min-height:26px;max-height:200px}
 textarea::placeholder{color:var(--muted)}
 #send{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
@@ -106,23 +122,23 @@ textarea::placeholder{color:var(--muted)}
 .hist-row.active{background:#eae7e122}
 .hist-row .hist-item{flex:1 1 auto;min-width:0;background:transparent}
 .hist-row .hist-item:hover{background:transparent}
-.dots{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--stone);display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s}
+.dots{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s}
 .dots:hover,.dots[aria-expanded="true"]{background:#eae7e11f}
 .hist-row:hover .dots,.hist-row.active .dots,.dots[aria-expanded="true"]{opacity:1}
 @media(hover:none){.dots{opacity:1}}
 
 /* Options menu: fixed, so the sidebar never cuts it off */
-.menu{position:fixed;z-index:70;min-width:170px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px #000a;padding:6px}
+.menu{position:fixed;z-index:70;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px #000a;padding:6px}
 .menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:#b3261e;cursor:pointer}
 .menu button:hover,.menu button:focus-visible{background:#b3261e14;outline:none}
 
 /* Delete warning */
 .dlg-back{position:fixed;inset:0;z-index:80;background:#26292699;display:flex;align-items:center;justify-content:center;padding:20px}
-.dlg{background:#fff;border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 30px 60px -20px #0009}
+.dlg{background:var(--surface);border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 30px 60px -20px #0009}
 .dlg h3{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.4rem;margin:0 0 8px;color:var(--bark)}
 .dlg p{color:var(--muted);margin:0 0 20px;line-height:1.5}
 .dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.dlg button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;min-height:42px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--bark);cursor:pointer}
+.dlg button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;min-height:42px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bark);cursor:pointer}
 .dlg .danger{background:#b3261e;border-color:#b3261e;color:#fff}
 .dlg .danger:hover{background:#8f1d17;border-color:#8f1d17}
 
@@ -133,6 +149,8 @@ textarea::placeholder{color:var(--muted)}
 #snowBtn{position:relative}
 #snowBtn[aria-pressed="false"]{opacity:.55}
 #snowBtn[aria-pressed="false"]::after{content:"";position:absolute;width:22px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+body.snow-grab,body.snow-grab *{cursor:grab}
+body.snow-hold,body.snow-hold *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -155,13 +173,16 @@ textarea::placeholder{color:var(--muted)}
 
   <div class="main">
     <header class="topbar">
-      <button type="button" class="navbtn" id="toggle" aria-label="Show or hide chats" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <button type="button" class="navbtn" id="toggle" aria-label="Open chats dock" aria-expanded="false">
+        <span class="chev" aria-hidden="true"></span>
       </button>
       <span class="title">BioSheild</span>
       <span class="spacer"></span>
-      <button type="button" class="navbtn" id="snowBtn" aria-pressed="true" aria-label="Turn snow off" title="Snow on/off">
+      <button type="button" class="navbtn" id="snowBtn" aria-pressed="true" aria-label="Turn snow off" title="Snow on/off. Swipe through a snow pile to make a snowball. Let go while moving to throw it.">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.5l3.4.9-.9 3.4M21 13.5l-3.4-.9.9-3.4M3 13.5l3.4-.9-.9-3.4M21 10.5l-3.4.9.9 3.4"/></svg>
+      </button>
+      <button type="button" class="navbtn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode">
+        <span class="theme-icon" aria-hidden="true"></span>
       </button>
     </header>
 
@@ -529,8 +550,10 @@ function nearBottom() {
 function renderChat() {
   log.textContent = "";
   log.append(placeholder);
-  placeholder.hidden = current.items.length > 0;
-  log.classList.toggle("is-empty", current.items.length === 0);
+  const empty = current.items.length === 0;
+  placeholder.hidden = !empty;
+  chips.hidden = !empty;
+  log.classList.toggle("is-empty", empty);
   for (const item of current.items) {
     log.append(buildItem(item));
   }
@@ -741,37 +764,38 @@ async function ask(text) {
   }
 }
 
-/* ---------- Sidebar (mobile and desktop) ---------- */
+/* ---------- Sidebar dock (mobile and desktop) ---------- */
 
 function isMobile() {
   return window.matchMedia("(max-width: 800px)").matches;
 }
 
-function openSide() {
-  side.classList.remove("collapsed");
-  $("toggle").setAttribute("aria-expanded", "true");
-  if (isMobile()) scrim.hidden = false;
+const DOCK_KEY = "biosheild-dock-v1";
+
+// Opens or closes the chats dock. On desktop the dock pushes the chat over; on a phone it covers it.
+function setDock(open, remember = true) {
+  side.classList.toggle("collapsed", !open);
+  const t = $("toggle");
+  t.setAttribute("aria-expanded", String(open));
+  t.setAttribute("aria-label", open ? "Close chats dock" : "Open chats dock");
+  scrim.hidden = !(open && isMobile());
+  if (remember) {
+    try { localStorage.setItem(DOCK_KEY, open ? "open" : "closed"); } catch {}
+  }
 }
 
+function openSide() { setDock(true); }
+
+// On a phone the dock covers the chat, so it closes after you pick a chat. That is not remembered.
 function closeSide() {
-  if (isMobile()) {
-    side.classList.add("collapsed");
-    scrim.hidden = true;
-    $("toggle").setAttribute("aria-expanded", "false");
-  }
+  if (isMobile()) setDock(false, false);
 }
 
 $("toggle").addEventListener("click", () => {
-  if (side.classList.contains("collapsed")) {
-    openSide();
-  } else {
-    side.classList.add("collapsed");
-    scrim.hidden = true;
-    $("toggle").setAttribute("aria-expanded", "false");
-  }
+  setDock(side.classList.contains("collapsed"));
 });
 
-scrim.addEventListener("click", closeSide);
+scrim.addEventListener("click", () => setDock(false));
 $("newChat").addEventListener("click", newChat);
 
 /* ---------- Input ---------- */
@@ -810,19 +834,42 @@ q.addEventListener("keydown", e => {
 q.addEventListener("input", autosize);
 
 /* ---------- Snow theme ---------- */
-
+/*
+  Snow falls and settles into piles on the floor and on the message box.
+  - Loose snow behaves like real snow: a slope steeper than its angle of rest slides down,
+    and snow piled above the top of a surface spills to the sides and falls off the edges.
+  - Swipe through a pile to scoop snow into a snowball. It grows as you swipe.
+    Let go while moving to throw it, or let go while still to drop it.
+  - A snowball that gets too big breaks apart into smaller balls and loose snow.
+  - Thrown snowballs roll, pick up snow as they roll, slow down and melt back into the pile.
+    One that hits hard while it is big breaks too.
+*/
 (function () {
   const SNOW_KEY = "biosheild-snow-v1";
   const canvas = $("snow");
   const btn = $("snowBtn");
   const ctx = canvas.getContext("2d");
-  const STEP = 4;                 // pile column width in px
-  const MAX_GROUND = 70;          // tallest pile on the screen floor
-  const MAX_SHELF = 14;           // tallest pile on the message box
-  const GROW = 0.45;              // px added per landed flake
+
+  const STEP = 3;             // width of one pile column, px
+  const GRAVITY = 1400;       // px/s^2
+  const FLAKE_VOL = 0.5;      // snow added by one landed flake, px of height
+  const REST_SLOPE = 1.6;     // steepest slope loose snow keeps, px of height per column
+  const BALL_MIN = 6;         // smallest snowball radius, px
+  const BALL_BREAK = 22;      // a snowball this big breaks apart, px
+  const IMPACT_BREAK = 650;   // a big snowball hitting this hard breaks, px/s
+  const THROW_MAX = 1800;     // fastest throw, px/s
+  const BOUNCE = 0.22;        // how lively a snowball bounces
+  const SCOOP_R = 8;          // width of a swipe, px
+  const SCOOP_DEPTH = 1.1;    // height taken per column per swipe step, px
+  const SCOOP_STEP = 3;       // distance between scoop samples along a swipe, px
+  const MAX_BITS = 400;
+  const MAX_BALLS = 80;
 
   let on = true;
   let flakes = [];
+  let bits = [];              // loose chunks: falling snow, splashes, snow sliding off edges
+  let balls = [];             // snowballs out in the world
+  let held = null;            // snowball in your hand
   let surfaces = [];
   let w = 0, h = 0, dpr = 1;
   let raf = 0, last = 0;
@@ -832,19 +879,23 @@ q.addEventListener("input", autosize);
   if (saved === "off") on = false;
   else if (saved !== "on" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) on = false;
 
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const areaToR = a => Math.sqrt(a / Math.PI);
+  const rToArea = r => Math.PI * r * r;
+
   function makeSurface(x0, x1, y, max) {
-    const n = Math.max(1, Math.ceil((x1 - x0) / STEP));
+    const n = Math.max(2, Math.ceil((x1 - x0) / STEP));
     return { x0, x1, y, max, n, h: new Float32Array(n) };
   }
 
   function buildSurfaces() {
     const old = surfaces;
-    surfaces = [makeSurface(0, w, h, MAX_GROUND)];
+    surfaces = [makeSurface(0, w, h, Math.min(h * 0.4, 360))];
     const c = document.querySelector(".composer");
     if (c) {
       const r = c.getBoundingClientRect();
       // the shelf sits along the flat top of the rounded box
-      surfaces.push(makeSurface(r.left + 26, r.right - 26, r.top, MAX_SHELF));
+      surfaces.push(makeSurface(r.left + 26, r.right - 26, r.top, 40));
     }
     // keep the existing piles when the window changes size
     for (let i = 0; i < surfaces.length && i < old.length; i++) {
@@ -877,46 +928,321 @@ q.addEventListener("input", autosize);
     flakes.length = target;
   }
 
-  function land(s, x) {
-    const i = Math.max(0, Math.min(s.n - 1, Math.floor((x - s.x0) / STEP)));
-    if (s.h[i] < s.max) s.h[i] += GROW;
-    // let the snow slump so the pile is smooth and rounded
-    for (let k = 0; k < 3; k++) {
-      for (const j of [i - 1, i + 1]) {
-        if (j >= 0 && j < s.n && s.h[i] - s.h[j] > 1.6) {
-          s.h[i] -= 0.4;
-          s.h[j] += 0.4;
+  /* ----- Pile helpers ----- */
+
+  const colAt = (s, x) => clamp(Math.floor((x - s.x0) / STEP), 0, s.n - 1);
+  const topAt = (s, x) => s.y - s.h[colAt(s, x)];
+  const inSpan = (s, x) => x >= s.x0 && x <= s.x1;
+
+  function addSnow(s, x, vol) {
+    s.h[colAt(s, x)] += vol;
+  }
+
+  function pushBit(p) {
+    bits.push(p);
+    if (bits.length > MAX_BITS) bits.shift();
+  }
+
+  // Snow sliding off the end of a surface becomes a falling chunk
+  function edgeDrop(s, i, d, vol) {
+    const x = d < 0 ? s.x0 - 2 : s.x1 + 2;
+    const y = s.y - s.h[i];
+    pushBit({
+      x, y,
+      vx: d * (30 + Math.random() * 70),
+      vy: -10,
+      r: 1.6 + Math.min(2.5, vol * 0.6),
+      vol
+    });
+  }
+
+  // Loose snow: slopes steeper than the angle of rest slide down, snow above the top spills sideways
+  function settle(s) {
+    const hh = s.h, n = s.n;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < n; i++) {
+        if (hh[i] > s.max) {
+          const over = hh[i] - s.max;
+          hh[i] = s.max;
+          for (let d = -1; d <= 1; d += 2) {
+            const j = i + d;
+            if (j >= 0 && j < n) hh[j] += over / 2;
+            else edgeDrop(s, i, d, over / 2);
+          }
+        }
+        if (hh[i] <= 0.01) continue;
+        for (let d = -1; d <= 1; d += 2) {
+          const j = i + d;
+          const other = (j >= 0 && j < n) ? hh[j] : 0;
+          const drop = hh[i] - other;
+          if (drop > REST_SLOPE) {
+            const move = (drop - REST_SLOPE) * 0.5;
+            hh[i] -= move;
+            if (j >= 0 && j < n) hh[j] += move;
+            else edgeDrop(s, i, d, move);
+          }
         }
       }
     }
   }
 
-  function groundAt(s, x) {
-    if (x < s.x0 || x > s.x1) return null;
-    const i = Math.min(s.n - 1, Math.floor((x - s.x0) / STEP));
-    return s.y - s.h[i];
+  // Takes snow from the pile near (x, y) while swiping. Returns the area gained, in px squared.
+  function scoopAt(x, y) {
+    let got = 0;
+    for (const s of surfaces) {
+      if (!inSpan(s, x)) continue;
+      const top = topAt(s, x);
+      if (y < top - 16 || y > s.y) continue;
+      const c = colAt(s, x);
+      const reach = Math.ceil(SCOOP_R / STEP);
+      for (let k = -reach; k <= reach; k++) {
+        const j = c + k;
+        if (j < 0 || j >= s.n) continue;
+        const weight = 1 - Math.abs(k) / (reach + 1);
+        const take = Math.min(s.h[j], SCOOP_DEPTH * weight);
+        s.h[j] -= take;
+        got += take;
+      }
+      break;
+    }
+    return got * STEP;
   }
 
-  function step(dt, t) {
+  function nearSnow(x, y) {
+    for (const s of surfaces) {
+      if (!inSpan(s, x)) continue;
+      const c = colAt(s, x);
+      if (s.h[c] > 0.5 && y >= topAt(s, x) - 16 && y <= s.y) return true;
+    }
+    return false;
+  }
+
+  /* ----- Snowballs ----- */
+
+  // Breaks a snowball into smaller balls and loose snow
+  function shatter(x, y, r, vx, vy) {
+    const pieces = 3 + Math.floor(Math.random() * 2);
+    const pr = Math.max(4, r * 0.42);
+    for (let i = 0; i < pieces; i++) {
+      const a = (i / pieces) * Math.PI * 2 + Math.random() * 0.8;
+      const sp = 160 + Math.random() * 200;
+      balls.push({
+        x: x + Math.cos(a) * r * 0.5,
+        y: y + Math.sin(a) * r * 0.3,
+        vx: vx * 0.3 + Math.cos(a) * sp,
+        vy: vy * 0.3 - Math.abs(Math.sin(a)) * sp * 0.8 - 120,
+        r: pr,
+        area: rToArea(pr),
+        rest: 0
+      });
+    }
+    if (balls.length > MAX_BALLS) balls.splice(0, balls.length - MAX_BALLS);
+    const dust = Math.round(r * 1.5);
+    for (let k = 0; k < dust; k++) {
+      pushBit({
+        x, y,
+        vx: (Math.random() - 0.5) * 420,
+        vy: -(80 + Math.random() * 260),
+        r: 1.2 + Math.random() * 1.6,
+        vol: 0.4
+      });
+    }
+  }
+
+  // Snow that melts into a pile when a snowball stops rolling
+  function melt(s, x, area) {
+    for (let k = -2; k <= 2; k++) addSnow(s, x + k * STEP, area / STEP / 5);
+  }
+
+  function releaseHeld() {
+    if (!held) return;
+    const b = held;
+    held = null;
+    document.body.classList.remove("snow-hold");
+    // too little snow to make a ball: it falls apart
+    if (b.area < rToArea(BALL_MIN) * 0.5) return;
+    balls.push({
+      x: b.x,
+      y: b.y,
+      vx: clamp(b.vx, -THROW_MAX, THROW_MAX),
+      vy: clamp(b.vy, -THROW_MAX, THROW_MAX),
+      r: areaToR(b.area),
+      area: b.area,
+      rest: 0
+    });
+    if (balls.length > MAX_BALLS) balls.shift();
+  }
+
+  // Follows the pointer and scoops snow along the path it swept
+  function swipe(e) {
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - held.t) / 1000);
+    const dx = e.clientX - held.x;
+    const dy = e.clientY - held.y;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / SCOOP_STEP));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      held.area += scoopAt(held.x + dx * t, held.y + dy * t);
+    }
+    held.vx = held.vx * 0.4 + (dx / dt) * 0.6;
+    held.vy = held.vy * 0.4 + (dy / dt) * 0.6;
+    held.x = e.clientX;
+    held.y = e.clientY;
+    held.t = now;
+  }
+
+  const interactive = el => el && el.closest && el.closest("button,a,textarea,input,label,.menu,.dlg-back,.side,.scrim");
+
+  window.addEventListener("pointerdown", e => {
+    if (!on || held || e.button > 0 || interactive(e.target)) return;
+    const got = scoopAt(e.clientX, e.clientY);
+    if (got <= 0) return;
+    held = {
+      x: e.clientX, y: e.clientY, id: e.pointerId,
+      area: got, vx: 0, vy: 0, t: performance.now()
+    };
+    document.body.classList.add("snow-hold");
+    e.preventDefault();
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (held) {
+      if (e.pointerId === held.id) swipe(e);
+      return;
+    }
+    // show a grab hand over snow
+    const over = on && e.pointerType === "mouse" && !interactive(e.target) && nearSnow(e.clientX, e.clientY);
+    document.body.classList.toggle("snow-grab", over);
+  });
+
+  window.addEventListener("pointerup", e => { if (held && e.pointerId === held.id) releaseHeld(); });
+  window.addEventListener("pointercancel", e => { if (held && e.pointerId === held.id) releaseHeld(); });
+  window.addEventListener("blur", releaseHeld);
+
+  /* ----- Simulation ----- */
+
+  function step(dt, now) {
+    // falling snow lands on the piles
     for (const f of flakes) {
       f.y += f.vy * dt;
-      f.x += Math.sin(t / 1000 + f.ph) * f.sw * dt;
+      f.x += Math.sin(now / 1000 + f.ph) * f.sw * dt;
       if (f.x < -5) f.x = w + 5;
       if (f.x > w + 5) f.x = -5;
-
       for (const s of surfaces) {
-        const top = groundAt(s, f.x);
-        if (top !== null && f.y >= top && f.y - f.vy * dt <= top + 2) {
-          land(s, f.x);
+        if (!inSpan(s, f.x)) continue;
+        const top = topAt(s, f.x);
+        if (f.y >= top && f.y - f.vy * dt <= top + 2) {
+          addSnow(s, f.x, FLAKE_VOL);
           Object.assign(f, spawn(false));
           break;
         }
       }
       if (f.y > h + 10) Object.assign(f, spawn(false));
     }
+
+    // loose chunks fall and land
+    for (let k = bits.length - 1; k >= 0; k--) {
+      const p = bits[k];
+      const prevY = p.y;
+      p.vy += GRAVITY * 0.6 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      let gone = p.y > h + 30 || p.x < -40 || p.x > w + 40;
+      if (!gone && p.vy > 0) {
+        for (const s of surfaces) {
+          if (!inSpan(s, p.x)) continue;
+          const top = topAt(s, p.x);
+          if (p.y >= top && prevY <= top + 2) {
+            addSnow(s, p.x, p.vol);
+            gone = true;
+            break;
+          }
+        }
+      }
+      if (gone) bits.splice(k, 1);
+    }
+
+    // the snowball in your hand: it breaks if you scoop too much
+    if (held) {
+      held.r = Math.max(BALL_MIN, areaToR(held.area));
+      if (now - held.t > 80) { held.vx *= 0.85; held.vy *= 0.85; }
+      if (held.r >= BALL_BREAK) {
+        shatter(held.x, held.y, held.r, held.vx, held.vy);
+        held = null;
+        document.body.classList.remove("snow-hold");
+      }
+    }
+
+    // thrown snowballs
+    for (let k = balls.length - 1; k >= 0; k--) {
+      const b = balls[k];
+      b.vy += GRAVITY * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * BOUNCE; }
+      if (b.x > w - b.r) { b.x = w - b.r; b.vx = -Math.abs(b.vx) * BOUNCE; }
+
+      // find the highest surface under the ball
+      let s = null, top = Infinity;
+      for (const c of surfaces) {
+        if (!inSpan(c, b.x)) continue;
+        const tp = topAt(c, b.x);
+        if (b.y + b.r >= tp && b.y + b.r <= tp + 40 && tp < top) { s = c; top = tp; }
+      }
+
+      if (!s) {
+        b.rest = 0;
+        if (b.y > h + 80) balls.splice(k, 1);
+        continue;
+      }
+
+      const impact = b.vy;
+      if (impact > IMPACT_BREAK && b.r > 12) {
+        shatter(b.x, top - b.r, b.r, b.vx, 0);
+        balls.splice(k, 1);
+        continue;
+      }
+
+      // land on the snow, bounce a little if the fall was hard
+      b.y = top - b.r;
+      b.vy = impact > 90 ? -impact * BOUNCE : 0;
+      b.vx *= Math.exp(-2.5 * dt);
+
+      // a slope pulls the ball downhill
+      const slope = (topAt(s, b.x + 4) - topAt(s, b.x - 4)) / 8;
+      b.vx += GRAVITY * slope * 0.5 * dt;
+
+      // rolling picks up snow
+      const speed = Math.abs(b.vx);
+      if (speed > 25 && b.r < BALL_BREAK) {
+        const c = colAt(s, b.x);
+        const take = Math.min(s.h[c], 0.6 * dt * Math.min(speed, 300) / 60);
+        if (take > 0) {
+          s.h[c] -= take;
+          b.area += take * STEP;
+          b.r = areaToR(b.area);
+        }
+      }
+      if (b.r >= BALL_BREAK) {
+        shatter(b.x, b.y, b.r, b.vx, 0);
+        balls.splice(k, 1);
+        continue;
+      }
+
+      // a ball that has stopped for a while melts back into the pile
+      b.rest = speed < 8 ? b.rest + dt : 0;
+      if (b.rest > 3) {
+        melt(s, b.x, b.area);
+        balls.splice(k, 1);
+      }
+    }
+
+    for (const s of surfaces) settle(s);
   }
 
-  function drawPile(s) {
+  /* ----- Drawing ----- */
+
+  function drawSurface(s) {
     let any = false;
     for (let k = 0; k < s.n; k++) if (s.h[k] > 0.3) { any = true; break; }
     if (!any) return;
@@ -928,23 +1254,42 @@ q.addEventListener("input", autosize);
     ctx.fill();
   }
 
+  function drawBall(b) {
+    const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.1, b.x, b.y, b.r);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(1, "#dde4e8");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, 6.283);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+  }
+
   function draw() {
     ctx.clearRect(0, 0, w, h);
-    ctx.shadowColor = "rgba(38,41,38,.28)";
-    ctx.shadowBlur = 5;
     ctx.fillStyle = "#fff";
+    ctx.shadowColor = "rgba(38,41,38,.25)";
+    ctx.shadowBlur = 5;
     for (const f of flakes) {
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, 6.283);
       ctx.fill();
     }
+    for (const p of bits) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 6.283);
+      ctx.fill();
+    }
     ctx.shadowBlur = 8;
-    for (const s of surfaces) drawPile(s);
+    for (const s of surfaces) drawSurface(s);
+    ctx.shadowBlur = 6;
+    for (const b of balls) drawBall(b);
+    if (held) drawBall({ x: held.x, y: held.y, r: Math.max(BALL_MIN, areaToR(held.area)) });
     ctx.shadowBlur = 0;
   }
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
     last = now;
     step(dt, now);
     draw();
@@ -966,6 +1311,12 @@ q.addEventListener("input", autosize);
     canvas.hidden = !on;
     btn.setAttribute("aria-pressed", String(on));
     btn.setAttribute("aria-label", on ? "Turn snow off" : "Turn snow on");
+    if (!on) {
+      held = null;
+      balls = [];
+      bits = [];
+      document.body.classList.remove("snow-hold", "snow-grab");
+    }
     if (on && !document.hidden) start(); else stop();
   }
 
@@ -979,10 +1330,30 @@ q.addEventListener("input", autosize);
   window.addEventListener("resize", resize);
   // the message box grows with long text, so re-measure the shelf now and then
   setInterval(() => { if (on) buildSurfaces(); }, 2000);
+  // re-measure the message box once the dock finishes sliding, so the snow shelf follows it
+  side.addEventListener("transitionend", e => { if (e.target === side && on) buildSurfaces(); });
 
   resize();
   apply();
 })();
+
+/* ---------- Light and dark mode ---------- */
+
+const THEME_KEY = "biosheild-theme-v1";
+const themeBtn = $("themeBtn");
+
+function setTheme(dark, remember = true) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  themeBtn.setAttribute("title", dark ? "Light mode" : "Dark mode");
+  if (remember) {
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
+  }
+}
+
+themeBtn.addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme !== "dark");
+});
 
 /* ---------- Start ---------- */
 
@@ -996,7 +1367,10 @@ renderChips();
 renderChat();
 renderHistory();
 save();
-if (!isMobile()) openSide();
+let dockPref = null;
+try { dockPref = localStorage.getItem(DOCK_KEY); } catch {}
+setDock(isMobile() ? false : dockPref !== "closed", false);
+setTheme(document.documentElement.dataset.theme === "dark", false);
 autosize();
 q.focus();
 </script>
