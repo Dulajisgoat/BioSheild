@@ -192,6 +192,28 @@ section:nth-of-type(even) .step{background:var(--stone)}
   .step{padding:12px 16px}
   .step p{font-size:.88rem}
 }
+/* ---------- Chatbot section (Student Prototype) ---------- */
+.bot-copy p,.bot-side p{font-size:clamp(.9rem,1.8vh,1rem);line-height:1.55;margin-bottom:12px;max-width:58ch}
+.bot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,56px);align-items:center}
+.proto-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--sage);color:var(--sage);border-radius:999px;padding:5px 13px;font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+.proto-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sage);animation:bot-pulse 2.2s ease-in-out infinite}
+@keyframes bot-pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.bot-h{font-size:clamp(1.05rem,2.2vh,1.25rem);margin:clamp(12px,2.2vh,20px) 0 10px}
+.bot-qs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.bot-qs button{font-size:.83rem;min-height:36px;padding:7px 13px;background:#fff;color:var(--bark);border:1px solid var(--line)}
+.bot-qs button:hover:not(:disabled){background:var(--sage);color:#fff}
+.bot-qs button[aria-pressed="true"]{background:var(--bark);color:var(--stone);border-color:var(--bark)}
+.bot-answer{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:14px;padding:14px 16px;min-height:132px;font-size:.9rem;line-height:1.55}
+.bot-answer.swap{animation:bot-in .4s ease both}
+@keyframes bot-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bot-list{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.bot-list li{margin:0;padding-left:20px;position:relative;font-size:.9rem;line-height:1.5}
+.bot-list li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--sage)}
+.bot-list li b{font-weight:600}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:800px){.bot-grid{grid-template-columns:1fr}}
+
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -206,6 +228,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <a href="#try">Demo</a>
 <a href="#sources">Sources</a>
 <a href="#faq">FAQ</a>
+<a href="/chatbot">Chatbot</a>
 <a class="pill" href="/app">Open app</a>
 </nav>
 
@@ -337,6 +360,42 @@ section:nth-of-type(even) .step{background:var(--stone)}
 </div>
 </section>
 
+<!-- Screen: chatbot (Student Prototype) -->
+<section id="chatbot">
+<div class="w bot-grid">
+<div class="bot-copy">
+<span class="proto-tag">Student Prototype</span>
+<h2>Ask BioSheild</h2>
+<p>A chatbot for questions about night-time light near mangrove coasts, satellite readings and the app. Every answer lists the web sources it used, so you can open and check them.</p>
+<p class="bot-h">Try a question</p>
+<div class="bot-qs" role="group" aria-label="Example questions">
+<button type="button" data-q="0" aria-pressed="false">What is artificial light at night?</button>
+<button type="button" data-q="1" aria-pressed="false">What does NASA FIRMS detect?</button>
+<button type="button" data-q="2" aria-pressed="false">How do I prepare a CSV?</button>
+</div>
+<div class="bot-answer" id="bot-answer" aria-live="polite">Pick a question to see an example answer.</div>
+</div>
+
+<div class="bot-side">
+<h3 class="bot-h">How the AI works</h3>
+<ol class="bot-list">
+<li><b>You ask</b> a question in plain words.</li>
+<li><b>Web search</b> (Tavily) finds public pages on the topic.</li>
+<li><b>Groq AI</b> writes a clear answer from those pages and lists the sources.</li>
+</ol>
+<h3 class="bot-h">Benefits</h3>
+<ul class="bot-list">
+<li>Explains light pollution and satellite data in plain English.</li>
+<li>Gives step-by-step help with the app.</li>
+<li>Shows sources you can open and check.</li>
+<li>Saves your chats in your own browser.</li>
+</ul>
+<a class="app-pill" href="/chatbot">Open the chatbot</a>
+<p class="note">Student prototype. The chatbot can be wrong, so check the sources before you use any figure.</p>
+</div>
+</div>
+</section>
+
 <!-- Screen 4: try the demo -->
 <section>
 <div class="w demo-grid">
@@ -441,6 +500,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <details class="faq-item"><summary><span>Is the demo data real?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The place names are real, but the brightness readings are made-up examples. They are not measurements of those sites.</p></div></details>
 <details class="faq-item"><summary><span>What does the source check do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Paste a public HTTPS webpage. Tavily retrieves its content and Groq AI summarises the relevant findings, including limitations. Always open the original page to verify the summary.</p></div></details>
 <details class="faq-item"><summary><span>Why is a colour check needed?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The main night-light sensor cannot tell white light from other colours. A person checks the colour from a night photo or field visit before anyone acts on a brightness reading alone.</p></div></details>
+<details class="faq-item"><summary><span>Does the chatbot save my chats?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Chats are saved only in your own browser. They are not sent to an agency. You can delete any chat from its three-dot menu, and a deleted chat cannot be recovered.</p></div></details>
 </div>
 </div>
 </section>
@@ -452,7 +512,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 
 // Cloudflare Worker endpoint. Never put private API keys in this file.
 const SERVER_URL =
-  "https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources";
+  "https://biosheild-worker.codexdeveloper83.workers.dev/api/sources";
 
 const MAX_CSV_SIZE = 2 * 1024 * 1024;
 
@@ -1031,6 +1091,42 @@ $("check-btn").addEventListener("click",async () => {
     button.textContent = "Analyse source with AI";
   }
 });
+
+// Chatbot section: example answers and gentle reveal on scroll
+(() => {
+  const examples = [
+    "Artificial light at night is light from streets, buildings and boats that shines in the dark. Satellites can measure how bright a coast is at night, so a sudden rise can show where to look first.\n\nBrightness alone does not show what the light is. Check the colour on the ground before you act.",
+    "NASA FIRMS detects fire and heat hotspots from satellites.\n\nIt does not measure light pollution. A hotspot is a reason to check the area, not proof of damage.",
+    "Use three columns: site, before and now. Add lat and lon if you have them.\n\nKeep the file under 2 MB, then upload it in the app. Each site is flagged if it is at least 30% brighter and reads at least 1 nW/cm²/sr. This is a student starting rule."
+  ];
+
+  const answer = document.getElementById("bot-answer");
+  const buttons = [...document.querySelectorAll(".bot-qs button")];
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.q);
+      buttons.forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+      answer.textContent = examples[idx];
+      answer.classList.remove("swap");
+      void answer.offsetWidth;
+      answer.classList.add("swap");
+    });
+  });
+
+  // Gentle reveal as each part of the section comes into view
+  const items = document.querySelectorAll("#chatbot .bot-copy > *, #chatbot .bot-side > *");
+  items.forEach(el => el.classList.add("reveal"));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  items.forEach(el => io.observe(el));
+})();
 </script>
 
 </body>
