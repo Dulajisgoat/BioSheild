@@ -47,7 +47,9 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 
 /* ---------- Conversation ---------- */
 #scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
-#log{width:100%;max-width:768px;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;min-height:100%}
+#log{width:100%;max-width:768px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+/* Pushes a short chat down to the input bar, but shrinks to nothing when the chat is long, so the top messages stay reachable */
+#log::before{content:"";flex:1 1 auto;min-height:0}
 
 .item{display:flex;flex-direction:column;gap:8px;width:100%;content-visibility:auto;contain-intrinsic-size:auto 120px}
 .item.user{align-items:flex-end}
