@@ -33,7 +33,7 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .newchat:hover{background:#eae7e11a}
 .newchat svg,.navbtn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .history-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#eae7e18a;padding:8px 12px 2px}
-.history{display:flex;flex-direction:column;gap:2px;overflow-y:auto;min-height:0}
+.history{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .hist-item{display:block;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:var(--stone);text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 .hist-item:hover{background:#eae7e116;opacity:1}
 .hist-item[aria-current="true"]{background:#eae7e122;opacity:1}
@@ -46,10 +46,10 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .topbar .title{font-family:Marcellus,Georgia,serif;font-size:1.15rem}
 
 /* ---------- Conversation ---------- */
-#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;justify-content:center;padding:8px 16px 16px}
+#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
 #log{width:100%;max-width:768px;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;min-height:100%}
 
-.item{display:flex;flex-direction:column;gap:8px;width:100%}
+.item{display:flex;flex-direction:column;gap:8px;width:100%;content-visibility:auto;contain-intrinsic-size:auto 120px}
 .item.user{align-items:flex-end}
 .item.bot{align-items:flex-start}
 .bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -71,12 +71,9 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 button.chip{font:600 .9rem/1.2 Figtree,system-ui,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--bark);transition:background .2s,color .2s,border-color .2s}
 button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
 
-/* Thinking animation */
-.think{padding:6px 2px;font-weight:600}
-.think .shine{display:inline-block;background:linear-gradient(90deg,var(--muted) 0%,var(--muted) 35%,var(--bark) 50%,var(--muted) 65%,var(--muted) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
-.think .shine.swap{animation:fadeIn .45s ease both,shine 1.8s linear infinite}
-@keyframes shine{0%{background-position:150% 0}100%{background-position:-150% 0}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Thinking animation: opacity only, so scrolling never repaints for it */
+.think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
 
 /* ---------- Bottom composer ---------- */
 .bottom{flex:0 0 auto;padding:6px 16px 12px;background:var(--stone)}
@@ -421,19 +418,12 @@ function showThinking() {
   el.className = "think";
   el.setAttribute("role", "status");
   el.setAttribute("aria-label", "BioSheild is thinking");
-
-  const span = document.createElement("span");
-  span.className = "shine";
-  span.textContent = THINK_STEPS[0];
-  el.append(span);
+  el.textContent = THINK_STEPS[0];
 
   let step = 0;
   el._timer = setInterval(() => {
     step = (step + 1) % THINK_STEPS.length;
-    span.textContent = THINK_STEPS[step];
-    span.classList.remove("swap");
-    void span.offsetWidth;
-    span.classList.add("swap");
+    el.textContent = THINK_STEPS[step];
   }, 1800);
 
   log.append(el);
