@@ -267,11 +267,6 @@ body.authed #loginScreen { display:none; }
 .profile-menu button:hover,.profile-menu button:focus-visible{background:var(--line)}
 .profile-menu #logoutBtn{color:#b3261e}
 /* Profile picture */
-.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-.avatar.big{width:64px;height:64px;font-size:1.4rem;flex:0 0 64px}
-.pic-row{display:flex;gap:14px;align-items:center}
-.pic-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.pic-msg{font-size:.9rem;color:var(--muted)}
 </style>
 </head>
 
@@ -387,15 +382,6 @@ body.authed #loginScreen { display:none; }
     <h3 id="settingsTitle">Settings</h3>
     <p>Signed in as <strong id="settingsName"></strong>.</p>
     <p id="settingsCount"></p>
-    <div class="pic-row">
-      <div class="avatar big" id="settingsAvatar" aria-hidden="true">?</div>
-      <div class="pic-actions">
-        <button type="button" id="avatarChoose">Choose picture</button>
-        <input type="file" id="avatarInput" accept="image/*" hidden>
-        <button type="button" id="avatarRemove">Remove picture</button>
-      </div>
-    </div>
-    <p class="pic-msg" id="avatarMsg" role="status" hidden></p>
     <div class="row">
       <button type="button" id="settingsClose">Close</button>
       <button type="button" class="danger" id="settingsClear">Delete my chats</button>
@@ -1584,7 +1570,7 @@ function startChat(username) {
   save();
   autosize();
   q.focus();
-  showAvatar(username, getAvatar(currentUser));
+  profileBtn.textContent = username.charAt(0).toUpperCase();
   profileName.textContent = username;
 }
 
@@ -1625,8 +1611,6 @@ function closeSettings() { settingsDlg.hidden = true; }
 openSettingsBtn.addEventListener("click", () => {
   closeProfile();
   settingsName.textContent = currentUser || "";
-  avatarMsg.hidden = true;
-  showAvatar(currentUser, getAvatar(currentUser));
   const n = chats.filter(c => c.items.length > 0).length;
   settingsCount.textContent = "Saved chats for this account on this browser: " + n + ".";
   settingsDlg.hidden = false;
@@ -1646,90 +1630,6 @@ settingsClear.addEventListener("click", () => {
   renderHistory();
   save();
   closeSettings();
-});
-
-/* ---------- Profile picture (saved per account in this browser) ---------- */
-
-const AVATAR_PREFIX = "biosheild-avatar-v1:";
-const settingsAvatar = $("settingsAvatar");
-const avatarChoose = $("avatarChoose");
-const avatarInput = $("avatarInput");
-const avatarRemove = $("avatarRemove");
-const avatarMsg = $("avatarMsg");
-
-function getAvatar(user) {
-  try { return user ? localStorage.getItem(AVATAR_PREFIX + user) : null; } catch { return null; }
-}
-
-function saveAvatar(user, dataUrl) {
-  try { localStorage.setItem(AVATAR_PREFIX + user, dataUrl); return true; } catch { return false; }
-}
-
-// Shows the picture, or the first letter of the username when there is none
-function showAvatar(username, dataUrl) {
-  for (const el of [profileBtn, settingsAvatar]) {
-    el.textContent = "";
-    if (dataUrl) {
-      const img = document.createElement("img");
-      img.src = dataUrl;
-      img.alt = "";
-      el.append(img);
-    } else {
-      el.textContent = username ? username.charAt(0).toUpperCase() : "?";
-    }
-  }
-}
-
-// Crops the image to a square and shrinks it, so it stays small in storage
-function resizeImage(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
-      const sx = (img.naturalWidth - side) / 2;
-      const sy = (img.naturalHeight - side) / 2;
-      const size = 128;
-      const c = document.createElement("canvas");
-      c.width = size;
-      c.height = size;
-      c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.85));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("unreadable image")); };
-    img.src = url;
-  });
-}
-
-function setAvatarMsg(text) {
-  avatarMsg.textContent = text;
-  avatarMsg.hidden = false;
-}
-
-avatarChoose.addEventListener("click", () => avatarInput.click());
-
-avatarInput.addEventListener("change", async () => {
-  const file = avatarInput.files && avatarInput.files[0];
-  avatarInput.value = "";
-  if (!file || !currentUser) return;
-  if (!file.type.startsWith("image/")) return setAvatarMsg("Please choose an image file.");
-  if (file.size > 10 * 1024 * 1024) return setAvatarMsg("That image is over 10 MB. Choose a smaller one.");
-  try {
-    const dataUrl = await resizeImage(file);
-    if (!saveAvatar(currentUser, dataUrl)) return setAvatarMsg("Could not save the picture. Browser storage may be full.");
-    showAvatar(currentUser, dataUrl);
-    setAvatarMsg("Profile picture updated.");
-  } catch {
-    setAvatarMsg("Could not read that image. Try another one.");
-  }
-});
-
-avatarRemove.addEventListener("click", () => {
-  if (!currentUser) return;
-  try { localStorage.removeItem(AVATAR_PREFIX + currentUser); } catch {}
-  showAvatar(currentUser, null);
-  setAvatarMsg("Profile picture removed.");
 });
 
 document.addEventListener("click", e => {
