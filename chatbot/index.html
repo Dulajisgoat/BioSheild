@@ -43,6 +43,14 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .hist-item[aria-current="true"]{background:#eae7e122;opacity:1}
 .side-foot{margin-top:auto;padding:8px 12px;font-size:.78rem;color:#fff;font-family:Marcellus,Georgia,serif}
 
+/* Account row, pinned to the bottom of the sidebar */
+.side-account{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;background:transparent;border:0;color:#fff;text-align:left;transition:background .2s}
+.side-account:hover{background:#eae7e11a}
+.side-account .avatar{width:32px;height:32px;font-size:.9rem;flex:0 0 32px;background:var(--sage);color:#fff}
+.side-account-text{display:flex;flex-direction:column;min-width:0;gap:1px}
+.side-account-name{font-weight:600;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-account-sub{font-size:.76rem;color:#eae7e199;font-family:Marcellus,Georgia,serif}
+
 .main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%;position:relative}
 .topbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;flex:0 0 auto}
 .navbtn{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--bark);display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
@@ -351,7 +359,13 @@ body.authed #loginScreen { display:none; }
     </button>
     <p class="history-label">Recent</p>
     <nav class="history" id="history" aria-label="Recent chats"></nav>
-    <p class="side-foot">BioSheild · student prototype</p>
+    <button type="button" class="side-account" id="profileBtn" aria-haspopup="dialog" aria-expanded="false">
+      <span class="avatar" id="profileAvatarSide" aria-hidden="true">?</span>
+      <span class="side-account-text">
+        <span class="side-account-name" id="profileNameSide"></span>
+        <span class="side-account-sub">BioSheild</span>
+      </span>
+    </button>
   </aside>
 
   <div class="scrim" id="scrim" hidden></div>
@@ -369,7 +383,6 @@ body.authed #loginScreen { display:none; }
       <button type="button" class="navbtn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode">
         <span class="theme-icon" aria-hidden="true"></span>
       </button>
-      <button type="button" class="avatar" id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Account" title="Account">?</button>
     </header>
 
     <main id="scroll" aria-label="Conversation">
@@ -1595,6 +1608,8 @@ renderChips();
 /* ---------- Accounts: each account has its own saved chats ---------- */
 
 const profileBtn = $("profileBtn");
+const profileAvatarSide = $("profileAvatarSide");
+const profileNameSide = $("profileNameSide");
 const profileModal = $("profileModal");
 const profileCloseBtn = $("profileCloseBtn");
 const profileName = $("profileName");
@@ -1619,8 +1634,9 @@ function startChat(username) {
   autosize();
   q.focus();
   const letter = username.charAt(0).toUpperCase();
-  profileBtn.textContent = letter;
+  profileAvatarSide.textContent = letter;
   profileBigAvatar.textContent = letter;
+  profileNameSide.textContent = username;
   profileName.textContent = username;
 }
 
