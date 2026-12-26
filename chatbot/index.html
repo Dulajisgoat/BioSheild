@@ -651,4 +651,657 @@ autosize();
 q.focus();
 </script>
 </body>
+</html><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#262926">
+<link rel="icon" type="image/png" sizes="64x64" href="/images/icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<title>BioSheild | Chat</title>
+<meta name="description" content="Chat with the BioSheild assistant about night-time light near mangrove coasts.">
+
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+
+<style>
+:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 62%,transparent);--side:#1f221f;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stone);color:var(--bark);font:16px/1.6 Figtree,system-ui,sans-serif;overflow:hidden}
+p{margin:0}
+button,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Layout: sidebar + main ---------- */
+.app{display:flex;height:100vh;height:100dvh;width:100%}
+
+.side{flex:0 0 260px;background:var(--side);color:var(--stone);display:flex;flex-direction:column;padding:12px;gap:12px;transition:flex-basis .25s ease,padding .25s ease,opacity .25s ease;overflow:hidden}
+.side.collapsed{flex-basis:0;padding:12px 0;opacity:0}
+.newchat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid #eae7e11f;color:var(--stone);font-weight:600;font-size:.95rem;text-align:left;transition:background .2s}
+.newchat:hover{background:#eae7e11a}
+.newchat svg,.navbtn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.history-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#eae7e18a;padding:8px 12px 2px}
+.history{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.hist-item{display:block;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:var(--stone);text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.hist-item:hover{background:#eae7e116;opacity:1}
+.hist-item[aria-current="true"]{background:#eae7e122;opacity:1}
+.side-foot{margin-top:auto;padding:8px 12px;font-size:.78rem;color:#eae7e18a;font-family:Marcellus,Georgia,serif}
+
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%;position:relative}
+.topbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;flex:0 0 auto}
+.navbtn{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--bark);display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+.navbtn:hover{background:var(--line)}
+.topbar .title{font-family:Marcellus,Georgia,serif;font-size:1.15rem}
+
+/* ---------- Conversation ---------- */
+#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
+#log{width:100%;max-width:768px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+/* Pushes a short chat down to the input bar, but shrinks to nothing when the chat is long, so the top messages stay reachable */
+#log::before{content:"";flex:1 1 auto;min-height:0}
+
+.item{display:flex;flex-direction:column;gap:8px;width:100%}
+.item.user{align-items:flex-end}
+.item.bot{align-items:flex-start}
+.bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{width:100%;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 2px}
+.answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);background:#fff;border-radius:12px;padding:12px 14px;line-height:1.5}
+
+.sources{width:100%;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+.sources p{font-weight:600;color:var(--muted);margin:0 0 4px}
+.sources ol{margin:0;padding-left:20px}
+.sources li{margin:0 0 3px}
+.sources a{font-weight:600;color:var(--bark)}
+
+/* Placeholder in the middle */
+.placeholder{margin:auto;padding:24px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.placeholder img{width:60px;height:60px;border-radius:16px;display:block}
+.placeholder h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.1rem);margin:0;line-height:1.2}
+.placeholder p{color:var(--muted);max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+button.chip{font:600 .9rem/1.2 Figtree,system-ui,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--bark);transition:background .2s,color .2s,border-color .2s}
+button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
+
+/* Thinking animation: opacity only, so scrolling never repaints for it */
+.think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ---------- Bottom composer ---------- */
+.bottom{flex:0 0 auto;padding:6px 16px 12px;background:var(--stone)}
+.composer{width:100%;max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:8px 8px 8px 18px;box-shadow:0 8px 28px -20px #26292699}
+textarea{flex:1 1 auto;resize:none;border:0;outline:0;background:transparent;color:var(--bark);font-size:1rem;line-height:1.5;padding:10px 0;min-height:26px;max-height:200px}
+textarea::placeholder{color:var(--muted)}
+#send{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
+#send:hover:not(:disabled){background:var(--sage);color:#fff;transform:translateY(-1px)}
+#send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.foot{max-width:768px;margin:8px auto 0;text-align:center;font-size:.76rem;color:var(--muted)}
+
+/* Mobile: sidebar slides over the page */
+.scrim{display:none}
+@media(max-width:800px){
+  .side{position:fixed;z-index:30;top:0;left:0;bottom:0;flex-basis:270px;width:270px;transform:translateX(0);transition:transform .25s ease;box-shadow:0 0 40px #0005}
+  .side.collapsed{flex-basis:270px;padding:12px;opacity:1;transform:translateX(-100%)}
+  .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:20}
+  .scrim[hidden]{display:none!important}
+  #scroll{padding:8px 12px 12px}
+  .bubble-user{max-width:92%}
+  .placeholder h2{font-size:1.6rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="side collapsed" id="side" aria-label="Chats">
+    <button type="button" class="newchat" id="newChat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New chat
+    </button>
+    <p class="history-label">Recent</p>
+    <nav class="history" id="history" aria-label="Recent chats"></nav>
+    <p class="side-foot">BioSheild · student prototype</p>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="navbtn" id="toggle" aria-label="Show or hide chats" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <span class="title">BioSheild</span>
+    </header>
+
+    <main id="scroll" aria-label="Conversation">
+      <div id="log" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="placeholder" id="placeholder">
+          <img src="/images/icon.png" alt="" width="60" height="60">
+          <h2>How can I help?</h2>
+          <p>Ask about night-time light near mangrove coasts, satellite readings, or how the app works.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottom">
+      <form class="composer" id="form">
+        <label for="q" class="sr">Message</label>
+        <textarea id="q" rows="1" maxlength="1000" placeholder="Message BioSheild" autocomplete="off"></textarea>
+        <button type="submit" id="send" aria-label="Send message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+      </form>
+      <p class="foot">AI answers can be wrong. Check the sources before you use any figure.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// The Groq and Tavily keys are Worker secrets. They never appear in this page.
+const WORKER_BASE = "https://biosheild-worker.codexdeveloper83.workers.dev";
+const CHAT_URL = WORKER_BASE + "/api/chat";
+const TITLE_URL = WORKER_BASE + "/api/title";
+
+const STORAGE_KEY = "biosheild-chats-v1";
+const DEFAULT_TITLE = "New chat";
+const MAX_CHATS = 50;
+const MAX_CHARS = 1000;
+const HISTORY_LIMIT = 10;
+const TIMEOUT_MS = 90000;
+
+const SUGGESTIONS = [
+  "What is artificial light at night?",
+  "What does NASA FIRMS detect?",
+  "Why is a colour check needed?",
+  "How do I prepare a CSV for the app?"
+];
+
+const THINK_STEPS = [
+  "Thinking what to say…",
+  "Searching the web…",
+  "Checking the sources…",
+  "Writing a clear answer…"
+];
+
+const $ = id => document.getElementById(id);
+const side = $("side");
+const scrim = $("scrim");
+const historyList = $("history");
+const scroll = $("scroll");
+const log = $("log");
+const placeholder = $("placeholder");
+const form = $("form");
+const q = $("q");
+const send = $("send");
+const chips = $("chips");
+
+let chats = [];
+let current = null;
+let busy = false;
+let nextId = 1;
+
+/* ---------- Saving in this browser (localStorage) ---------- */
+
+function isItem(i) {
+  return i && typeof i === "object" &&
+    ["user", "bot", "error"].includes(i.kind) &&
+    typeof i.text === "string";
+}
+
+function cleanChat(c) {
+  if (!c || typeof c.id !== "number" || typeof c.title !== "string") return null;
+  const items = Array.isArray(c.items) ? c.items.filter(isItem) : [];
+  const history = Array.isArray(c.history)
+    ? c.history.filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    : [];
+  return { id: c.id, title: c.title.slice(0, 80), items, history };
+}
+
+function fallbackTitle(message) {
+  return message.length > 36 ? message.slice(0, 36) + "…" : message;
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      chats,
+      currentId: current ? current.id : null,
+      nextId
+    }));
+  } catch {
+    // Storage is full or blocked. The chat still works for this visit.
+  }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.chats)) return;
+
+    chats = data.chats.map(cleanChat).filter(Boolean).slice(0, MAX_CHATS);
+
+    // A chat that was still waiting for its name gets one from its first message
+    for (const c of chats) {
+      const first = c.items.find(i => i.kind === "user");
+      if (c.title === DEFAULT_TITLE && first) c.title = fallbackTitle(first.text);
+    }
+
+    nextId = Math.max(Number(data.nextId) || 1, ...chats.map(c => c.id + 1));
+    current = chats.find(c => c.id === data.currentId) || chats[0] || null;
+  } catch {
+    chats = [];
+    current = null;
+  }
+}
+
+/* ---------- Chats ---------- */
+
+function makeChat() {
+  return { id: nextId++, title: DEFAULT_TITLE, items: [], history: [] };
+}
+
+function newChat() {
+  if (busy) return;
+
+  // Do not pile up empty chats
+  if (current && current.items.length === 0) {
+    closeSide();
+    q.focus();
+    return;
+  }
+
+  current = makeChat();
+  chats.unshift(current);
+  if (chats.length > MAX_CHATS) chats.length = MAX_CHATS;
+
+  renderChat();
+  renderHistory();
+  save();
+  closeSide();
+  q.focus();
+}
+
+function openChat(id) {
+  if (busy) return;
+  const c = chats.find(x => x.id === id);
+  if (!c) return;
+
+  current = c;
+  renderChat();
+  renderHistory();
+  save();
+  closeSide();
+}
+
+function renderHistory() {
+  historyList.textContent = "";
+  for (const c of chats) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hist-item";
+    b.textContent = c.title;
+    b.setAttribute("aria-current", c === current ? "true" : "false");
+    b.addEventListener("click", () => openChat(c.id));
+    historyList.append(b);
+  }
+}
+
+function setTitle(chat, title) {
+  const clean = String(title).replace(/\s+/g, " ").trim().slice(0, 60);
+  chat.title = clean || DEFAULT_TITLE;
+  save();
+  renderHistory();
+}
+
+// Groq names the chat from its first message. If that fails, a short copy of the message is used.
+async function requestTitle(chat, message, answer = "") {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const response = await fetch(TITLE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: message.slice(0, 500),
+        answer: answer.slice(0, 600)
+      }),
+      signal: controller.signal
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || typeof data.title !== "string") {
+      throw new Error("No title");
+    }
+
+    setTitle(chat, data.title);
+  } catch {
+    setTitle(chat, fallbackTitle(message));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ---------- Rendering messages ---------- */
+
+function scrollDown() {
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+// True when the reader is at, or close to, the newest message
+function nearBottom() {
+  return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
+}
+
+function renderChat() {
+  log.textContent = "";
+  log.append(placeholder);
+  placeholder.hidden = current.items.length > 0;
+  for (const item of current.items) {
+    log.append(buildItem(item));
+  }
+  scrollDown();
+}
+
+function buildItem(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "item " + (item.kind === "user" ? "user" : "bot");
+
+  if (item.kind === "user") {
+    const b = document.createElement("div");
+    b.className = "bubble-user";
+    b.textContent = item.text;
+    wrap.append(b);
+    return wrap;
+  }
+
+  if (item.kind === "error") {
+    const e = document.createElement("div");
+    e.className = "answer-error";
+    e.textContent = item.text;
+    wrap.append(e);
+    return wrap;
+  }
+
+  const a = document.createElement("div");
+  a.className = "answer";
+  a.textContent = item.text;
+  wrap.append(a);
+
+  if (Array.isArray(item.sources) && item.sources.length) {
+    const box = document.createElement("div");
+    box.className = "sources";
+    const title = document.createElement("p");
+    title.textContent = "Sources to check";
+    const ol = document.createElement("ol");
+    for (const s of item.sources) {
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = s.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = s.name;
+      li.append(link);
+      ol.append(li);
+    }
+    box.append(title, ol);
+    wrap.append(box);
+  }
+  return wrap;
+}
+
+function addItem(chat, item) {
+  chat.items.push(item);
+  if (chat === current) {
+    // Your own message always scrolls into view. A reply only scrolls if you were already at the bottom.
+    const follow = item.kind === "user" || nearBottom();
+    placeholder.hidden = true;
+    log.append(buildItem(item));
+    if (follow) scrollDown();
+  }
+  save();
+}
+
+function showThinking() {
+  const el = document.createElement("div");
+  el.className = "think";
+  el.setAttribute("role", "status");
+  el.setAttribute("aria-label", "BioSheild is thinking");
+  el.textContent = THINK_STEPS[0];
+
+  let step = 0;
+  el._timer = setInterval(() => {
+    step = (step + 1) % THINK_STEPS.length;
+    el.textContent = THINK_STEPS[step];
+  }, 1800);
+
+  const follow = nearBottom();
+  log.append(el);
+  if (follow) scrollDown();
+  return el;
+}
+
+function stopThinking(el) {
+  clearInterval(el._timer);
+  el.remove();
+}
+
+/* ---------- Text clean-up and links ---------- */
+
+function plain(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "• ");
+}
+
+function safeUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function cleanSources(list) {
+  return (Array.isArray(list) ? list : [])
+    .map(s => ({
+      name: ((s && typeof s.name === "string" && s.name) || (s && s.url) || "Source").slice(0, 120),
+      href: s ? safeUrl(s.url) : null
+    }))
+    .filter(s => s.href)
+    .slice(0, 6);
+}
+
+/* ---------- Sending ---------- */
+
+function setBusy(on) {
+  busy = on;
+  send.disabled = on;
+}
+
+function autosize() {
+  q.style.height = "auto";
+  q.style.height = Math.min(q.scrollHeight, 200) + "px";
+}
+
+async function ask(text) {
+  if (busy) return;
+
+  const chat = current;
+  const isFirst = chat.items.length === 0;
+
+  setBusy(true);
+  chips.hidden = true;
+
+  addItem(chat, { kind: "user", text });
+  chat.history.push({ role: "user", content: text });
+
+  const thinking = showThinking();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const response = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: chat.history.slice(-HISTORY_LIMIT) }),
+      signal: controller.signal
+    });
+
+    const raw = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error("The assistant sent an unexpected reply. Please try again.");
+    }
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "The assistant could not answer right now.");
+    }
+
+    if (typeof data.answer !== "string" || !data.answer.trim()) {
+      throw new Error("No answer was returned. Please try again.");
+    }
+
+    const answer = plain(data.answer.trim());
+
+    stopThinking(thinking);
+    addItem(chat, { kind: "bot", text: answer, sources: cleanSources(data.sources) });
+    chat.history.push({ role: "assistant", content: answer });
+
+    // Name the chat from the first question and its answer
+    if (isFirst) requestTitle(chat, text, answer);
+
+  } catch (error) {
+    stopThinking(thinking);
+
+    // Drop the unanswered question so the next try starts cleanly
+    const last = chat.history[chat.history.length - 1];
+    if (last && last.role === "user") chat.history.pop();
+
+    let message;
+    if (error.name === "AbortError") {
+      message = "That took too long. Please try again.";
+    } else if (error instanceof TypeError) {
+      message = "Could not reach the assistant. Check your connection and try again.";
+    } else {
+      message = error.message || "Something went wrong. Please try again.";
+    }
+
+    addItem(chat, { kind: "error", text: message });
+
+    // Still name the chat if the first question failed
+    if (isFirst) requestTitle(chat, text);
+
+  } finally {
+    clearTimeout(timer);
+    setBusy(false);
+    save();
+    q.focus();
+  }
+}
+
+/* ---------- Sidebar (mobile and desktop) ---------- */
+
+function isMobile() {
+  return window.matchMedia("(max-width: 800px)").matches;
+}
+
+function openSide() {
+  side.classList.remove("collapsed");
+  $("toggle").setAttribute("aria-expanded", "true");
+  if (isMobile()) scrim.hidden = false;
+}
+
+function closeSide() {
+  if (isMobile()) {
+    side.classList.add("collapsed");
+    scrim.hidden = true;
+    $("toggle").setAttribute("aria-expanded", "false");
+  }
+}
+
+$("toggle").addEventListener("click", () => {
+  if (side.classList.contains("collapsed")) {
+    openSide();
+  } else {
+    side.classList.add("collapsed");
+    scrim.hidden = true;
+    $("toggle").setAttribute("aria-expanded", "false");
+  }
+});
+
+scrim.addEventListener("click", closeSide);
+$("newChat").addEventListener("click", newChat);
+
+/* ---------- Input ---------- */
+
+function renderChips() {
+  chips.textContent = "";
+  for (const text of SUGGESTIONS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = text;
+    b.addEventListener("click", () => ask(text));
+    chips.append(b);
+  }
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (busy) return;
+
+  const text = q.value.trim();
+  if (!text) return;
+
+  q.value = "";
+  autosize();
+  ask(text);
+});
+
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+q.addEventListener("input", autosize);
+
+/* ---------- Start ---------- */
+
+load();
+if (!current) {
+  current = makeChat();
+  chats.unshift(current);
+}
+
+renderChips();
+renderChat();
+renderHistory();
+save();
+if (!isMobile()) openSide();
+autosize();
+q.focus();
+</script>
+</body>
 </html>
