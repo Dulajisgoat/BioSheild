@@ -29,7 +29,12 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- Layout: sidebar + main ---------- */
-.app{display:flex;height:100vh;height:100dvh;width:100%}
+.app{display:flex;height:100vh;height:100dvh;width:100%;position:relative;z-index:1}
+/* Full-page background image, behind the sidebar and chat */
+.app-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--stone)}
+.app-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.app-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--stone) 30%,transparent),color-mix(in srgb,var(--stone) 62%,transparent))}
+body:not(.authed) .app-bg{display:none}
 body.authed .app{animation:appIn .6s cubic-bezier(.2,.7,.2,1) both}
 @keyframes appIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
@@ -42,7 +47,7 @@ body.authed .app{animation:appIn .6s cubic-bezier(.2,.7,.2,1) both}
 .side-head .navbtn:hover{background:#eae7e116}
 .side-head span{font-family:Marcellus,Georgia,serif;font-size:1.55rem;line-height:1}
 
-.navitem{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:#fff;font-weight:400;font-size:1rem;text-align:left;transition:background .2s}
+.navitem{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:9px 12px;border-radius:12px;background:#eae7e10d;border:1px solid #eae7e117;color:#fff;font-weight:400;font-size:1rem;text-align:left;transition:background .2s}
 .navitem:hover{background:#eae7e116}
 #newChat{background:#eae7e121}
 #newChat:hover{background:#eae7e12b}
@@ -69,7 +74,7 @@ body.authed .app{animation:appIn .6s cubic-bezier(.2,.7,.2,1) both}
 .hist-item::before{content:"";display:inline-block;width:6px;height:6px;margin:0 16px 2px 6px;border:1.5px solid currentColor;border-radius:50%;opacity:.55;vertical-align:middle}
 .hist-row.pinned .hist-item::before{background:currentColor}
 .hist-item:hover{background:transparent;opacity:1}
-.hist-row{display:flex;align-items:center;border-radius:10px;padding-right:4px}
+.hist-row{display:flex;align-items:center;border-radius:12px;background:#eae7e10d;border:1px solid #eae7e117;padding-right:4px}
 .hist-row:hover{background:#eae7e116}
 .hist-row.active{background:#eae7e122}
 .hist-row.active .hist-item,.hist-row:hover .hist-item{opacity:1}
@@ -159,6 +164,12 @@ textarea::placeholder{color:var(--muted)}
 .tool:hover{background:var(--line)}
 .tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tool.listening{background:var(--alert);color:#fff}
+/* Globe icon built from CSS: a ring, a vertical meridian and an equator */
+.globe{position:relative;display:block;width:18px;height:18px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+.globe::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%);border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+.globe::after{content:"";position:absolute;left:0;right:0;top:50%;height:0;border-top:2px solid currentColor;transform:translateY(-1px)}
+#researchBtn[aria-pressed="true"]{background:var(--sage);color:#fff}
+#researchBtn[aria-pressed="true"]:hover{background:var(--sage);color:#fff;opacity:.9}
 #plusBtn[aria-expanded="true"]{background:var(--line)}
 #send{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
 #send:hover:not(:disabled){background:var(--sage);color:#fff;transform:translateY(-1px)}
@@ -368,6 +379,7 @@ body.authed #loginScreen { display:none; }
   </section>
 </main>
 </div>
+<div class="app-bg" aria-hidden="true"><img src="/images/background.png" alt=""></div>
 <div class="app">
 
   <aside class="side collapsed" id="side" aria-label="Chats">
@@ -452,6 +464,9 @@ body.authed #loginScreen { display:none; }
           <button type="button" class="tool" id="micBtn" aria-label="Speak your question" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </button>
+          <button type="button" class="tool" id="researchBtn" aria-pressed="false" aria-label="Turn on research mode" title="Research mode">
+            <span class="globe" aria-hidden="true"></span>
+          </button>
           <button type="submit" id="send" aria-label="Send message">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
           </button>
@@ -490,6 +505,10 @@ body.authed #loginScreen { display:none; }
           <div class="qol-row">
             <span>Snow</span>
             <button type="button" class="switch" id="qolSnow" role="switch" aria-checked="true" aria-label="Snow"></button>
+          </div>
+          <div class="qol-row">
+            <span>Research mode</span>
+            <button type="button" class="switch" id="qolResearch" role="switch" aria-checked="false" aria-label="Research mode">
           </div>
         </div>
       </div></div>
@@ -587,6 +606,7 @@ let busy = false;
 let nextId = 1;
 let searchTerm = "";
 let pinnedOnly = false;
+let researchMode = false;
 
 /* ---------- Empty state: the composer sits in the middle until the first message ---------- */
 
@@ -1165,7 +1185,10 @@ async function ask(text) {
     const response = await fetch(CHAT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: chat.history.slice(-HISTORY_LIMIT) }),
+      body: JSON.stringify({
+        messages: chat.history.slice(-HISTORY_LIMIT),
+        mode: researchMode ? "research" : "standard"
+      }),
       signal: controller.signal
     });
 
@@ -1821,6 +1844,30 @@ q.addEventListener("input", autosize);
   resize();
   apply();
 })();
+
+/* ---------- Research mode: the globe button and the Quality of life switch share one setting ---------- */
+
+const RESEARCH_KEY = "biosheild-research-v1";
+const researchBtn = $("researchBtn");
+const qolResearch = $("qolResearch");
+
+function setResearch(on, remember = true) {
+  researchMode = on;
+  researchBtn.setAttribute("aria-pressed", String(on));
+  researchBtn.setAttribute("aria-label", on ? "Turn off research mode" : "Turn on research mode");
+  researchBtn.setAttribute("title", on ? "Research mode on" : "Research mode");
+  qolResearch.setAttribute("aria-checked", String(on));
+  if (remember) {
+    try { localStorage.setItem(RESEARCH_KEY, on ? "on" : "off"); } catch {}
+  }
+}
+
+researchBtn.addEventListener("click", () => setResearch(!researchMode));
+qolResearch.addEventListener("click", () => setResearch(!researchMode));
+
+let savedResearch = null;
+try { savedResearch = localStorage.getItem(RESEARCH_KEY); } catch {}
+setResearch(savedResearch === "on", false);
 
 /* ---------- Light and dark mode ---------- */
 
