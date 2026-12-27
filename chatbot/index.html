@@ -139,7 +139,7 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 .placeholder{width:100%;max-width:768px;margin:auto;padding:24px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;transition:opacity .35s ease,transform .35s ease}
 .placeholder.leaving{opacity:0;transform:translateY(-14px);pointer-events:none}
 .placeholder h2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.9rem,4.6vw,2.9rem);margin:0;line-height:1.15}
-.placeholder h2 img{width:clamp(38px,5vw,50px);height:clamp(38px,5vw,50px);border-radius:12px;display:block}
+.placeholder h2 img{width:clamp(46px,6vw,66px);height:auto;border-radius:0;display:block}
 
 .main.empty{justify-content:center;padding-top:4vh}
 .main.empty .topbar{position:absolute;top:0;left:0;right:0}
@@ -147,7 +147,6 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 .main.empty #log{min-height:0}
 .main.empty .placeholder{margin:0 auto;padding:0 8px 30px}
 
-#placeholder{display:none}
 .think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite;transition:opacity .25s ease}
 .think.out{animation:none;opacity:0;pointer-events:none}
 @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
@@ -447,6 +446,7 @@ body.authed #loginScreen { display:none; }
     <main id="scroll" aria-label="Conversation">
       <div id="log" role="log" aria-live="polite" aria-relevant="additions">
         <div class="placeholder" id="placeholder">
+          <h2><img src="/images/icon.png" alt="" width="66" height="66"><span id="greetText">How can I help?</span></h2>
 
         </div>
       </div>
@@ -1213,7 +1213,9 @@ async function ask(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         messages: chat.history.slice(-HISTORY_LIMIT),
-        mode: researchMode ? "research" : "standard"
+        mode: researchMode ? "research" : "standard",
+        timeOfDay: currentTimeOfDay(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
       }),
       signal: controller.signal
     });
@@ -1913,6 +1915,29 @@ themeBtn.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme !== "dark");
 });
 
+/* ---------- Time of day: uses the visitor's own clock and time zone ---------- */
+
+function currentTimeOfDay() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 21) return "evening";
+  return "night";
+}
+
+function applyGreeting() {
+  const el = $("greetText");
+  if (!el) return;
+  const period = currentTimeOfDay();
+  const text = {
+    morning: "Good morning, how can I help?",
+    afternoon: "Good afternoon, how can I help?",
+    evening: "Good evening, how can I help?",
+    night: "Up late? How can I help?"
+  }[period];
+  el.textContent = text;
+}
+
 /* ---------- Start ---------- */
 
 let dockPref = null;
@@ -1920,6 +1945,8 @@ try { dockPref = localStorage.getItem(DOCK_KEY); } catch {}
 setDock(isMobile() ? false : dockPref !== "closed", false);
 setTheme(document.documentElement.dataset.theme === "dark", false);
 renderSuggestions();
+applyGreeting();
+setInterval(applyGreeting, 60000);
 
 /* ---------- Accounts: each account has its own saved chats ---------- */
 
