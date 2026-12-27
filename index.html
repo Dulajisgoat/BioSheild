@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#262926">
 <link rel="icon" type="image/png" sizes="64x64" href="images/icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-<title>BioSheild | Landing page</title>
+<title>BioShield | Landing page</title>
 <meta name="description" content="Monitor night-time light near mangrove coasts using satellite readings, AI reports and source checks.">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
@@ -67,7 +67,6 @@ li{margin-bottom:22px}
 ol{padding-left:24px;margin:0 0 8px}
 ol li{margin-bottom:clamp(10px,1.8vh,22px)}
 .note{border-left:3px solid var(--sage);padding:4px 16px;font-size:1rem;margin-top:24px}
-#answer-text{white-space:pre-wrap}#answer-text,#source-list,#check-status{overflow-wrap:anywhere}
 
 /* ---------- Shuffled card deck ---------- */
 .deck-section{overflow-x:clip}
@@ -147,6 +146,13 @@ section:nth-of-type(even) .step{background:var(--stone)}
 .step p{font-size:clamp(.95rem,2vh,1.05rem);line-height:1.55;margin:0;max-width:none}
 .howto .app-pill{margin:0}
 
+/* ---------- Profile: quality of life list ---------- */
+.profile-list{list-style:none;padding:0;margin:0 0 clamp(14px,2.4vh,22px)}
+.profile-list li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(10px,1.8vh,16px) 0;border-bottom:1px solid var(--line);margin:0}
+.profile-list li:first-child{border-top:1px solid var(--line)}
+.profile-list li span:last-child{font-size:.92rem;color:var(--sage);font-weight:600}
+.profile-soon{font-family:Marcellus,Georgia,serif;font-size:clamp(1.1rem,2.4vh,1.3rem);margin:clamp(12px,2vh,18px) 0 0}
+
 /* ---------- Try the demo layout ---------- */
 .demo-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
 .demo-lead{margin-bottom:clamp(10px,2vh,18px)}
@@ -183,6 +189,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
   .step-no{flex:0 0 auto}
   .step h3{flex:1 1 0;margin:4px 0 0}
   .step p{flex-basis:100%;margin:0}
+  .profile-list li{padding:10px 0}
 }
 /* Short screens (landscape phones, small windows): keep every section on one screen */
 @media(max-height:600px) and (min-width:701px){
@@ -192,6 +199,76 @@ section:nth-of-type(even) .step{background:var(--stone)}
   .step{padding:12px 16px}
   .step p{font-size:.88rem}
 }
+
+
+
+/* Chatbot for BioShield: fits one screen, two columns */
+#chatbot{min-height:100vh;min-height:100svh;display:flex;align-items:center}
+#chatbot .w{width:100%}
+#chatbot h2{margin-bottom:clamp(10px,2vh,18px)}
+#chatbot>.w>p{margin-bottom:clamp(18px,3vh,30px)}
+.chatbot-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-bottom:clamp(18px,3vh,30px)}
+.chatbot-col h3{margin-bottom:10px}
+.chatbot-col p{font-size:clamp(.92rem,1.9vh,1.05rem);line-height:1.6;margin-bottom:0}
+.chatbot-col ul{margin:0;padding-left:22px}
+.chatbot-col li{margin-bottom:10px;font-size:clamp(.92rem,1.9vh,1.05rem);line-height:1.5}
+@media(max-width:800px){
+  #chatbot{min-height:0}
+  .chatbot-grid{grid-template-columns:1fr;gap:20px}
+}
+
+
+/* Benefits mini card-deck (same pattern as the agencies deck, scaled down) */
+.cb-deck{
+  --sh:clamp(160px,22vh,210px);--ch:calc(var(--sh)*.82);--cw:calc(var(--ch)*.82);
+  --deck-x:26%;--deck-top:calc(50% - var(--ch)/2);--read-x:46%;--read-w:54%;
+  --back:repeating-linear-gradient(45deg,#ffffff0d 0 2px,transparent 2px 11px) var(--bark);
+  position:relative;height:var(--sh)
+}
+.cb-card{
+  position:absolute;left:calc(var(--deck-x) - var(--cw)/2);top:var(--deck-top);
+  width:var(--cw);height:var(--ch);z-index:var(--z,1);perspective:1200px;
+  transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--rot,0deg));
+  transition:left .6s cubic-bezier(.22,.8,.24,1),top .6s cubic-bezier(.22,.8,.24,1),width .6s cubic-bezier(.22,.8,.24,1),height .6s cubic-bezier(.22,.8,.24,1),transform .45s cubic-bezier(.22,.8,.24,1)
+}
+.cb-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,.2,.2,1)}
+.cb-card.picked .cb-inner{transform:rotateY(180deg)}
+.cb-card.picked{left:var(--read-x);top:0;width:var(--read-w);height:100%;z-index:60;transform:none}
+.cb-back,.cb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px}
+button.cb-back{width:100%;height:100%;min-height:0;margin:0;padding:0;border:1px solid #eae7e133;background:var(--back);box-shadow:0 12px 22px -14px #000c}
+button.cb-back:hover:not(:disabled){background:var(--back);transform:none;border-color:var(--sage)}
+.cb-back::before{content:"";position:absolute;inset:8px;border:1px solid #eae7e133;border-radius:9px}
+.cb-face{transform:rotateY(180deg);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);box-shadow:0 20px 40px -24px #0007;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.cb-no{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);font-weight:600;margin:0 0 6px}
+.cb-text{font-size:.9rem;line-height:1.5;margin:0}
+.cb-hint{position:absolute;left:var(--read-x);right:0;top:50%;transform:translateY(-50%);padding-left:16px;transition:opacity .35s,visibility .35s}
+.cb-hint.is-off{opacity:0;visibility:hidden}
+.cb-hint p{font-size:.88rem;color:var(--muted);margin:0;max-width:none}
+.cb-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px}
+button.cb-arrow{flex:0 0 auto;width:38px;height:38px;min-height:0;padding:0;margin:0;border-radius:50%}
+button.cb-arrow svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.cb-count{min-width:8ch;text-align:center;font-size:.82rem;font-weight:600;color:var(--bark);max-width:none;margin:0}
+@media(max-width:800px){
+  .cb-deck{--deck-x:50%;--deck-top:1%;--read-x:0%;--read-w:100%}
+  .cb-hint{left:0;right:0;top:auto;bottom:2px;transform:none;padding:0;text-align:center}
+}
+
+/* Arrows under the agencies deck */
+.deck-nav{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,28px);margin-top:clamp(12px,2.4vh,22px)}
+button.deck-arrow{flex:0 0 auto;width:52px;height:52px;min-height:0;padding:0;margin:0;border-radius:50%}
+button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.deck-count{min-width:9ch;text-align:center;font-size:.95rem;font-weight:600;letter-spacing:.04em;margin:0;max-width:none;color:var(--bark)}
+
+/* Middle section: centred stack, sits a little lower on the screen */
+#about-chatbot{background:var(--stone)}
+.about-mid{padding-top:clamp(48px,9vh,110px);text-align:center}
+.about-inner{display:flex;flex-direction:column;align-items:center}
+.about-inner p{margin-left:auto;margin-right:auto}
+.about-inner .app-pill{margin:clamp(14px,2.6vh,24px) 0 0}
+.img-placeholder{display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;margin:0 0 clamp(12px,2vh,20px)}
+.img-placeholder:hover img{opacity:.85}
+.img-placeholder:focus-visible{outline:3px solid var(--sage);outline-offset:8px;border-radius:24px}
+.img-placeholder img{display:block;width:clamp(120px,min(38vw,26vh),220px);height:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;background:none;outline:none;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -200,12 +277,13 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <header>
 <div class="w">
 <nav>
-<b class="brand"><img src="images/icon.png" alt="" width="28" height="28">BioSheild</b>
+<b class="brand"><img src="images/icon.png" alt="" width="28" height="28">BioShield</b>
 <a href="#agencies">For agencies</a>
 <a href="#how">How it works</a>
 <a href="#try">Demo</a>
 <a href="#sources">Sources</a>
 <a href="#faq">FAQ</a>
+<a href="#chatbot">Chatbot</a>
 <a class="pill" href="/app">Open app</a>
 </nav>
 
@@ -230,7 +308,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <section class="deck-section">
 <div class="w">
 <h2 id="agencies">Made for marine agencies</h2>
-<p>Pick a card from the deck to see how BioSheild helps marine teams.</p>
+<p>Pick a card from the deck to see how BioShield helps marine teams.</p>
 
 <div class="deck-stage" id="deck">
 
@@ -240,7 +318,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <div class="card-face" inert aria-hidden="true">
 <p class="card-no">Card 1 of 5</p>
 <h3 tabindex="-1">Choose where to look first</h3>
-<p class="card-text">No team can watch every stretch of coast at night. BioSheild helps you choose where to look first.</p>
+<p class="card-text">No team can watch every stretch of coast at night. BioShield helps you choose where to look first.</p>
 <button type="button" class="card-put">Put back in the deck</button>
 </div>
 </div>
@@ -301,6 +379,16 @@ section:nth-of-type(even) .step{background:var(--stone)}
 </div>
 
 </div>
+
+<div class="deck-nav" role="group" aria-label="Browse the cards">
+<button type="button" class="deck-arrow" id="deck-prev" aria-label="Previous card">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<p class="deck-count" id="deck-count" role="status" aria-live="polite">5 cards</p>
+<button type="button" class="deck-arrow" id="deck-next" aria-label="Next card">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</div>
 </div>
 </section>
 
@@ -337,12 +425,167 @@ section:nth-of-type(even) .step{background:var(--stone)}
 </div>
 </section>
 
+<!-- Screen: About the chatbot -->
+<section id="about-chatbot" class="about-mid">
+<div class="w about-inner">
+<a class="img-placeholder" href="/images/icon.png" aria-label="Open icon image">
+<img src="images/icon.png" alt="BioShield icon">
+</a>
+<h2>BioShield Chatbot</h2>
+<p>A new assistant for night-time light near mangrove coasts. Ask about satellite readings or how the app works, and every answer lists the sources it used.</p>
+<a class="app-pill" href="#chatbot">Explore the new chatbot</a>
+</div>
+</section>
+
+<!-- Screen: Chatbot for BioShield -->
+<section id="chatbot">
+<div class="w">
+<h2>Chatbot for BioShield</h2>
+<p>A chatbot that answers questions about night-time light near mangrove coasts, satellite readings and how the app works. Every answer lists the web sources it used, so you can check them before you rely on a figure.</p>
+
+<div class="chatbot-grid">
+<div class="chatbot-col">
+<h3>Why is it built?</h3>
+<div class="cb-deck" id="whyDeck">
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">1 of 3</p>
+<p class="cb-text">Reading satellite data and research pages takes time.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">2 of 3</p>
+<p class="cb-text">This is a student project without a research team behind it.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">3 of 3</p>
+<p class="cb-text">The chatbot gives a quick, plain-English starting point, with sources attached so nothing is taken on trust.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-hint" id="whyHint">
+<p>Pick a card to see why it was built.</p>
+</div>
+
+</div>
+<div class="cb-nav" role="group" aria-label="Browse why it was built">
+<button type="button" class="cb-arrow" id="whyPrev" aria-label="Previous reason">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<p class="cb-count" id="whyCount" role="status" aria-live="polite">3 reasons</p>
+<button type="button" class="cb-arrow" id="whyNext" aria-label="Next reason">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</div>
+</div>
+
+<div class="chatbot-col">
+<h3>Benefits</h3>
+<div class="cb-deck" id="cbDeck">
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">1 of 4</p>
+<p class="cb-text">Explains light pollution and satellite data in plain English.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">2 of 4</p>
+<p class="cb-text">Gives step-by-step help with the app, such as preparing a CSV.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">3 of 4</p>
+<p class="cb-text">Lists the web sources behind each answer, so you can check them.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-card">
+<div class="cb-inner">
+<button type="button" class="cb-back" aria-label="Pick a card"></button>
+<div class="cb-face" inert aria-hidden="true">
+<p class="cb-no">4 of 4</p>
+<p class="cb-text">Saves your chats in your own browser, with nothing sent to an agency.</p>
+</div>
+</div>
+</div>
+
+<div class="cb-hint" id="cbHint">
+<p>Pick a card to see a benefit.</p>
+</div>
+
+</div>
+<div class="cb-nav" role="group" aria-label="Browse the benefits">
+<button type="button" class="cb-arrow" id="cbPrev" aria-label="Previous benefit">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<p class="cb-count" id="cbCount" role="status" aria-live="polite">4 benefits</p>
+<button type="button" class="cb-arrow" id="cbNext" aria-label="Next benefit">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+</div>
+</div>
+</div>
+
+<a class="app-pill" href="/chatbot">Open the chatbot</a>
+<p class="note">Student prototype. The chatbot can be wrong, so check the sources before you use any figure.</p>
+</div>
+</section>
+
+<!-- Screen: Accounts and profile -->
+<section id="accounts">
+<div class="w">
+<h2>Accounts</h2>
+<p>New users get their own username and password. Log out whenever you like, then log back in at any time with the same details.</p>
+
+
+<div class="box">
+<h3>Your profile</h3>
+<p>Your profile holds your settings and features.</p>
+<h3 style="font-size:1.15rem;margin-bottom:14px">Quality of Life</h3>
+<ul class="profile-list">
+<li><span>Dark and light mode switcher</span><span>Included</span></li>
+<li><span>Snow theme, on or off</span><span>Included</span></li>
+</ul>
+<p class="profile-soon"><b>New features are incoming in your profile.</b></p>
+</div>
+</div>
+</section>
+
 <!-- Screen 4: try the demo -->
 <section>
 <div class="w demo-grid">
 <div class="demo-copy">
 <h2 id="try">Try the demo</h2>
-<p class="demo-lead">This is only a demo. It shows how the BioSheild app at <code>/app</code> looks and works, using made-up sample sites. Nothing is sent to any agency.</p>
+<p class="demo-lead">This is only a demo. It shows how the BioShield app at <code>/app</code> looks and works, using made-up sample sites. Nothing is sent to any agency.</p>
 <ol class="demo-steps">
 <li><b>Load readings.</b> Upload a CSV with site, before and now columns, or use the sample sites.</li>
 <li><b>Pick a site.</b> It is flagged if it is at least 30% brighter and at least 1 nW/cm²/sr.</li>
@@ -387,32 +630,6 @@ section:nth-of-type(even) .step{background:var(--stone)}
 </div>
 </section>
 
-<!-- Screen 7: live source check -->
-<section>
-<div class="w">
-<h2>Live source check</h2>
-<p>Paste a public webpage. Tavily retrieves its content and Groq AI summarises the relevant findings.</p>
-
-<input type="url" id="src-url" placeholder="https://example.com/research-page" aria-label="Source URL" style="width:100%" autocomplete="url">
-
-<p style="margin-top:20px">
-<button id="check-btn" type="button">Analyse source with AI</button>
-</p>
-
-<p id="check-status" role="status"></p>
-
-<div class="box" id="live-answer" hidden>
-<h3>AI source summary</h3>
-<p id="answer-text"></p>
-
-<h3>Where this came from</h3>
-<ul id="source-list"></ul>
-
-<p class="note">Always open and verify the original source. AI summaries can make mistakes.</p>
-</div>
-</div>
-</section>
-
 <!-- Screen: Sources you can use -->
 <section>
 <div class="w">
@@ -441,6 +658,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 <details class="faq-item"><summary><span>Is the demo data real?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The place names are real, but the brightness readings are made-up examples. They are not measurements of those sites.</p></div></details>
 <details class="faq-item"><summary><span>What does the source check do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Paste a public HTTPS webpage. Tavily retrieves its content and Groq AI summarises the relevant findings, including limitations. Always open the original page to verify the summary.</p></div></details>
 <details class="faq-item"><summary><span>Why is a colour check needed?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The main night-light sensor cannot tell white light from other colours. A person checks the colour from a night photo or field visit before anyone acts on a brightness reading alone.</p></div></details>
+<details class="faq-item"><summary><span>Does the chatbot save my chats?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Chats are saved only in your own browser. They are not sent to an agency. You can delete any chat from its three-dot menu, and a deleted chat cannot be recovered.</p></div></details>
 </div>
 </div>
 </section>
@@ -452,7 +670,7 @@ section:nth-of-type(even) .step{background:var(--stone)}
 
 // Cloudflare Worker endpoint. Never put private API keys in this file.
 const SERVER_URL =
-  "https://mangrove-source-checker.codexdeveloper83.workers.dev/api/sources";
+  "https://biosheild-worker.codexdeveloper83.workers.dev/api/sources";
 
 const MAX_CSV_SIZE = 2 * 1024 * 1024;
 
@@ -683,9 +901,18 @@ draw();
 (() => {
   const stage = $("deck");
   const hint = $("deck-hint");
+  const prevBtn = $("deck-prev");
+  const nextBtn = $("deck-next");
+  const count = $("deck-count");
   const cards = [...stage.querySelectorAll(".card")];
   let picked = null;
   let busy = false;
+
+  function updateCount() {
+    count.textContent = picked
+      ? `Card ${cards.indexOf(picked) + 1} of ${cards.length}`
+      : `${cards.length} cards`;
+  }
 
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -738,6 +965,7 @@ draw();
     showFace(card, true);
     hint.classList.add("is-off");
     hint.inert = true;
+    updateCount();
     setTimeout(() => card.querySelector("h3").focus({ preventScroll: true }), 350);
   }
 
@@ -745,6 +973,16 @@ draw();
     card.classList.remove("picked");
     showFace(card, false);
     if (picked === card) picked = null;
+    updateCount();
+  }
+
+  // Step to the previous or next card. With no card open, next opens the
+  // first card and previous opens the last.
+  function go(step) {
+    if (busy) return;
+    const total = cards.length;
+    const from = picked ? cards.indexOf(picked) : (step > 0 ? -1 : total);
+    pick(cards[(from + step + total) % total]);
   }
 
   function putBack(card) {
@@ -764,12 +1002,15 @@ draw();
   });
 
   $("shuffle").addEventListener("click", shuffle);
+  prevBtn.addEventListener("click", () => go(-1));
+  nextBtn.addEventListener("click", () => go(1));
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && picked) putBack(picked);
   });
 
   deal();
+  updateCount();
 
   // Shuffle once when the deck first scrolls into view
   new IntersectionObserver((entries, obs) => {
@@ -844,193 +1085,88 @@ draw();
   });
 })();
 
-// Live Tavily + Groq source check
-function showSourceError(message) {
-  $("check-status").textContent = message;
-  $("check-status").setAttribute("aria-live","assertive");
-}
+// Mini card decks (Benefits, Why is it built): pick a card or use the arrows
+function initMiniDeck(deckId, hintId, prevId, nextId, countId, noun) {
+  const stage = document.getElementById(deckId);
+  if (!stage) return;
+  const hint = document.getElementById(hintId);
+  const prevBtn = document.getElementById(prevId);
+  const nextBtn = document.getElementById(nextId);
+  const count = document.getElementById(countId);
+  const cards = [...stage.querySelectorAll(".cb-card")];
+  let picked = null;
+  let busy = false;
 
-function addSourceItem(source) {
-  if (!source || typeof source.url !== "string") return;
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  let parsed;
-
-  try {
-    parsed = new URL(source.url);
-  } catch {
-    return;
+  function updateCount() {
+    count.textContent = picked
+      ? `${noun} ${cards.indexOf(picked) + 1} of ${cards.length}`
+      : `${cards.length} ${noun.toLowerCase()}s`;
   }
 
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return;
-  }
-
-  const li = document.createElement("li");
-
-  const link = document.createElement("a");
-  link.href = parsed.href;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = source.name || parsed.hostname;
-
-  li.append(link);
-
-  if (source.status) {
-    const status = document.createElement("span");
-    status.textContent = " — retrieval status: " + source.status;
-    li.append(status);
-  }
-
-  if (source.retrieved) {
-    const date = document.createElement("span");
-    date.textContent =
-      " — checked: " + new Date(source.retrieved).toLocaleString();
-    li.append(date);
-  }
-
-  $("source-list").append(li);
-}
-
-$("check-btn").addEventListener("click",async () => {
-  const button = $("check-btn");
-  const urlInput = $("src-url");
-  const url = urlInput.value.trim();
-
-  $("live-answer").hidden = true;
-  $("answer-text").textContent = "";
-  $("source-list").textContent = "";
-  $("check-status").removeAttribute("aria-live");
-  $("check-status").textContent = "";
-
-  let parsedUrl;
-
-  try {
-    parsedUrl = new URL(url);
-  } catch {
-    showSourceError("Please enter a valid webpage URL.");
-    urlInput.focus();
-    return;
-  }
-
-  if (
-    parsedUrl.protocol !== "https:" ||
-    !parsedUrl.hostname ||
-    parsedUrl.username ||
-    parsedUrl.password
-  ) {
-    showSourceError("Please enter a public HTTPS webpage URL.");
-    urlInput.focus();
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Analysing source...";
-
-  $("check-status").textContent =
-    "Connecting to the Worker. This may take a little while.";
-
-  try {
-    const response = await fetch(SERVER_URL,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        url:url,
-        urls:[url],
-        question:
-          "Summarise what this source says about night light near mangrove coasts. Identify relevant findings, evidence, limitations, and whether the source directly discusses mangroves or coastal ecosystems. Do not invent facts."
-      })
+  function deal() {
+    const order = cards.map((_, k) => k);
+    for (let k = order.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [order[k], order[j]] = [order[j], order[k]];
+    }
+    order.forEach((idx, pos) => {
+      const c = cards[idx];
+      c.style.setProperty("--z", pos + 1);
+      c.style.setProperty("--tx", rand(-8, 8).toFixed(1) + "px");
+      c.style.setProperty("--ty", rand(-6, 6).toFixed(1) + "px");
+      c.style.setProperty("--rot", rand(-6, 6).toFixed(1) + "deg");
     });
-
-    const responseText = await response.text();
-
-    let data;
-
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        "The Worker returned an invalid response: " +
-        responseText.slice(0,250)
-      );
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        "Server error " +
-        response.status +
-        ": " +
-        (data.error || data.message || "Unknown server error") +
-        (data.details ? " — " + data.details : "")
-      );
-    }
-
-    if (!data.success && !data.answer) {
-      throw new Error(
-        data.error || "The Worker could not complete the source check."
-      );
-    }
-
-    if (!data.answer || typeof data.answer !== "string") {
-      throw new Error("The server responded, but no summary was returned.");
-    }
-
-    $("answer-text").textContent = data.answer;
-
-    const sources = Array.isArray(data.sources)
-      ? data.sources
-      : [];
-
-    sources.forEach(addSourceItem);
-
-    if (!$("source-list").children.length) {
-      const li = document.createElement("li");
-      const link = document.createElement("a");
-
-      link.href = parsedUrl.href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = parsedUrl.hostname;
-
-      li.append(link);
-      $("source-list").append(li);
-    }
-
-    $("live-answer").hidden = false;
-
-    let message =
-      "Source analysis completed. Review the summary and verify the original webpage.";
-
-    if (data.saved === true) {
-      message += " The source check was saved to the database.";
-    } else if (data.saveWarning) {
-      message += " Database save warning: " + data.saveWarning;
-    } else if (data.saved === false) {
-      message += " The result was returned, but was not saved.";
-    }
-
-    $("check-status").textContent = message;
-
-  } catch (error) {
-    console.error("Source check failed:",error);
-
-    if (error instanceof TypeError) {
-      showSourceError(
-        "Could not connect to the Worker. Check your internet connection, Worker deployment, endpoint URL and CORS settings. Details: " +
-        error.message
-      );
-    } else {
-      showSourceError(
-        error.message || "The source check failed."
-      );
-    }
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Analyse source with AI";
   }
-});
+
+  function showFace(card, on) {
+    const face = card.querySelector(".cb-face");
+    face.inert = !on;
+    if (on) face.removeAttribute("aria-hidden");
+    else face.setAttribute("aria-hidden", "true");
+    card.querySelector(".cb-back").inert = on;
+  }
+
+  function pick(card) {
+    if (busy) return;
+    if (picked && picked !== card) release(picked);
+    picked = card;
+    card.classList.add("picked");
+    showFace(card, true);
+    hint.classList.add("is-off");
+    hint.inert = true;
+    updateCount();
+  }
+
+  function release(card) {
+    card.classList.remove("picked");
+    showFace(card, false);
+    if (picked === card) picked = null;
+    updateCount();
+  }
+
+  function go(step) {
+    if (busy) return;
+    const total = cards.length;
+    const from = picked ? cards.indexOf(picked) : (step > 0 ? -1 : total);
+    pick(cards[(from + step + total) % total]);
+  }
+
+  cards.forEach(card => {
+    card.querySelector(".cb-back").addEventListener("click", () => pick(card));
+  });
+
+  prevBtn.addEventListener("click", () => go(-1));
+  nextBtn.addEventListener("click", () => go(1));
+
+  deal();
+  updateCount();
+}
+
+initMiniDeck("cbDeck", "cbHint", "cbPrev", "cbNext", "cbCount", "Benefit");
+initMiniDeck("whyDeck", "whyHint", "whyPrev", "whyNext", "whyCount", "Reason");
+
 </script>
 
 </body>
