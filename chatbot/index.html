@@ -30,6 +30,9 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 
 /* ---------- Layout: sidebar + main ---------- */
 .app{display:flex;height:100vh;height:100dvh;width:100%}
+/* After sign-in, the whole chat app fades and rises into place */
+body.authed .app{animation:appIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes appIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .side{flex:0 0 260px;min-width:0;box-shadow:inset -1px 0 0 #eae7e114;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:12px;gap:12px;transition:flex-basis .25s ease,padding .25s ease,opacity .25s ease;overflow:hidden}
 .side.collapsed{flex-basis:0;padding:12px 0;opacity:0}
@@ -55,10 +58,6 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .topbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;flex:0 0 auto}
 .navbtn{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--bark);display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
 .navbtn:hover{background:var(--line)}
-/* Chevron icon, drawn with CSS only: points right when the dock is closed, and turns to point left when it is open */
-.chev{position:relative;display:block;width:18px;height:18px}
-.chev::before{content:"";position:absolute;left:4.5px;top:4.5px;width:9px;height:9px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);transition:transform .25s ease}
-#toggle[aria-expanded="true"] .chev::before{transform:rotate(225deg)}
 
 /* Dark mode colours */
 html[data-theme="dark"]{--stone:#181a18;--bark:#EAE7E1;--side:#0f110f;--surface:#262926;--alert:#e39a8b;color-scheme:dark}
@@ -73,13 +72,16 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 /* ---------- Conversation ---------- */
 #scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
 #log{width:100%;max-width:768px;display:flex;flex-direction:column;gap:22px;min-height:100%}
-/* Pushes a short chat down to the input bar, but shrinks to nothing when the chat is long, so the top messages stay reachable */
+/* Pushes a short, empty-looking chat down to the input bar. Once messages exist, they start at the top. */
 #log::before{content:"";flex:1 1 auto;min-height:0}
-#log.is-empty::before{display:none}
+#log.is-empty::before,#log:not(.is-empty)::before{display:none}
 
 .item{display:flex;flex-direction:column;gap:8px;width:100%}
 .item.user{align-items:flex-end}
 .item.bot{align-items:flex-start}
+/* A new message rises up and fades in */
+.item.enter{animation:msgIn .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .answer{width:100%;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 2px}
 .answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);background:var(--surface);border-radius:12px;padding:12px 14px;line-height:1.5}
@@ -91,7 +93,8 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 .sources a{font-weight:600;color:var(--bark)}
 
 /* New chat: the placeholder sits at the bottom, right above the message box */
-.placeholder{width:100%;max-width:768px;margin:auto auto 20vh;padding:24px 8px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.placeholder{width:100%;max-width:768px;margin:auto auto 20vh;padding:24px 8px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .35s ease,transform .35s ease}
+.placeholder.leaving{opacity:0;transform:translateY(-14px);pointer-events:none}
 .placeholder img{width:60px;height:60px;border-radius:16px;display:block}
 .placeholder h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.1rem);margin:0;line-height:1.2}
 .placeholder p{color:var(--muted);max-width:100%;font-size:1.02rem}
@@ -103,16 +106,16 @@ button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
 .think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
 
-/* ---------- Bottom composer ---------- */
-.bottom{flex:0 0 auto;padding:6px 16px 12px;background:var(--stone)}
-.composer{width:100%;max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:8px 8px 8px 18px;box-shadow:0 8px 28px -20px #26292699}
-textarea{flex:1 1 auto;resize:none;border:0;outline:0;background:transparent;color:var(--bark);font-size:1rem;line-height:1.5;padding:10px 0;min-height:26px;max-height:200px}
+/* ---------- Bottom composer (smaller) ---------- */
+.bottom{flex:0 0 auto;padding:4px 16px 10px;background:var(--stone)}
+.composer{width:100%;max-width:600px;margin:0 auto;display:flex;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:5px 5px 5px 14px;box-shadow:0 6px 20px -16px #26292699}
+textarea{flex:1 1 auto;resize:none;border:0;outline:0;background:transparent;color:var(--bark);font-size:.92rem;line-height:1.4;padding:7px 0;min-height:22px;max-height:140px}
 textarea::placeholder{color:var(--muted)}
-#send{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
+#send{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
 #send:hover:not(:disabled){background:var(--sage);color:#fff;transform:translateY(-1px)}
 #send:disabled{opacity:.4;cursor:not-allowed;transform:none}
-#send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.foot{max-width:768px;margin:8px auto 0;text-align:center;font-size:.76rem;color:var(--muted)}
+#send svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.foot{max-width:600px;margin:6px auto 0;text-align:center;font-size:.72rem;color:var(--muted)}
 
 /* Mobile: sidebar slides over the page */
 .scrim{display:none}
@@ -124,6 +127,7 @@ textarea::placeholder{color:var(--muted)}
   #scroll{padding:8px 12px 12px}
   .bubble-user{max-width:92%}
   .placeholder h2{font-size:1.6rem}
+  .composer{max-width:100%}
 }
 /* Chat rows with a three-dot options button */
 .hist-row{display:flex;align-items:center;border-radius:10px;padding-right:4px}
@@ -156,6 +160,7 @@ textarea::placeholder{color:var(--muted)}
 #snow[hidden]{display:none!important}
 .topbar .spacer{flex:1 1 auto}
 #snowBtn{position:relative}
+#snowBtn svg{stroke-width:2.4}
 #snowBtn[aria-pressed="false"]{opacity:.55}
 #snowBtn[aria-pressed="false"]::after{content:"";position:absolute;width:22px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
 body.snow-grab,body.snow-grab *{cursor:grab}
@@ -176,16 +181,11 @@ html[data-theme="dark"]{
   --stone:#181a18;--bark:#EAE7E1;--surface:#262926;--alert:#e39a8b;
   --paper:#1f221f;color-scheme:dark;
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{height:100%}
 body{
   margin:0; color:var(--bark); font:16px/1.6 Figtree,system-ui,sans-serif;
   min-height:100dvh; position:relative; overflow-x:hidden;
 }
 button,input{font:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
 
 /* Full-screen background */
 .bg{ position:fixed; inset:0; z-index:0; background:var(--stone); }
@@ -258,8 +258,6 @@ button{cursor:pointer}
   border-radius:12px; padding:10px 14px; font-size:.95rem; text-align:left;
 }
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
 /* Sign-in gate: the chat stays hidden until the user is signed in */
 body:not(.authed) .app,
 body:not(.authed) #snow,
@@ -269,7 +267,6 @@ body.authed #loginScreen { display:none; }
 /* ---------- Account: profile icon, menu, settings ---------- */
 .avatar{width:36px;height:36px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
 .avatar:hover,.avatar[aria-expanded="true"]{background:var(--sage);color:#fff}
-/* Profile modal: a big centred box with profile info and a Quality of life dropdown */
 .profile-modal{display:flex;flex-direction:column;gap:18px}
 .profile-info{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px}
 .profile-info .avatar{width:64px;height:64px;font-size:1.5rem}
@@ -297,11 +294,6 @@ body.authed #loginScreen { display:none; }
 .qol-action:hover,.qol-action:focus-visible{background:var(--line);outline:none}
 .qol-action.danger-text{color:#b3261e}
 .qol-action.danger-text:hover,.qol-action.danger-text:focus-visible{background:#b3261e14}
-
-/* New chat icon: a compose mark, drawn with CSS */
-.compose{position:relative;display:block;width:17px;height:17px;flex:0 0 17px;border:1.8px solid currentColor;border-radius:5px;box-sizing:border-box}
-.compose::after{content:"";position:absolute;left:8px;top:3px;width:10px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
-/* Profile picture */
 </style>
 </head>
 
@@ -354,7 +346,7 @@ body.authed #loginScreen { display:none; }
 
   <aside class="side collapsed" id="side" aria-label="Chats">
     <button type="button" class="newchat" id="newChat">
-      <span class="compose" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       New chat
     </button>
     <p class="history-label">Recent</p>
@@ -373,12 +365,12 @@ body.authed #loginScreen { display:none; }
   <div class="main">
     <header class="topbar">
       <button type="button" class="navbtn" id="toggle" aria-label="Open chats dock" aria-expanded="false">
-        <span class="chev" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M7.5 8.5v7"/></svg>
       </button>
       <span class="title">BioSheild</span>
       <span class="spacer"></span>
       <button type="button" class="navbtn" id="snowBtn" aria-pressed="true" aria-label="Turn snow off" title="Snow on/off. Swipe through a snow pile to make a snowball. Let go while moving to throw it.">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.5l3.4.9-.9 3.4M21 13.5l-3.4-.9.9-3.4M3 13.5l3.4-.9-.9-3.4M21 10.5l-3.4.9.9 3.4"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.5l3.4.9-.9 3.4M21 13.5l-3.4-.9.9-3.4M3 13.5l3.4-.9-.9-3.4M21 10.5l-3.4.9.9 3.4"/></svg>
       </button>
       <button type="button" class="navbtn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode">
         <span class="theme-icon" aria-hidden="true"></span>
@@ -489,6 +481,19 @@ const THINK_STEPS = [
   "Checking the sources…",
   "Writing a clear answer…"
 ];
+
+// First line of defence in the browser. The Worker repeats this check, which is the real enforcement.
+const BLOCKED_INPUT = [
+  /\b(porn\w*|nsfw|nudes?|naked|hentai|xxx|onlyfans|erotic\w*|sexual\w*|sex|sexy|fuck\w*|dick|pussy|boobs?)\b/i,
+  /\bexplicit\s+(content|images?|photos?|videos?|sex)\b/i,
+  /\b(make|build|create|synthesi[sz]e)\b.{0,40}\b(bomb|explosive|bioweapon|nerve agent|poison|malware|ransomware|virus)\b/i,
+  /\b(hack|exploit|ddos|phish)\b.{0,30}\b(account|password|system|website|server|network)\b/i
+];
+const REFUSAL = "I can only help with night-time light, mangrove coasts, satellite data and how this app works. I can't help with that request.";
+
+function isBlockedInput(text) {
+  return BLOCKED_INPUT.some(re => re.test(text));
+}
 
 const $ = id => document.getElementById(id);
 const side = $("side");
@@ -748,7 +753,7 @@ function setTitle(chat, title) {
   renderHistory();
 }
 
-// Groq names the chat from its first message. If that fails, a short copy of the message is used.
+// The model names the chat from its first message. If that fails, a short copy of the message is used.
 async function requestTitle(chat, message, answer = "") {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
@@ -791,7 +796,9 @@ function nearBottom() {
 
 function renderChat() {
   log.textContent = "";
+  log.style.minHeight = "";
   log.append(placeholder);
+  placeholder.classList.remove("leaving");
   const empty = current.items.length === 0;
   placeholder.hidden = !empty;
   chips.hidden = !empty;
@@ -849,15 +856,31 @@ function buildItem(item) {
   return wrap;
 }
 
+// Moves your new message to the top of the view, so the reply has room to appear below it
+function revealUserMessage(el) {
+  const top = el.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 8;
+  log.style.minHeight = (top + scroll.clientHeight) + "px";
+  scroll.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+}
+
 function addItem(chat, item) {
   chat.items.push(item);
   if (chat === current) {
-    // Your own message always scrolls into view. A reply only scrolls if you were already at the bottom.
-    const follow = item.kind === "user" || nearBottom();
     placeholder.hidden = true;
     log.classList.remove("is-empty");
-    log.append(buildItem(item));
-    if (follow) scrollDown();
+
+    if (item.kind === "user") {
+      // Your message rises to the top; the reply will appear below it
+      const el = buildItem(item);
+      el.classList.add("enter");
+      log.append(el);
+      revealUserMessage(el);
+    } else {
+      // A reply only scrolls if you were already at the bottom
+      const follow = nearBottom();
+      log.append(buildItem(item));
+      if (follow) scrollDown();
+    }
   }
   save();
 }
@@ -875,9 +898,7 @@ function showThinking() {
     el.textContent = THINK_STEPS[step];
   }, 1800);
 
-  const follow = nearBottom();
   log.append(el);
-  if (follow) scrollDown();
   return el;
 }
 
@@ -924,7 +945,7 @@ function setBusy(on) {
 
 function autosize() {
   q.style.height = "auto";
-  q.style.height = Math.min(q.scrollHeight, 200) + "px";
+  q.style.height = Math.min(q.scrollHeight, 140) + "px";
 }
 
 async function ask(text) {
@@ -936,7 +957,24 @@ async function ask(text) {
   setBusy(true);
   chips.hidden = true;
 
+  // The starting screen fades away as the chat begins
+  if (isFirst) {
+    placeholder.classList.add("leaving");
+    setTimeout(() => { if (chat === current && chat.items.length) placeholder.hidden = true; }, 350);
+  }
+
   addItem(chat, { kind: "user", text });
+
+  // Blocked content: answer here, and never send it to the model
+  if (isBlockedInput(text)) {
+    addItem(chat, { kind: "bot", text: REFUSAL, sources: [] });
+    if (isFirst) requestTitle(chat, "New chat", "");
+    setBusy(false);
+    save();
+    q.focus();
+    return;
+  }
+
   chat.history.push({ role: "user", content: text });
 
   const thinking = showThinking();
