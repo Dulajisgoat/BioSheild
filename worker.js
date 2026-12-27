@@ -1126,7 +1126,7 @@ async function researchSearch(env, question) {
   return { sources, extracts, warning };
 }
 
-function chatSystemPrompt(sources, researchMode = false, extracts = []) {
+function chatSystemPrompt(sources, researchMode = false, extracts = [], localTime = null) {
   const context = sources.length
     ? sources.map((source, index) => `[${index + 1}] ${source.name}
 URL: ${source.url}
@@ -1171,7 +1171,11 @@ The user has switched on research mode. Give a more thorough, evidence-based ans
 - If the sources are thin, old or do not answer the question, say so plainly. Do not fill gaps from memory.
 - Keep it readable for a school science project, about 300 to 500 words, unless the user asks for less.`;
 
-  return `${base}${researchMode ? research : ""}
+  const timeNote = localTime
+    ? `\n\nUSER LOCAL TIME\nIt is ${localTime.timeOfDay} for the user${localTime.timeZone ? ` (time zone ${localTime.timeZone})` : ""}. If the user greets you, reply with a greeting that fits this time of day, such as "Good morning". Do not state the exact time or date unless the user asks.`
+    : "";
+
+  return `${base}${researchMode ? research : ""}${timeNote}
 
 WEB SOURCES
 ${context}${fullText}`;
@@ -1190,6 +1194,17 @@ async function handleChat(request, env, origin) {
 
   // Only the exact value "research" turns research mode on; anything else is standard
   const researchMode = body?.mode === "research";
+
+  // The visitor's own time of day and time zone, sent by the page. Only fixed values are accepted.
+  const TIMES = ["morning", "afternoon", "evening", "night"];
+  const timeOfDay = TIMES.includes(body?.timeOfDay) ? body.timeOfDay : null;
+  const timeZone =
+    typeof body?.timeZone === "string" &&
+    body.timeZone.length <= 64 &&
+    /^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+){0,2}$/.test(body.timeZone)
+      ? body.timeZone
+      : null;
+  const localTime = timeOfDay ? { timeOfDay, timeZone } : null;
 
   const history = (Array.isArray(body?.messages) ? body.messages : [])
     .filter(message =>
@@ -1262,7 +1277,7 @@ async function handleChat(request, env, origin) {
 
   try {
     const answer = await callGroqChat(env, [
-      { role: "system", content: chatSystemPrompt(sources, researchMode, extracts) },
+      { role: "system", content: chatSystemPrompt(sources, researchMode, extracts, localTime) },
       ...history
     ], researchMode ? 2000 : 1200);
 
