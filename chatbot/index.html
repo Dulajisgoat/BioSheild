@@ -33,18 +33,27 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 
 .side{flex:0 0 260px;min-width:0;box-shadow:inset -1px 0 0 #eae7e114;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:12px;gap:12px;transition:flex-basis .25s ease,padding .25s ease,opacity .25s ease;overflow:hidden}
 .side.collapsed{flex-basis:0;padding:12px 0;opacity:0}
-.newchat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid #eae7e11f;color:#fff;font-weight:600;font-size:.95rem;text-align:left;transition:background .2s}
+.newchat{order:10;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid #eae7e11f;color:#fff;font-weight:600;font-size:.95rem;text-align:left;transition:background .2s}
 .newchat:hover{background:#eae7e11a}
 .newchat svg,.navbtn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.history-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:8px 12px 2px}
-.history{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.history-label{order:40;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:8px 12px 2px}
+.history{order:50;flex:1 1 auto;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .hist-item{display:block;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:#fff;text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 .hist-item:hover{background:#eae7e116;opacity:1}
 .hist-item[aria-current="true"]{background:#eae7e122;opacity:1}
 .side-foot{margin-top:auto;padding:8px 12px;font-size:.78rem;color:#fff;font-family:Marcellus,Georgia,serif}
 
+/* Search bar in the sidebar: filters chats by title and message text */
+.side-search{order:30;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #eae7e11f;background:#eae7e10d;color:#fff;cursor:text;transition:border-color .2s}
+.side-search:focus-within{border-color:#eae7e166}
+.side-search svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.side-search input{flex:1 1 auto;min-width:0;background:transparent;border:0;color:#fff;font:inherit;font-size:.92rem;padding:8px 0;outline:none}
+.side-search input::placeholder{color:#eae7e199}
+.side-search input::-webkit-search-cancel-button{filter:invert(1)}
+.no-match{padding:8px 12px;font-size:.9rem;color:#eae7e1b3}
+
 /* Account row, pinned to the bottom of the sidebar */
-.side-account{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;background:transparent;border:0;color:#fff;text-align:left;transition:background .2s}
+.side-account{order:70;margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;background:transparent;border:0;color:#fff;text-align:left;transition:background .2s}
 .side-account:hover{background:#eae7e11a}
 .side-account .avatar{width:32px;height:32px;font-size:.9rem;flex:0 0 32px;background:var(--sage);color:#fff}
 .side-account-text{display:flex;flex-direction:column;min-width:0;gap:1px}
@@ -59,6 +68,8 @@ textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
 .chev{position:relative;display:block;width:18px;height:18px}
 .chev::before{content:"";position:absolute;left:4.5px;top:4.5px;width:9px;height:9px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);transition:transform .25s ease}
 #toggle[aria-expanded="true"] .chev::before{transform:rotate(225deg)}
+body.side-right #toggle[aria-expanded="true"] .chev::before{transform:rotate(45deg)}
+body.side-right #toggle[aria-expanded="false"] .chev::before{transform:rotate(225deg)}
 
 /* Dark mode colours */
 html[data-theme="dark"]{--stone:#181a18;--bark:#EAE7E1;--side:#0f110f;--surface:#262926;--alert:#e39a8b;color-scheme:dark}
@@ -125,6 +136,20 @@ textarea::placeholder{color:var(--muted)}
   .bubble-user{max-width:92%}
   .placeholder h2{font-size:1.6rem}
 }
+
+/* ---------- Layout options (set from Profile > Layout) ---------- */
+/* Sidebar on the right */
+body.side-right .app{flex-direction:row-reverse}
+body.side-right .side{box-shadow:inset 1px 0 0 #eae7e114}
+/* Search bar below the chats */
+body.search-bottom .side-search{order:60}
+/* Profile at the top of the sidebar, under New chat */
+body.profile-top .side-account{order:15;margin-top:0}
+@media(max-width:800px){
+  body.side-right .side{left:auto;right:0;box-shadow:0 0 40px #0005}
+  body.side-right .side.collapsed{transform:translateX(100%)}
+}
+
 /* Chat rows with a three-dot options button */
 .hist-row{display:flex;align-items:center;border-radius:10px;padding-right:4px}
 .hist-row:hover{background:#eae7e116}
@@ -286,11 +311,17 @@ body.authed #loginScreen { display:none; }
 .qol-collapse.open{grid-template-rows:1fr}
 .qol-collapse>div{overflow:hidden;min-height:0}
 .qol-body{display:flex;flex-direction:column;gap:2px;padding-top:6px}
-.qol-row{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;font-weight:600;font-size:.95rem}
+.qol-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px;font-weight:600;font-size:.95rem}
 .switch{position:relative;width:42px;height:24px;flex:0 0 42px;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:0;transition:background .2s,border-color .2s}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--bark);transition:transform .2s,background .2s}
 .switch[aria-checked="true"]{background:var(--sage);border-color:var(--sage)}
 .switch[aria-checked="true"]::after{transform:translateX(18px);background:#fff}
+
+/* Layout choices: a two-option segmented control per setting */
+.seg{display:inline-flex;flex:0 0 auto;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--paper)}
+.seg button{min-height:30px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:var(--bark);font:600 .85rem/1.2 Figtree,system-ui,sans-serif;transition:background .2s,color .2s}
+.seg button:hover{background:var(--line)}
+.seg button[aria-pressed="true"]{background:var(--bark);color:var(--stone)}
 
 .profile-foot{display:flex;flex-direction:column;gap:4px}
 .qol-action{width:100%;text-align:left;border:0;background:transparent;padding:10px 8px;border-radius:10px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark)}
@@ -357,6 +388,10 @@ body.authed #loginScreen { display:none; }
       <span class="compose" aria-hidden="true"></span>
       New chat
     </button>
+    <label class="side-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="chatSearch" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+    </label>
     <p class="history-label">Recent</p>
     <nav class="history" id="history" aria-label="Recent chats"></nav>
     <button type="button" class="side-account" id="profileBtn" aria-haspopup="dialog" aria-expanded="false">
@@ -442,6 +477,39 @@ body.authed #loginScreen { display:none; }
       </div></div>
     </div>
 
+    <div>
+      <button type="button" class="qol-toggle" id="layoutToggle" aria-expanded="false" aria-controls="layoutCollapse">
+        <span>Layout</span>
+        <span class="qol-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="qol-collapse" id="layoutCollapse"><div>
+        <div class="qol-body">
+          <div class="qol-row">
+            <span>Sidebar</span>
+            <div class="seg" data-key="side">
+              <button type="button" data-val="left">Left</button>
+              <button type="button" data-val="right">Right</button>
+            </div>
+          </div>
+          <div class="qol-row">
+            <span>Search bar</span>
+            <div class="seg" data-key="search">
+              <button type="button" data-val="top">Top</button>
+              <button type="button" data-val="bottom">Bottom</button>
+            </div>
+          </div>
+          <div class="qol-row">
+            <span>Profile</span>
+            <div class="seg" data-key="profile">
+              <button type="button" data-val="bottom">Bottom</button>
+              <button type="button" data-val="top">Top</button>
+            </div>
+          </div>
+          <button type="button" class="qol-action" id="layoutReset">Reset layout</button>
+        </div>
+      </div></div>
+    </div>
+
     <div class="profile-foot">
       <button type="button" class="qol-action" id="logoutBtn">Log out</button>
       <button type="button" class="qol-action danger-text" id="settingsClear">Delete all chats</button>
@@ -501,6 +569,7 @@ const form = $("form");
 const q = $("q");
 const send = $("send");
 const chips = $("chips");
+const chatSearch = $("chatSearch");
 
 let chats = [];
 let current = null;
@@ -607,10 +676,20 @@ function openChat(id) {
   closeSide();
 }
 
+// The chats that match the search bar (by title or by anything said in the chat)
+function visibleChats() {
+  const term = chatSearch.value.trim().toLowerCase();
+  if (!term) return chats;
+  return chats.filter(c =>
+    c.title.toLowerCase().includes(term) ||
+    c.items.some(i => i.text.toLowerCase().includes(term))
+  );
+}
+
 function renderHistory() {
   closeMenu();
   historyList.textContent = "";
-  for (const c of chats) {
+  for (const c of visibleChats()) {
     const row = document.createElement("div");
     row.className = "hist-row" + (c === current ? " active" : "");
 
@@ -638,7 +717,16 @@ function renderHistory() {
     row.append(b, dots);
     historyList.append(row);
   }
+
+  if (chatSearch.value.trim() && !historyList.children.length) {
+    const none = document.createElement("p");
+    none.className = "no-match";
+    none.textContent = "No chats match your search.";
+    historyList.append(none);
+  }
 }
+
+chatSearch.addEventListener("input", renderHistory);
 
 /* ---------- Chat options: three dots and delete ---------- */
 
@@ -1597,12 +1685,73 @@ themeBtn.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme !== "dark");
 });
 
+/* ---------- Layout: where the sidebar, search bar and profile sit ---------- */
+
+const LAYOUT_KEY = "biosheild-layout-v1";
+const LAYOUT_DEFAULT = { side: "left", search: "top", profile: "bottom" };
+const LAYOUT_OPTIONS = {
+  side: ["left", "right"],
+  search: ["top", "bottom"],
+  profile: ["bottom", "top"]
+};
+let layout = { ...LAYOUT_DEFAULT };
+
+function loadLayout() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}");
+    for (const key of Object.keys(LAYOUT_DEFAULT)) {
+      if (LAYOUT_OPTIONS[key].includes(saved[key])) layout[key] = saved[key];
+    }
+  } catch {
+    layout = { ...LAYOUT_DEFAULT };
+  }
+}
+
+function applyLayout() {
+  document.body.classList.toggle("side-right", layout.side === "right");
+  document.body.classList.toggle("search-bottom", layout.search === "bottom");
+  document.body.classList.toggle("profile-top", layout.profile === "top");
+  for (const seg of document.querySelectorAll(".seg")) {
+    const key = seg.dataset.key;
+    for (const b of seg.querySelectorAll("button")) {
+      b.setAttribute("aria-pressed", String(b.dataset.val === layout[key]));
+    }
+  }
+}
+
+function setLayout(key, value) {
+  layout[key] = value;
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch {}
+  applyLayout();
+}
+
+for (const seg of document.querySelectorAll(".seg")) {
+  for (const b of seg.querySelectorAll("button")) {
+    b.addEventListener("click", () => setLayout(seg.dataset.key, b.dataset.val));
+  }
+}
+
+$("layoutReset").addEventListener("click", () => {
+  layout = { ...LAYOUT_DEFAULT };
+  try { localStorage.removeItem(LAYOUT_KEY); } catch {}
+  applyLayout();
+});
+
+$("layoutToggle").addEventListener("click", () => {
+  const btn = $("layoutToggle");
+  const open = btn.getAttribute("aria-expanded") !== "true";
+  btn.setAttribute("aria-expanded", String(open));
+  $("layoutCollapse").classList.toggle("open", open);
+});
+
 /* ---------- Start ---------- */
 
 let dockPref = null;
 try { dockPref = localStorage.getItem(DOCK_KEY); } catch {}
 setDock(isMobile() ? false : dockPref !== "closed", false);
 setTheme(document.documentElement.dataset.theme === "dark", false);
+loadLayout();
+applyLayout();
 renderChips();
 
 /* ---------- Accounts: each account has its own saved chats ---------- */
@@ -1647,6 +1796,7 @@ function endChat() {
   current = null;
   log.textContent = "";
   historyList.textContent = "";
+  chatSearch.value = "";
   closeMenu();
   closeProfile();
 }
