@@ -124,7 +124,7 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 .item.user{align-items:flex-end}
 .item.bot{align-items:flex-start}
 .item.enter{animation:msgIn .5s cubic-bezier(.2,.7,.2,1) both}
-@keyframes msgIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .answer{width:100%;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 2px}
 .answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);background:var(--surface);border-radius:12px;padding:12px 14px;line-height:1.5}
@@ -147,7 +147,9 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 .main.empty #log{min-height:0}
 .main.empty .placeholder{margin:0 auto;padding:0 8px 30px}
 
-.think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+#placeholder{display:none}
+.think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite;transition:opacity .25s ease}
+.think.out{animation:none;opacity:0;pointer-events:none}
 @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
 
 /* ---------- Composer: textarea on top, tool row underneath ---------- */
@@ -379,7 +381,7 @@ body.authed #loginScreen { display:none; }
   </section>
 </main>
 </div>
-<div class="app-bg" aria-hidden="true"><img src="/images/background.png" alt=""></div>
+
 <div class="app">
 
   <aside class="side collapsed" id="side" aria-label="Chats">
@@ -445,7 +447,7 @@ body.authed #loginScreen { display:none; }
     <main id="scroll" aria-label="Conversation">
       <div id="log" role="log" aria-live="polite" aria-relevant="additions">
         <div class="placeholder" id="placeholder">
-          <h2><img src="/images/icon.png" alt="" width="50" height="50"><span>How can I help?</span></h2>
+
         </div>
       </div>
     </main>
@@ -1066,11 +1068,20 @@ function revealUserMessage(el) {
   });
 }
 
+// Removes the faded heading. The view moves up by the same amount, so the message stays put on screen.
+function hidePlaceholder() {
+  if (placeholder.hidden) return;
+  const removed = placeholder.offsetHeight + 22;
+  placeholder.hidden = true;
+  if (scroll.scrollTop > 0) {
+    scroll.scrollTop = Math.max(0, scroll.scrollTop - removed);
+  }
+}
+
 function addItem(chat, item) {
   chat.items.push(item);
   if (chat === current) {
     setEmpty(false, true);
-    placeholder.hidden = true;
 
     if (item.kind === "user") {
       const el = buildItem(item);
@@ -1078,9 +1089,12 @@ function addItem(chat, item) {
       log.append(el);
       revealUserMessage(el);
     } else {
-      const follow = nearBottom();
-      log.append(buildItem(item));
-      if (follow) scrollDown();
+      // The reply takes the place of the thinking dots, fades in, and the view glides only if needed
+      const el = buildItem(item);
+      el.classList.add("enter");
+      const thinking = log.querySelector(".think");
+      if (thinking) log.insertBefore(el, thinking); else log.append(el);
+      settleReply(el);
     }
   }
   save();
@@ -1105,7 +1119,19 @@ function showThinking() {
 
 function stopThinking(el) {
   clearInterval(el._timer);
-  el.remove();
+  el.classList.add("out");
+  setTimeout(() => el.remove(), 260);
+}
+
+// Glides the view down only if the new reply runs past the bottom of the screen
+function settleReply(el) {
+  requestAnimationFrame(() => {
+    const bottomEdge = el.offsetTop + el.offsetHeight + 16;
+    const viewBottom = scroll.scrollTop + scroll.clientHeight;
+    if (bottomEdge > viewBottom) {
+      scroll.scrollTo({ top: bottomEdge - scroll.clientHeight, behavior: "smooth" });
+    }
+  });
 }
 
 /* ---------- Text clean-up and links ---------- */
@@ -1160,7 +1186,7 @@ async function ask(text) {
 
   if (isFirst) {
     placeholder.classList.add("leaving");
-    setTimeout(() => { if (chat === current && chat.items.length) placeholder.hidden = true; }, 350);
+    setTimeout(() => { if (chat === current && chat.items.length) hidePlaceholder(); }, 360);
   }
 
   addItem(chat, { kind: "user", text });
