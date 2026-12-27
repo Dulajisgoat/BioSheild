@@ -16,7 +16,155 @@
 try{var t=localStorage.getItem("biosheild-theme-v1");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";}catch(e){}
 </script>
 <style>
-/* ===== Sign-in styles (unchanged from the original) ===== */
+:root{--surface:#fff;--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 62%,transparent);--side:#1f221f;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--stone);color:var(--bark);font:16px/1.6 Figtree,system-ui,sans-serif;overflow:hidden}
+p{margin:0}
+button,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+textarea:focus,textarea:focus-visible{outline:none;box-shadow:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Layout: sidebar + main ---------- */
+.app{display:flex;height:100vh;height:100dvh;width:100%}
+
+.side{flex:0 0 260px;min-width:0;box-shadow:inset -1px 0 0 #eae7e114;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:12px;gap:12px;transition:flex-basis .25s ease,padding .25s ease,opacity .25s ease;overflow:hidden}
+.side.collapsed{flex-basis:0;padding:12px 0;opacity:0}
+.newchat{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid #eae7e11f;color:#fff;font-weight:600;font-size:.95rem;text-align:left;transition:background .2s}
+.newchat:hover{background:#eae7e11a}
+.newchat svg,.navbtn svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.history-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:8px 12px 2px}
+.history{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.hist-item{display:block;width:100%;padding:9px 12px;border-radius:10px;background:transparent;border:0;color:#fff;text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.hist-item:hover{background:#eae7e116;opacity:1}
+.hist-item[aria-current="true"]{background:#eae7e122;opacity:1}
+.side-foot{margin-top:auto;padding:8px 12px;font-size:.78rem;color:#fff;font-family:Marcellus,Georgia,serif}
+
+/* Account row, pinned to the bottom of the sidebar */
+.side-account{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border-radius:12px;background:transparent;border:0;color:#fff;text-align:left;transition:background .2s}
+.side-account:hover{background:#eae7e11a}
+.side-account .avatar{width:32px;height:32px;font-size:.9rem;flex:0 0 32px;background:var(--sage);color:#fff}
+.side-account-text{display:flex;flex-direction:column;min-width:0;gap:1px}
+.side-account-name{font-weight:600;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-account-sub{font-size:.76rem;color:#eae7e199;font-family:Marcellus,Georgia,serif}
+
+.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%;position:relative}
+.topbar{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;flex:0 0 auto}
+.navbtn{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--bark);display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+.navbtn:hover{background:var(--line)}
+/* Chevron icon, drawn with CSS only: points right when the dock is closed, and turns to point left when it is open */
+.chev{position:relative;display:block;width:18px;height:18px}
+.chev::before{content:"";position:absolute;left:4.5px;top:4.5px;width:9px;height:9px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;border-radius:1px;transform:rotate(45deg);transition:transform .25s ease}
+#toggle[aria-expanded="true"] .chev::before{transform:rotate(225deg)}
+
+/* Dark mode colours */
+html[data-theme="dark"]{--stone:#181a18;--bark:#EAE7E1;--side:#0f110f;--surface:#262926;--alert:#e39a8b;color-scheme:dark}
+/* Light mode shows a moon: a solid disc with a circle cut from its top right, which leaves a crescent */
+.theme-icon{position:relative;display:block;width:16px;height:16px;border-radius:50%;background:currentColor;-webkit-mask:radial-gradient(circle at 11.5px 4.8px,transparent 7px,#000 7.5px);mask:radial-gradient(circle at 11.5px 4.8px,transparent 7px,#000 7.5px)}
+.theme-icon::before{display:none}
+/* Dark mode shows a sun: a solid core with eight rays, from a ring-shaped mask over a conic gradient */
+html[data-theme="dark"] .theme-icon{width:18px;height:18px;border-radius:0;background:radial-gradient(circle,currentColor 0 4.5px,transparent 5px);-webkit-mask:none;mask:none}
+html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0;display:block;background:repeating-conic-gradient(currentColor 0deg 10deg,transparent 10deg 45deg);-webkit-mask:radial-gradient(circle,transparent 6px,#000 6.5px 9px,transparent 9.5px);mask:radial-gradient(circle,transparent 6px,#000 6.5px 9px,transparent 9.5px)}
+.topbar .title{font-family:Marcellus,Georgia,serif;font-size:1.15rem}
+
+/* ---------- Conversation ---------- */
+#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
+#log{width:100%;max-width:768px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+/* Pushes a short chat down to the input bar, but shrinks to nothing when the chat is long, so the top messages stay reachable */
+#log::before{content:"";flex:1 1 auto;min-height:0}
+#log.is-empty::before{display:none}
+
+.item{display:flex;flex-direction:column;gap:8px;width:100%}
+.item.user{align-items:flex-end}
+.item.bot{align-items:flex-start}
+.bubble-user{max-width:85%;background:color-mix(in srgb,var(--bark) 9%,var(--stone));padding:10px 16px;border-radius:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{width:100%;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 2px}
+.answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);background:var(--surface);border-radius:12px;padding:12px 14px;line-height:1.5}
+
+.sources{width:100%;font-size:.9rem;border-top:1px solid var(--line);padding-top:10px;overflow-wrap:anywhere}
+.sources p{font-weight:600;color:var(--muted);margin:0 0 4px}
+.sources ol{margin:0;padding-left:20px}
+.sources li{margin:0 0 3px}
+.sources a{font-weight:600;color:var(--bark)}
+
+/* New chat: the placeholder sits at the bottom, right above the message box */
+.placeholder{width:100%;max-width:768px;margin:auto auto 20vh;padding:24px 8px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.placeholder img{width:60px;height:60px;border-radius:16px;display:block}
+.placeholder h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.6rem,4vw,2.1rem);margin:0;line-height:1.2}
+.placeholder p{color:var(--muted);max-width:100%;font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+button.chip{font:600 .9rem/1.2 Figtree,system-ui,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bark);transition:background .2s,color .2s,border-color .2s}
+button.chip:hover{background:var(--sage);border-color:var(--sage);color:#fff}
+
+/* Thinking animation: opacity only, so scrolling never repaints for it */
+.think{padding:6px 2px;font-weight:600;color:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ---------- Bottom composer ---------- */
+.bottom{flex:0 0 auto;padding:6px 16px 12px;background:var(--stone)}
+.composer{width:100%;max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:8px 8px 8px 18px;box-shadow:0 8px 28px -20px #26292699}
+textarea{flex:1 1 auto;resize:none;border:0;outline:0;background:transparent;color:var(--bark);font-size:1rem;line-height:1.5;padding:10px 0;min-height:26px;max-height:200px}
+textarea::placeholder{color:var(--muted)}
+#send{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
+#send:hover:not(:disabled){background:var(--sage);color:#fff;transform:translateY(-1px)}
+#send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#send svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.foot{max-width:768px;margin:8px auto 0;text-align:center;font-size:.76rem;color:var(--muted)}
+
+/* Mobile: sidebar slides over the page */
+.scrim{display:none}
+@media(max-width:800px){
+  .side{position:fixed;z-index:30;top:0;left:0;bottom:0;flex-basis:270px;width:270px;transform:translateX(0);transition:transform .25s ease;box-shadow:0 0 40px #0005}
+  .side.collapsed{flex-basis:270px;padding:12px;opacity:1;transform:translateX(-100%)}
+  .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:20}
+  .scrim[hidden]{display:none!important}
+  #scroll{padding:8px 12px 12px}
+  .bubble-user{max-width:92%}
+  .placeholder h2{font-size:1.6rem}
+}
+/* Chat rows with a three-dot options button */
+.hist-row{display:flex;align-items:center;border-radius:10px;padding-right:4px}
+.hist-row:hover{background:#eae7e116}
+.hist-row.active{background:#eae7e122}
+.hist-row .hist-item{flex:1 1 auto;min-width:0;background:transparent}
+.hist-row .hist-item:hover{background:transparent}
+.dots{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s,background .2s}
+.dots:hover,.dots[aria-expanded="true"]{background:#eae7e11f}
+.hist-row:hover .dots,.hist-row.active .dots,.dots[aria-expanded="true"]{opacity:1}
+@media(hover:none){.dots{opacity:1}}
+
+/* Options menu: fixed, so the sidebar never cuts it off */
+.menu{position:fixed;z-index:70;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px #000a;padding:6px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:#b3261e;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:#b3261e14;outline:none}
+
+/* Delete warning */
+.dlg-back{position:fixed;inset:0;z-index:80;background:#26292699;display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{background:var(--surface);border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 30px 60px -20px #0009}
+.dlg h3{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.4rem;margin:0 0 8px;color:var(--bark)}
+.dlg p{color:var(--muted);margin:0 0 20px;line-height:1.5}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.dlg button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;min-height:42px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bark);cursor:pointer}
+.dlg .danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.dlg .danger:hover{background:#8f1d17;border-color:#8f1d17}
+
+/* ---------- Snow theme ---------- */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+#snow[hidden]{display:none!important}
+.topbar .spacer{flex:1 1 auto}
+#snowBtn{position:relative}
+#snowBtn[aria-pressed="false"]{opacity:.55}
+#snowBtn[aria-pressed="false"]::after{content:"";position:absolute;width:22px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+body.snow-grab,body.snow-grab *{cursor:grab}
+body.snow-hold,body.snow-hold *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Sign-in screen ---------- */
+
 :root{
   --surface:#fff;--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;
   --paper:color-mix(in srgb,var(--stone) 45%,#fff);
@@ -39,13 +187,18 @@ button,input{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--sage);outline-offset:2px}
 
+/* Full-screen background */
 .bg{ position:fixed; inset:0; z-index:0; background:var(--stone); }
 .bg img{ width:100%; height:100%; object-fit:cover; display:block; opacity:.55; }
 .bg::after{
   content:""; position:absolute; inset:0;
   background:linear-gradient(180deg, color-mix(in srgb,var(--stone) 35%,transparent), color-mix(in srgb,var(--stone) 70%,transparent));
 }
+
+/* Page content above the background */
 .page{ position:relative; z-index:1; min-height:100dvh; display:grid; place-items:center; padding:20px; }
+
+/* Centred box */
 .box{
   background:var(--surface); border-radius:26px; padding:40px 30px 34px;
   width:min(380px,100%); display:flex; flex-direction:column; align-items:center;
@@ -53,6 +206,8 @@ button{cursor:pointer}
 }
 .box .logo{width:96px;height:96px;border-radius:24px;display:block}
 .box h1{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:2rem;margin:0;line-height:1.2}
+
+/* Pill buttons */
 .pill{
   min-height:48px; padding:12px 28px; border-radius:999px;
   border:1px solid var(--line); background:var(--bark); color:var(--stone);
@@ -62,6 +217,8 @@ button{cursor:pointer}
 .pill:disabled{opacity:.5;cursor:not-allowed}
 .pill.ghost{background:var(--surface);color:var(--bark)}
 .pill.ghost:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
+
+/* Popup */
 .back{
   position:fixed; inset:0; z-index:90; background:#26292699;
   display:flex; align-items:center; justify-content:center; padding:20px;
@@ -70,7 +227,7 @@ button{cursor:pointer}
 .modal{position:relative;z-index:1;
   background:var(--surface); border-radius:22px; padding:26px 24px 24px;
   width:min(400px,100%); box-shadow:0 30px 60px -20px #0009;
-  display:flex; flex-direction:column; gap:18px; max-height:90dvh; overflow-y:auto;
+  display:flex; flex-direction:column; gap:18px;
 }
 .modal-head{display:flex;align-items:center;justify-content:space-between}
 .modal-head h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.5rem;margin:0}
@@ -79,6 +236,7 @@ button{cursor:pointer}
   color:var(--bark);font-size:1.4rem;line-height:1;
 }
 .close:hover{background:var(--line)}
+
 #authForm{display:flex;flex-direction:column;gap:14px}
 #authForm .field{display:flex;flex-direction:column;gap:6px;text-align:left}
 #authForm .field label{font-size:.9rem;font-weight:600;color:var(--muted)}
@@ -87,8 +245,10 @@ button{cursor:pointer}
   background:var(--paper); color:var(--bark); font-size:1rem;
 }
 #authForm .field input:focus{outline:2px solid var(--sage);outline-offset:0;border-color:transparent}
+
 .pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pills .pill{width:100%;padding:12px 16px}
+
 .error{
   border:1px solid var(--alert); color:var(--alert); background:var(--surface);
   border-radius:12px; padding:10px 14px; font-size:.95rem; text-align:left;
@@ -97,193 +257,55 @@ button{cursor:pointer}
   border:1px solid var(--sage); color:var(--bark);
   border-radius:12px; padding:10px 14px; font-size:.95rem; text-align:left;
 }
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Sign-in gate: the chat stays hidden until the user is signed in */
 body:not(.authed) .app,
 body:not(.authed) #snow,
 body:not(.authed) .dlg-back { display:none!important; }
 body.authed #loginScreen { display:none; }
 
-/* ===== App shell (ChatGPT-style) ===== */
-.app{
-  --a-bg:#ffffff;--a-side:#f9f9f9;--a-text:#0d0d0d;--a-soft:#f0f0f0;
-  --a-input:#ffffff;--a-line:#e5e5e5;--a-hover:#ebebeb;--a-muted:#6b6b6b;
-  --a-accent:#5C7A67;
-  display:flex;height:100vh;height:100dvh;width:100%;background:var(--a-bg);color:var(--a-text);
-  font-family:Figtree,system-ui,sans-serif;
-}
-html[data-theme="dark"] .app{
-  --a-bg:#212121;--a-side:#171717;--a-text:#ececec;--a-soft:#2f2f2f;
-  --a-input:#2f2f2f;--a-line:#353535;--a-hover:#2a2a2a;--a-muted:#9b9b9b;
-}
-.app button,.app input,.app textarea{font:inherit;color:inherit}
-.app button{cursor:pointer;border:0;background:transparent}
-.app svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.app .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-/* Sidebar */
-.side{
-  flex:0 0 260px;width:260px;display:flex;flex-direction:column;gap:6px;
-  padding:10px;background:var(--a-side);overflow:hidden;
-  transition:flex-basis .22s ease,width .22s ease,padding .22s ease;
-}
-.side.collapsed{flex-basis:0;width:0;padding-inline:0}
-.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 10px;font-family:Marcellus,Georgia,serif;font-size:1.1rem;white-space:nowrap}
-.brand img{width:26px;height:26px;border-radius:8px}
-.newchat,.side-search{
-  display:flex;align-items:center;gap:10px;width:100%;min-height:40px;
-  padding:0 10px;border-radius:10px;font-size:.92rem;text-align:left;
-}
-.newchat:hover,.side-search:hover,.hist-row:hover,.navbtn:hover,.qol-action:hover,.side-account:hover{background:var(--a-hover)}
-.newchat .compose{position:relative;display:block;width:17px;height:17px;flex:0 0 17px;border:1.8px solid currentColor;border-radius:5px;box-sizing:border-box}
-.newchat .compose::after{content:"";position:absolute;left:8px;top:3px;width:10px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
-.side-search svg{width:16px;height:16px}
-.side-search input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:8px 0}
-.side-search:focus-within{box-shadow:inset 0 0 0 1px var(--a-line)}
-.side-search input::placeholder{color:var(--a-muted)}
-.history-label{padding:14px 10px 4px;font-size:.78rem;font-weight:600;color:var(--a-muted)}
-.history{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain}
-.hist-row{display:flex;align-items:center;border-radius:10px;padding-right:4px}
-.hist-row.active{background:var(--a-hover)}
-.hist-item{flex:1 1 auto;min-width:0;padding:8px 10px;text-align:left;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent}
-.dots{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
-.dots svg{width:16px;height:16px}
-.hist-row:hover .dots,.hist-row.active .dots,.dots[aria-expanded="true"]{opacity:1}
-@media(hover:none){.dots{opacity:1}}
-.no-match{padding:8px 10px;font-size:.9rem;color:var(--a-muted)}
-.side-account{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px;border-radius:12px;text-align:left}
-.side-account-text{display:flex;flex-direction:column;min-width:0;line-height:1.3}
-.side-account-name{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.side-account-sub{font-size:.75rem;color:var(--a-muted)}
-.avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--a-accent);color:#fff;font-weight:600;font-size:.9rem}
-.side-account.bar-profile .side-account-text{display:none}
-.side-account.bar-profile{width:auto;min-height:0;padding:2px}
-.side>div:empty{display:none}
-
-/* Main column */
-.main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;height:100%}
-.topbar{display:flex;align-items:center;gap:6px;min-height:56px;padding:8px 12px;flex:0 0 auto}
-.topbar .title{font-family:Marcellus,Georgia,serif;font-size:1.05rem;padding:0 6px;white-space:nowrap}
-.topbar .spacer{flex:1 1 auto}
-.navbtn{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
-.navbtn:hover{background:var(--a-hover)}
-.navbtn[aria-pressed="false"]{opacity:.5}
-.slot-row{display:flex;align-items:center;gap:4px}
-#barMid{flex:0 1 300px;min-width:0}
-#barMid .side-search{background:var(--a-soft);border-radius:999px;min-height:36px}
-#toolsWrap{display:flex;align-items:center;gap:2px}
-#toolsWrap.in-side{padding:4px 2px;justify-content:flex-start}
-
-#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;justify-content:center;padding:8px 16px 16px}
-#log{width:100%;max-width:768px;display:flex;flex-direction:column;gap:24px;min-height:100%}
-#log::before{content:"";flex:1 1 auto}
-#log.is-empty::before{display:none}
-.item{display:flex;flex-direction:column;gap:6px;width:100%}
-.item.user{align-items:flex-end}
-.item.bot{align-items:flex-start}
-.bubble-user{max-width:78%;background:var(--a-soft);padding:10px 18px;border-radius:22px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.answer{width:100%;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;padding:2px}
-.answer-error{width:100%;border:1px solid var(--alert);color:var(--alert);border-radius:14px;padding:12px 14px;line-height:1.5}
-.copy{margin-left:-6px;padding:4px 10px;border-radius:8px;font-size:.8rem;color:var(--a-muted)}
-.copy:hover{background:var(--a-hover);color:var(--a-text)}
-.sources{width:100%;font-size:.86rem;border-top:1px solid var(--a-line);padding-top:10px;overflow-wrap:anywhere}
-.sources p{font-weight:600;color:var(--a-muted);margin:0 0 4px}
-.sources ol{margin:0;padding-left:20px}
-.sources li{margin:0 0 3px}
-.sources a{color:inherit;font-weight:600}
-.think{padding:4px 2px;color:var(--a-muted);font-weight:600;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
-
-.placeholder{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 8px 12px}
-.placeholder img{width:56px;height:56px;border-radius:16px}
-.placeholder h2{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.5rem,4vw,2rem);margin:0;line-height:1.2}
-.placeholder p{color:var(--a-muted);max-width:520px}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
-button.chip{min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid var(--a-line);font-size:.875rem;font-weight:600}
-button.chip:hover{background:var(--a-hover)}
-
-/* Composer */
-.bottom{flex:0 0 auto;padding:6px 16px 12px}
-.composer{width:100%;max-width:768px;margin:0 auto;display:flex;align-items:flex-end;gap:6px;background:var(--a-input);border:1px solid var(--a-line);border-radius:28px;padding:8px 8px 8px 18px;box-shadow:0 6px 24px -12px #0003}
-.composer:focus-within{border-color:var(--a-muted)}
-#q{flex:1 1 auto;min-width:0;resize:none;border:0;outline:0;background:transparent;color:var(--a-text);font-size:1rem;line-height:1.5;padding:9px 0;min-height:24px;max-height:200px}
-#q::placeholder{color:var(--a-muted)}
-#send{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--a-text);color:var(--a-bg);transition:opacity .2s}
-#send:disabled{opacity:.3;cursor:not-allowed}
-#send svg{width:18px;height:18px;stroke-width:2.2}
-.foot{max-width:768px;margin:8px auto 0;text-align:center;font-size:.75rem;color:var(--a-muted)}
-/* Message box in the middle on an empty chat */
-.main.is-empty.box-mid #scroll{flex:0 1 auto;margin-top:auto}
-.main.is-empty.box-mid .bottom{margin-bottom:auto}
-
-/* Snow canvas sits above the app */
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
-#snow[hidden]{display:none!important}
-#snowBtn[aria-pressed="false"]{opacity:.5}
-body.snow-grab,body.snow-grab *{cursor:grab}
-body.snow-hold,body.snow-hold *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
-
-/* Right-hand sidebar */
-body.side-right .app{flex-direction:row-reverse}
-
-/* Account / options menus and dialogs */
-.menu{position:fixed;z-index:70;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px #000a;padding:6px}
-.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:#b3261e;cursor:pointer}
-.menu button:hover,.menu button:focus-visible{background:#b3261e14;outline:none}
-.dlg-back{position:fixed;inset:0;z-index:80;background:#26292699;display:flex;align-items:center;justify-content:center;padding:20px}
-.dlg{background:var(--surface);color:var(--bark);border-radius:18px;padding:24px;max-width:380px;width:100%;box-shadow:0 30px 60px -20px #0009}
-.dlg h3{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.4rem;margin:0 0 8px}
-.dlg p{color:var(--muted);margin:0 0 20px;line-height:1.5}
-.dlg .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.dlg button{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;min-height:42px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bark);cursor:pointer}
-.dlg .danger{background:#b3261e;border-color:#b3261e;color:#fff}
-.dlg .danger:hover{background:#8f1d17;border-color:#8f1d17}
-
-/* Profile modal */
-.profile-modal{gap:18px}
+/* ---------- Account: profile icon, menu, settings ---------- */
+.avatar{width:36px;height:36px;border-radius:50%;border:0;background:var(--bark);color:var(--stone);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.avatar:hover,.avatar[aria-expanded="true"]{background:var(--sage);color:#fff}
+/* Profile modal: a big centred box with profile info and a Quality of life dropdown */
+.profile-modal{display:flex;flex-direction:column;gap:18px}
 .profile-info{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px}
 .profile-info .avatar{width:64px;height:64px;font-size:1.5rem}
-.profile-username{font-family:Marcellus,Georgia,serif;font-size:1.2rem;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.profile-username{font-family:Marcellus,Georgia,serif;font-size:1.2rem;margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Quality of life: a labelled dropdown section */
 .qol-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 4px;border:0;background:transparent;font:600 1rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .qol-chevron{position:relative;display:block;width:10px;height:10px;flex:0 0 10px}
 .qol-chevron::before{content:"";position:absolute;left:1px;top:-1px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s ease}
 .qol-toggle[aria-expanded="true"] .qol-chevron::before{transform:rotate(225deg);top:2px}
+
+/* The dropdown itself animates open/closed with a CSS grid-rows transition */
 .qol-collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
 .qol-collapse.open{grid-template-rows:1fr}
 .qol-collapse>div{overflow:hidden;min-height:0}
 .qol-body{display:flex;flex-direction:column;gap:2px;padding-top:6px}
-.qol-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px;font-weight:600;font-size:.92rem;flex-wrap:wrap}
+.qol-row{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;font-weight:600;font-size:.95rem}
 .switch{position:relative;width:42px;height:24px;flex:0 0 42px;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:0;transition:background .2s,border-color .2s}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--bark);transition:transform .2s,background .2s}
 .switch[aria-checked="true"]{background:var(--sage);border-color:var(--sage)}
 .switch[aria-checked="true"]::after{transform:translateX(18px);background:#fff}
-.seg{display:inline-flex;flex:0 0 auto;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--paper)}
-.seg button{min-height:30px;padding:4px 11px;border:0;border-radius:999px;background:transparent;color:var(--bark);font:600 .82rem/1.2 Figtree,system-ui,sans-serif}
-.seg button:hover{background:var(--line)}
-.seg button[aria-pressed="true"]{background:var(--bark);color:var(--stone)}
+
 .profile-foot{display:flex;flex-direction:column;gap:4px}
 .qol-action{width:100%;text-align:left;border:0;background:transparent;padding:10px 8px;border-radius:10px;font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark)}
 .qol-action:hover,.qol-action:focus-visible{background:var(--line);outline:none}
 .qol-action.danger-text{color:#b3261e}
-.layout-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px;font-weight:600;font-size:.92rem;flex-wrap:wrap}
+.qol-action.danger-text:hover,.qol-action.danger-text:focus-visible{background:#b3261e14}
 
-/* Mobile: the sidebar slides over the chat */
-.scrim{display:none}
-@media(max-width:800px){
-  .side{position:fixed;z-index:30;top:0;left:0;bottom:0;flex-basis:270px;width:270px;transform:translateX(0);transition:transform .25s ease;box-shadow:0 0 40px #0005}
-  .side.collapsed{flex-basis:270px;width:270px;padding:10px;transform:translateX(-100%)}
-  body.side-right .side{left:auto;right:0}
-  body.side-right .side.collapsed{transform:translateX(100%)}
-  .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:20}
-  .scrim[hidden]{display:none!important}
-  #scroll{padding:8px 12px 12px}
-  .bubble-user{max-width:88%}
-  #barMid{display:none}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* New chat icon: a compose mark, drawn with CSS */
+.compose{position:relative;display:block;width:17px;height:17px;flex:0 0 17px;border:1.8px solid currentColor;border-radius:5px;box-sizing:border-box}
+.compose::after{content:"";position:absolute;left:8px;top:3px;width:10px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+/* Profile picture */
 </style>
 </head>
 
 <body>
-<!-- ===== Sign-in screen (unchanged) ===== -->
 <div id="loginScreen">
 <div class="bg">
   <img src="/images/background.png" alt="">
@@ -328,51 +350,45 @@ body.side-right .app{flex-direction:row-reverse}
   </section>
 </main>
 </div>
-
-<!-- ===== App ===== -->
 <div class="app">
 
   <aside class="side collapsed" id="side" aria-label="Chats">
-    <div class="brand"><img src="/images/icon.png" alt=""><span>BioSheild</span></div>
-    <button type="button" class="newchat" id="newChat"><span class="compose" aria-hidden="true"></span>New chat</button>
-    <div id="slotSearchTop"></div>
-    <div id="slotProfileTop"></div>
+    <button type="button" class="newchat" id="newChat">
+      <span class="compose" aria-hidden="true"></span>
+      New chat
+    </button>
     <p class="history-label">Recent</p>
     <nav class="history" id="history" aria-label="Recent chats"></nav>
-    <div id="slotSearchBottom"></div>
-    <div id="slotToolsSide"></div>
-    <div id="slotProfileBottom"></div>
+    <button type="button" class="side-account" id="profileBtn" aria-haspopup="dialog" aria-expanded="false">
+      <span class="avatar" id="profileAvatarSide" aria-hidden="true">?</span>
+      <span class="side-account-text">
+        <span class="side-account-name" id="profileNameSide"></span>
+        <span class="side-account-sub">BioSheild</span>
+      </span>
+    </button>
   </aside>
 
   <div class="scrim" id="scrim" hidden></div>
 
-  <div class="main" id="main">
+  <div class="main">
     <header class="topbar">
       <button type="button" class="navbtn" id="toggle" aria-label="Open chats dock" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        <span class="chev" aria-hidden="true"></span>
       </button>
-      <div class="slot-row" id="barLeft"></div>
       <span class="title">BioSheild</span>
       <span class="spacer"></span>
-      <div id="barMid"></div>
-      <span class="spacer"></span>
-      <div class="slot-row" id="barRight"></div>
-    </header>
-
-    <!-- Movable controls live here; applyLayout() moves them -->
-    <div id="toolsWrap">
       <button type="button" class="navbtn" id="snowBtn" aria-pressed="true" aria-label="Turn snow off" title="Snow on/off. Swipe through a snow pile to make a snowball. Let go while moving to throw it.">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.5l3.4.9-.9 3.4M21 13.5l-3.4-.9.9-3.4M3 13.5l3.4-.9-.9-3.4M21 10.5l-3.4.9.9 3.4"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.5l3.4.9-.9 3.4M21 13.5l-3.4-.9.9-3.4M3 13.5l3.4-.9-.9-3.4M21 10.5l-3.4.9.9 3.4"/></svg>
       </button>
       <button type="button" class="navbtn" id="themeBtn" aria-label="Switch to dark mode" title="Dark mode">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <span class="theme-icon" aria-hidden="true"></span>
       </button>
-    </div>
+    </header>
 
     <main id="scroll" aria-label="Conversation">
       <div id="log" role="log" aria-live="polite" aria-relevant="additions">
         <div class="placeholder" id="placeholder">
-          <img src="/images/icon.png" alt="" width="56" height="56">
+          <img src="/images/icon.png" alt="" width="60" height="60">
           <h2>How can I help?</h2>
           <p>Ask about night-time light near mangrove coasts, satellite readings, or how the app works.</p>
           <div class="chips" id="chips"></div>
@@ -380,7 +396,7 @@ body.side-right .app{flex-direction:row-reverse}
       </div>
     </main>
 
-    <div class="bottom" id="bottom">
+    <div class="bottom">
       <form class="composer" id="form">
         <label for="q" class="sr">Message</label>
         <textarea id="q" rows="1" maxlength="1000" placeholder="Message BioSheild" autocomplete="off"></textarea>
@@ -395,7 +411,6 @@ body.side-right .app{flex-direction:row-reverse}
 
 <canvas id="snow" aria-hidden="true"></canvas>
 
-<!-- ===== Profile and layout settings ===== -->
 <div class="back" id="profileModal" hidden>
   <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="modal-head">
@@ -409,12 +424,12 @@ body.side-right .app{flex-direction:row-reverse}
     </div>
 
     <div>
-      <button type="button" class="qol-toggle" id="qolToggle" aria-expanded="false" aria-controls="qolCollapse">
+      <button type="button" class="qol-toggle" id="qolToggle" aria-expanded="false" aria-controls="qolBody">
         <span>Quality of life</span>
         <span class="qol-chevron" aria-hidden="true"></span>
       </button>
       <div class="qol-collapse" id="qolCollapse"><div>
-        <div class="qol-body">
+        <div class="qol-body" id="qolBody">
           <div class="qol-row">
             <span>Dark mode</span>
             <button type="button" class="switch" id="qolDark" role="switch" aria-checked="false" aria-label="Dark mode"></button>
@@ -423,56 +438,6 @@ body.side-right .app{flex-direction:row-reverse}
             <span>Snow</span>
             <button type="button" class="switch" id="qolSnow" role="switch" aria-checked="true" aria-label="Snow"></button>
           </div>
-        </div>
-      </div></div>
-    </div>
-
-    <div>
-      <button type="button" class="qol-toggle" id="layoutToggle" aria-expanded="false" aria-controls="layoutCollapse">
-        <span>Layout</span>
-        <span class="qol-chevron" aria-hidden="true"></span>
-      </button>
-      <div class="qol-collapse" id="layoutCollapse"><div>
-        <div class="qol-body">
-          <div class="layout-row">
-            <span>Sidebar</span>
-            <div class="seg" data-key="side">
-              <button type="button" data-val="left">Left</button>
-              <button type="button" data-val="right">Right</button>
-            </div>
-          </div>
-          <div class="layout-row">
-            <span>Search bar</span>
-            <div class="seg" data-key="search">
-              <button type="button" data-val="top">Sidebar top</button>
-              <button type="button" data-val="bottom">Sidebar bottom</button>
-              <button type="button" data-val="bar">Top bar</button>
-            </div>
-          </div>
-          <div class="layout-row">
-            <span>Profile</span>
-            <div class="seg" data-key="profile">
-              <button type="button" data-val="bottom">Sidebar bottom</button>
-              <button type="button" data-val="top">Sidebar top</button>
-              <button type="button" data-val="bar">Top bar</button>
-            </div>
-          </div>
-          <div class="layout-row">
-            <span>Snow and theme</span>
-            <div class="seg" data-key="tools">
-              <button type="button" data-val="right">Top bar right</button>
-              <button type="button" data-val="left">Top bar left</button>
-              <button type="button" data-val="side">Sidebar</button>
-            </div>
-          </div>
-          <div class="layout-row">
-            <span>Message box</span>
-            <div class="seg" data-key="box">
-              <button type="button" data-val="middle">Centre when empty</button>
-              <button type="button" data-val="bottom">Always bottom</button>
-            </div>
-          </div>
-          <button type="button" class="qol-action" id="layoutReset">Reset layout</button>
         </div>
       </div></div>
     </div>
@@ -525,10 +490,6 @@ const THINK_STEPS = [
   "Writing a clear answer…"
 ];
 
-const ICON_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-const ICON_SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const ICON_DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
-
 const $ = id => document.getElementById(id);
 const side = $("side");
 const scrim = $("scrim");
@@ -540,8 +501,6 @@ const form = $("form");
 const q = $("q");
 const send = $("send");
 const chips = $("chips");
-const chatSearch = $("chatSearch");
-const mainEl = $("main");
 
 let chats = [];
 let current = null;
@@ -648,20 +607,10 @@ function openChat(id) {
   closeSide();
 }
 
-// The chats that match the search bar (by title or by anything said in the chat)
-function visibleChats() {
-  const term = chatSearch.value.trim().toLowerCase();
-  if (!term) return chats;
-  return chats.filter(c =>
-    c.title.toLowerCase().includes(term) ||
-    c.items.some(i => i.text.toLowerCase().includes(term))
-  );
-}
-
 function renderHistory() {
   closeMenu();
   historyList.textContent = "";
-  for (const c of visibleChats()) {
+  for (const c of chats) {
     const row = document.createElement("div");
     row.className = "hist-row" + (c === current ? " active" : "");
 
@@ -678,7 +627,7 @@ function renderHistory() {
     dots.setAttribute("aria-label", "Options for " + c.title);
     dots.setAttribute("aria-haspopup", "menu");
     dots.setAttribute("aria-expanded", "false");
-    dots.innerHTML = ICON_DOTS;
+    dots.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
     dots.addEventListener("click", e => {
       e.stopPropagation();
       if (busy) return;
@@ -689,16 +638,7 @@ function renderHistory() {
     row.append(b, dots);
     historyList.append(row);
   }
-
-  if (chatSearch.value.trim() && !historyList.children.length) {
-    const none = document.createElement("p");
-    none.className = "no-match";
-    none.textContent = "No chats match your search.";
-    historyList.append(none);
-  }
 }
-
-chatSearch.addEventListener("input", renderHistory);
 
 /* ---------- Chat options: three dots and delete ---------- */
 
@@ -849,17 +789,13 @@ function nearBottom() {
   return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
 }
 
-function setEmpty(empty) {
-  mainEl.classList.toggle("is-empty", empty);
-  log.classList.toggle("is-empty", empty);
-  placeholder.hidden = !empty;
-  chips.hidden = !empty;
-}
-
 function renderChat() {
   log.textContent = "";
   log.append(placeholder);
-  setEmpty(current.items.length === 0);
+  const empty = current.items.length === 0;
+  placeholder.hidden = !empty;
+  chips.hidden = !empty;
+  log.classList.toggle("is-empty", empty);
   for (const item of current.items) {
     log.append(buildItem(item));
   }
@@ -910,22 +846,6 @@ function buildItem(item) {
     box.append(title, ol);
     wrap.append(box);
   }
-
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.className = "copy";
-  copy.textContent = "Copy";
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(item.text);
-      copy.textContent = "Copied";
-    } catch {
-      copy.textContent = "Copy failed";
-    }
-    setTimeout(() => { copy.textContent = "Copy"; }, 1500);
-  });
-  wrap.append(copy);
-
   return wrap;
 }
 
@@ -934,7 +854,8 @@ function addItem(chat, item) {
   if (chat === current) {
     // Your own message always scrolls into view. A reply only scrolls if you were already at the bottom.
     const follow = item.kind === "user" || nearBottom();
-    setEmpty(false);
+    placeholder.hidden = true;
+    log.classList.remove("is-empty");
     log.append(buildItem(item));
     if (follow) scrollDown();
   }
@@ -1093,7 +1014,7 @@ function isMobile() {
 
 const DOCK_KEY = "biosheild-dock-v1";
 
-// Opens or closes the chats sidebar. On desktop it pushes the chat over; on a phone it covers it.
+// Opens or closes the chats dock. On desktop the dock pushes the chat over; on a phone it covers it.
 function setDock(open, remember = true) {
   side.classList.toggle("collapsed", !open);
   const t = $("toggle");
@@ -1107,7 +1028,7 @@ function setDock(open, remember = true) {
 
 function openSide() { setDock(true); }
 
-// On a phone the sidebar covers the chat, so it closes after you pick a chat. That is not remembered.
+// On a phone the dock covers the chat, so it closes after you pick a chat. That is not remembered.
 function closeSide() {
   if (isMobile()) setDock(false, false);
 }
@@ -1412,7 +1333,7 @@ q.addEventListener("input", autosize);
     held.t = now;
   }
 
-  const interactive = el => el && el.closest && el.closest("button,a,textarea,input,label,.menu,.dlg-back,.side,.scrim,.modal,.back");
+  const interactive = el => el && el.closest && el.closest("button,a,textarea,input,label,.menu,.dlg-back,.side,.scrim");
 
   window.addEventListener("pointerdown", e => {
     if (!on || held || e.button > 0 || interactive(e.target)) return;
@@ -1588,7 +1509,7 @@ q.addEventListener("input", autosize);
 
   function draw() {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = document.documentElement.dataset.theme === "dark" ? "#fff" : "#dfe7ee";
+    ctx.fillStyle = "#fff";
     ctx.shadowColor = "rgba(38,41,38,.25)";
     ctx.shadowBlur = 5;
     for (const f of flakes) {
@@ -1651,7 +1572,7 @@ q.addEventListener("input", autosize);
   window.addEventListener("resize", resize);
   // the message box grows with long text, so re-measure the shelf now and then
   setInterval(() => { if (on) buildSurfaces(); }, 2000);
-  // re-measure the message box once the sidebar finishes sliding, so the snow shelf follows it
+  // re-measure the message box once the dock finishes sliding, so the snow shelf follows it
   side.addEventListener("transitionend", e => { if (e.target === side && on) buildSurfaces(); });
 
   resize();
@@ -1665,7 +1586,6 @@ const themeBtn = $("themeBtn");
 
 function setTheme(dark, remember = true) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  themeBtn.innerHTML = dark ? ICON_SUN : ICON_MOON;
   themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
   themeBtn.setAttribute("title", dark ? "Light mode" : "Dark mode");
   if (remember) {
@@ -1677,101 +1597,12 @@ themeBtn.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme !== "dark");
 });
 
-/* ---------- Layout: where the sidebar, search, profile and buttons sit ---------- */
-
-const LAYOUT_KEY = "biosheild-layout-v1";
-const LAYOUT_DEFAULT = { side: "left", search: "top", profile: "bottom", tools: "right", box: "middle" };
-const LAYOUT_OPTIONS = {
-  side: ["left", "right"],
-  search: ["top", "bottom", "bar"],
-  profile: ["bottom", "top", "bar"],
-  tools: ["right", "left", "side"],
-  box: ["middle", "bottom"]
-};
-let layout = { ...LAYOUT_DEFAULT };
-
-function loadLayout() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}");
-    for (const key of Object.keys(LAYOUT_DEFAULT)) {
-      if (LAYOUT_OPTIONS[key].includes(saved[key])) layout[key] = saved[key];
-    }
-  } catch {
-    layout = { ...LAYOUT_DEFAULT };
-  }
-}
-
-// Moves each control into the slot the layout picks
-function applyLayout() {
-  const body = document.body;
-  body.classList.toggle("side-right", layout.side === "right");
-  body.classList.toggle("box-mid", layout.box === "middle");
-  mainEl.classList.toggle("box-mid", layout.box === "middle");
-
-  // The search bar cannot sit in the top bar on a phone, so it moves to the sidebar there
-  const searchBox = document.querySelector(".side-search");
-  let searchSlot = { top: "slotSearchTop", bottom: "slotSearchBottom", bar: "barMid" }[layout.search];
-  if (layout.search === "bar" && isMobile()) searchSlot = "slotSearchTop";
-  $(searchSlot).append(searchBox);
-
-  // Snow and theme buttons
-  const tools = $("toolsWrap");
-  const toolsSlot = { right: "barRight", left: "barLeft", side: "slotToolsSide" }[layout.tools];
-  $(toolsSlot).append(tools);
-  tools.classList.toggle("in-side", layout.tools === "side");
-
-  // Profile
-  const profile = $("profileBtn");
-  const profileSlot = { bottom: "slotProfileBottom", top: "slotProfileTop", bar: "barRight" }[layout.profile];
-  $(profileSlot).append(profile);
-  profile.classList.toggle("bar-profile", layout.profile === "bar");
-
-  // Highlight the chosen option in each row
-  for (const seg of document.querySelectorAll(".seg")) {
-    for (const b of seg.querySelectorAll("button")) {
-      b.setAttribute("aria-pressed", String(b.dataset.val === layout[seg.dataset.key]));
-    }
-  }
-}
-
-function setLayout(key, value) {
-  layout[key] = value;
-  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch {}
-  applyLayout();
-}
-
-for (const seg of document.querySelectorAll(".seg")) {
-  for (const b of seg.querySelectorAll("button")) {
-    b.addEventListener("click", () => setLayout(seg.dataset.key, b.dataset.val));
-  }
-}
-
-$("layoutReset").addEventListener("click", () => {
-  layout = { ...LAYOUT_DEFAULT };
-  try { localStorage.removeItem(LAYOUT_KEY); } catch {}
-  applyLayout();
-});
-
-$("layoutToggle").addEventListener("click", () => {
-  const btn = $("layoutToggle");
-  const open = btn.getAttribute("aria-expanded") !== "true";
-  btn.setAttribute("aria-expanded", String(open));
-  $("layoutCollapse").classList.toggle("open", open);
-});
-
-window.addEventListener("resize", applyLayout);
-chatSearch.addEventListener("input", () => {
-  if (chatSearch.value && side.classList.contains("collapsed")) setDock(true, false);
-});
-
 /* ---------- Start ---------- */
 
 let dockPref = null;
 try { dockPref = localStorage.getItem(DOCK_KEY); } catch {}
 setDock(isMobile() ? false : dockPref !== "closed", false);
 setTheme(document.documentElement.dataset.theme === "dark", false);
-loadLayout();
-applyLayout();
 renderChips();
 
 /* ---------- Accounts: each account has its own saved chats ---------- */
@@ -1816,7 +1647,6 @@ function endChat() {
   current = null;
   log.textContent = "";
   historyList.textContent = "";
-  chatSearch.value = "";
   closeMenu();
   closeProfile();
 }
