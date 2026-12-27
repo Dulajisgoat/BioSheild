@@ -70,7 +70,7 @@ html[data-theme="dark"] .theme-icon::before{content:"";position:absolute;inset:0
 .topbar .title{font-family:Marcellus,Georgia,serif;font-size:1.15rem}
 
 /* ---------- Conversation ---------- */
-#scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
+#scroll{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;padding:8px 16px 16px}
 #log{width:100%;max-width:768px;display:flex;flex-direction:column;gap:22px;min-height:100%}
 /* Pushes a short, empty-looking chat down to the input bar. Once messages exist, they start at the top. */
 #log::before{content:"";flex:1 1 auto;min-height:0}
@@ -856,11 +856,14 @@ function buildItem(item) {
   return wrap;
 }
 
-// Moves your new message to the top of the view, so the reply has room to appear below it
+// Keeps your new message at the top of the view, with room below for the reply
 function revealUserMessage(el) {
-  const top = el.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 8;
+  // offsetTop ignores the entrance animation, so the position is exact
+  const top = Math.max(0, el.offsetTop - 8);
   log.style.minHeight = (top + scroll.clientHeight) + "px";
-  scroll.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  requestAnimationFrame(() => {
+    scroll.scrollTo({ top, behavior: "smooth" });
+  });
 }
 
 function addItem(chat, item) {
