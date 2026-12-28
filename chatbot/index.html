@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181a18">
-<link rel="icon" type="image/png" sizes="64x64" href="/images/icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="images/icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
 <title>BioSheild | Chatbot</title>
 <meta name="description" content="Chat with the BioSheild assistant about night-time light near mangrove coasts.">
-
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -125,7 +125,7 @@ body.authed .app{animation:appIn .6s cubic-bezier(.2,.7,.2,1) both}
 
 .placeholder{width:100%;max-width:768px;margin:auto;padding:24px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;transition:opacity .35s ease,transform .35s ease}
 .placeholder.leaving{opacity:0;transform:translateY(-14px);pointer-events:none}
-.placeholder h2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;font-weight:600;font-size:clamp(1.9rem,4.6vw,2.9rem);margin:0;line-height:1.15;letter-spacing:-.02em}
+.placeholder h2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:clamp(1.9rem,4.6vw,2.9rem);margin:0;line-height:1.15}
 .placeholder h2 img{width:clamp(46px,6vw,66px);height:auto;border-radius:0;display:block}
 
 .main.empty{justify-content:center;padding-top:4vh}
@@ -306,18 +306,18 @@ body.authed #loginScreen { display:none; }
 <body>
 <div id="loginScreen">
 <div class="bg">
-  <img src="/images/background.png" alt="">
+  <img src="images/background.png" alt="">
 </div>
 
 <main class="page">
   <section class="box">
-    <img class="logo" src="/images/icon.png" alt="BioSheild logo">
+    <img class="logo" src="images/icon.png" alt="BioSheild logo">
     <h1>BioSheild</h1>
 
     <button type="button" class="pill" id="authOpenBtn">Login/Register</button>
 
     <div class="back" id="authModal" hidden>
-<div class="bg"><img src="/images/background.png" alt=""></div>
+<div class="bg"><img src="images/background.png" alt=""></div>
       <section class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
         <div class="modal-head">
           <h2 id="authModalTitle">Welcome</h2>
@@ -406,7 +406,7 @@ body.authed #loginScreen { display:none; }
     <main id="scroll" aria-label="Conversation">
       <div id="log" role="log" aria-live="polite" aria-relevant="additions">
         <div class="placeholder" id="placeholder">
-          <h2><img src="/images/icon.png" alt="" width="66" height="66"><span id="greetText">How can I help?</span></h2>
+          <h2><img src="images/icon.png" alt="" width="66" height="66"><span id="greetText">How can I help?</span></h2>
 
         </div>
       </div>
