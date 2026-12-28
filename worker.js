@@ -2,6 +2,7 @@ const MODEL = "openai/gpt-oss-20b";
 
 const ALLOWED_ORIGINS = [
   "https://biosheild.pages.dev",
+  "https://biosheild-dash.pages.dev/"
 ];
 
 const FIRMS_SOURCE = "VIIRS_SNPP_NRT";
