@@ -284,7 +284,7 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <a href="#sources">Sources</a>
 <a href="#faq">FAQ</a>
 <a href="#chatbot">Chatbot</a>
-<a class="pill" href="/app">Open app</a>
+<a class="pill" href="/dash">Open Dash</a>
 </nav>
 
 <div class="hero">
@@ -398,7 +398,7 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <h2 id="how">How it works</h2>
 <ol>
 <li><b>Collect.</b> Get night-light readings for a mangrove area, from an earlier period and a recent one.</li>
-<li><b>Load.</b> Upload a CSV in the app. It is read in your browser.</li>
+<li><b>Load.</b> Upload a CSV in Dash. It is read in your browser.</li>
 <li><b>Compare.</b> A site is flagged if it is at least 30% brighter and reads at least 1 nW/cm²/sr. This is a starting rule, not a scientific standard.</li>
 <li><b>Check colour.</b> A person confirms the light colour, since the satellite sensor cannot tell colours apart.</li>
 <li><b>Report.</b> AI writes a short draft you can download as PDF, Word or PowerPoint.</li>
@@ -410,17 +410,17 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <section>
 <div class="w">
 <h2 id="report">AI report</h2>
-<p>Reports are made in the app. Your readings go to a secure Cloudflare Worker, which calls Groq AI with a private key.</p>
+<p>Reports are made in Dash. Your readings go to a secure Cloudflare Worker, which calls Groq AI with a private key.</p>
 
 <div class="box">
-<h3>Make a report in the app</h3>
+<h3>Make a report in Dash</h3>
 <ol>
 <li><b>Load readings.</b> Use the sample sites or upload your CSV.</li>
-<li><b>Review flags.</b> The app marks each site as brighter or not.</li>
+<li><b>Review flags.</b> Dash marks each site as brighter or not.</li>
 <li><b>Generate.</b> Press <b>Generate a Report</b>, then check it and download.</li>
 </ol>
 <p class="note">The report is an AI draft. Check it against the readings and colour check before sharing.</p>
-<a class="app-pill" href="/app">Open the app</a>
+<a class="app-pill" href="/dash">Open Dash</a>
 </div>
 </div>
 </section>
@@ -432,7 +432,7 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <img src="images/icon.png" alt="BioShield icon">
 </a>
 <h2>BioShield Chatbot</h2>
-<p>A new assistant for night-time light near mangrove coasts. Ask about satellite readings or how the app works, and every answer lists the sources it used.</p>
+<p>A new assistant for night-time light near mangrove coasts. Ask about satellite readings or how Dash works, and every answer lists the sources it used.</p>
 <a class="app-pill" href="#chatbot">Explore the new chatbot</a>
 </div>
 </section>
@@ -441,7 +441,7 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <section id="chatbot">
 <div class="w">
 <h2>Chatbot for BioShield</h2>
-<p>A chatbot that answers questions about night-time light near mangrove coasts, satellite readings and how the app works. Every answer lists the web sources it used, so you can check them before you rely on a figure.</p>
+<p>A chatbot that answers questions about night-time light near mangrove coasts, satellite readings and how Dash works. Every answer lists the web sources it used, so you can check them before you rely on a figure.</p>
 
 <div class="chatbot-grid">
 <div class="chatbot-col">
@@ -513,7 +513,7 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <button type="button" class="cb-back" aria-label="Pick a card"></button>
 <div class="cb-face" inert aria-hidden="true">
 <p class="cb-no">2 of 4</p>
-<p class="cb-text">Gives step-by-step help with the app, such as preparing a CSV.</p>
+<p class="cb-text">Gives step-by-step help with Dash, such as preparing a CSV.</p>
 </div>
 </div>
 </div>
@@ -585,18 +585,18 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <div class="w demo-grid">
 <div class="demo-copy">
 <h2 id="try">Try the demo</h2>
-<p class="demo-lead">This is only a demo. It shows how the BioShield app at <code>/app</code> looks and works, using made-up sample sites. Nothing is sent to any agency.</p>
+<p class="demo-lead">This is only a demo. It shows how BioShield Dash at <code>/dash</code> looks and works, using made-up sample sites. Nothing is sent to any agency.</p>
 <ol class="demo-steps">
 <li><b>Load readings.</b> Upload a CSV with site, before and now columns, or use the sample sites.</li>
 <li><b>Pick a site.</b> It is flagged if it is at least 30% brighter and at least 1 nW/cm²/sr.</li>
 <li><b>Confirm colour.</b> Record the light colour seen in a night photo or field visit.</li>
-<li><b>Review in the app.</b> Check the map, threat scan, source check, agencies and AI report.</li>
+<li><b>Review in Dash.</b> Check the map, threat scan, source check, agencies and AI report.</li>
 <li><b>Draft and send.</b> Edit the email draft, then send it yourself.</li>
 </ol>
-<ul class="demo-tabs" aria-label="App sections">
+<ul class="demo-tabs" aria-label="Dash sections">
 <li>Readings</li><li>Map</li><li>Threat scan</li><li>Source check</li><li>AI report</li><li>Agencies</li><li>Email draft</li><li>About</li>
 </ul>
-<a class="app-pill" href="/app">Open the full app</a>
+<a class="app-pill" href="/dash">Open the full Dash</a>
 </div>
 
 <div class="demo-side">
@@ -652,7 +652,7 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <div class="w">
 <h2>FAQ</h2>
 <div class="faq-list">
-<details class="faq-item"><summary><span>What does the app do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>It loads night-light readings from a CSV, flags sites that have become at least 30% brighter and read at least 1 nW/cm²/sr, lets you check the light colour, and writes a short AI report you can download as PDF, Word or PowerPoint.</p></div></details>
+<details class="faq-item"><summary><span>What does Dash do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>It loads night-light readings from a CSV, flags sites that have become at least 30% brighter and read at least 1 nW/cm²/sr, lets you check the light colour, and writes a short AI report you can download as PDF, Word or PowerPoint.</p></div></details>
 <details class="faq-item"><summary><span>What CSV format do I need?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Use three columns: <b>site</b>, <b>before</b> and <b>now</b>. Optional <b>lat</b> and <b>lon</b> columns let the threat scan check nearby satellite hotspot data. Files must be under 2 MB.</p></div></details>
 <details class="faq-item"><summary><span>Is my data sent anywhere?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Your CSV is read in your browser. Only the readings you choose are sent to the server when you request an AI report or threat scan. In the demo, nothing is sent to any agency.</p></div></details>
 <details class="faq-item"><summary><span>Is the demo data real?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The place names are real, but the brightness readings are made-up examples. They are not measurements of those sites.</p></div></details>
@@ -887,7 +887,7 @@ $("file").addEventListener("change",async event => {
     draw();
 
     $("msg").textContent =
-      `Loaded ${rows.length} sites from ${file.name}. To make an AI report or threat scan, open the app.`;
+      `Loaded ${rows.length} sites from ${file.name}. To make an AI report or threat scan, open Dash.`;
 
   } catch (error) {
     $("msg").textContent =
