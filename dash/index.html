@@ -16,74 +16,154 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
 
 <style>
-:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 70%,transparent);color-scheme:light}
+:root{
+  --stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--alert:#8a3b2e;
+  --surface:#fff;
+  --sage-soft:color-mix(in srgb,var(--sage) 12%,#fff);
+  --line:color-mix(in srgb,var(--bark) 12%,transparent);
+  --line-strong:color-mix(in srgb,var(--bark) 22%,transparent);
+  --muted:color-mix(in srgb,var(--bark) 66%,transparent);
+  --side-w:224px;--top-h:60px;--radius:12px;
+  --shadow:0 1px 2px #2629260d,0 8px 24px -18px #26292655;
+  color-scheme:light
+}
 *{box-sizing:border-box}
 [hidden],.hidden{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--stone);color:var(--bark);font:17px/1.65 Figtree,system-ui,sans-serif}
-h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;margin:0 0 12px;overflow-wrap:break-word}
-h1{font-size:clamp(2.2rem,6vw,3.6rem)}
-h2{font-size:clamp(1.6rem,4vw,2.2rem)}
-h3{font-size:1.3rem}
+body{margin:0;background:var(--stone);color:var(--bark);font:16px/1.6 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.15;margin:0 0 10px;overflow-wrap:break-word;letter-spacing:.005em}
+h1{font-size:clamp(1.9rem,3.6vw,2.6rem)}
+h2{font-size:clamp(1.45rem,2.6vw,1.85rem)}
+h3{font-size:1.15rem;margin-top:26px}
 p{margin:0 0 10px}
 a{color:inherit;text-underline-offset:3px;font-weight:600}
-li{margin-bottom:10px}
+li{margin-bottom:8px}
 
-header{position:relative;background:var(--bark);color:var(--stone);padding:124px max(20px,calc(50% - 680px)) 56px;border-bottom:8px solid var(--sage)}
-header p{color:var(--stone);opacity:.85;max-width:70ch;margin:0}
+/* ---------- Shell ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side-w);background:var(--bark);color:var(--stone);display:flex;flex-direction:column;padding:20px 12px 16px;z-index:30;overflow-y:auto;border-right:1px solid #eae7e114}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid #eae7e11f;margin-bottom:16px}
+.brand-mark{width:30px;height:30px;flex:0 0 auto;display:block}
+.brand-name{font:1rem/1.2 Marcellus,Georgia,serif;display:block}
+.brand-sub{display:block;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;opacity:.5;margin-top:3px}
+.nav-group{margin-bottom:18px}
+.nav-label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.45;font-weight:600;padding:0 10px;margin:0 0 6px}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tabs button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--stone);border:0;border-radius:8px;padding:8px 10px;font:600 .88rem/1.2 Figtree,system-ui,sans-serif;text-align:left;cursor:pointer;opacity:.8;transition:background .15s,color .15s,opacity .15s}
+.tabs button .ico{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{background:#eae7e10f;color:var(--stone);opacity:1;transform:none}
+.tabs button[aria-selected=true]{background:var(--sage);color:#fff;opacity:1}
+.tabs button:focus-visible{outline:2px solid #9fc0ac;outline-offset:2px}
+.side-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid #eae7e11f;font-size:.72rem;line-height:1.5;opacity:.55}
 
-main{max-width:1100px;margin:0 auto;padding:16px}
-section{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 24px 48px -36px #26292680;scroll-margin-top:60px}
+.content{margin-left:var(--side-w);min-width:0}
+.topbar{position:sticky;top:0;z-index:20;height:var(--top-h);display:flex;align-items:center;gap:14px;padding:0 32px;background:color-mix(in srgb,var(--stone) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:.88rem;min-width:0;white-space:nowrap}
+.crumbs .muted{font-size:1em}
+.crumbs b{overflow:hidden;text-overflow:ellipsis}
+.top-spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.83rem;font-weight:600;max-width:260px;white-space:nowrap}
+.chip span{overflow:hidden;text-overflow:ellipsis}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sage);flex:0 0 auto}
+.chip.flagged::before{background:var(--alert)}
+.back-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid var(--bark);color:var(--bark);font-size:.83rem;font-weight:600;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.back-pill:hover{background:var(--bark);color:var(--stone)}
+.back-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.back-icon{position:relative;display:inline-block;width:14px;height:10px}
+.back-icon::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
+.back-icon::after{content:"";position:absolute;left:1px;top:50%;width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
 
-button,select,input,textarea{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 22px;max-width:100%}
-textarea{width:100%;min-height:220px;resize:vertical;border-radius:14px;padding:14px 18px;font-weight:400}
-input[type=text],input[type=url],input[type=file]{width:100%}
-button{background:var(--bark);color:var(--stone);cursor:pointer;transition:background .2s,color .2s,transform .2s}
-button:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
-button.secondary{background:transparent;color:var(--bark);border-color:var(--bark)}
-button.secondary:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
-.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+main{max-width:1120px;margin:0 auto;padding:32px 32px 56px;min-width:0}
+.page-head{margin-bottom:22px}
+.eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sage);font-weight:600;margin-bottom:8px}
+.page-head p{max-width:68ch;color:var(--muted);margin:0}
 
-.note{border-left:3px solid var(--sage);padding:4px 16px;margin:10px 0;font-size:.95rem}
+/* ---------- Stat cards ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sage)}
+.stat.warn::before{background:var(--alert)}
+.stat-label{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stat b{display:block;font:1.85rem/1.15 Marcellus,Georgia,serif;margin-top:4px;font-weight:400}
+.stat.warn b.on{color:var(--alert)}
+.stat small{display:block;font-size:.76rem;color:var(--muted);margin-top:2px}
+
+/* ---------- Overview ---------- */
+.ov-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.ov-card{background:var(--stone);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.ov-grid .ov-card{margin-bottom:0}
+.ov-card h3{margin:0 0 12px;font-size:1.05rem}
+.activity{list-style:none;margin:0;padding:0}
+.activity li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem;margin:0}
+.activity li:last-child{border-bottom:0}
+.activity li.empty{display:block;color:var(--muted)}
+.activity time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.8rem;font-weight:600;padding-top:1px}
+.preview-row{display:grid;grid-template-columns:minmax(80px,130px) 1fr 58px;gap:10px;align-items:center;font-size:.88rem;margin-bottom:10px}
+.preview-row .chg{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.monitor{display:grid;grid-template-columns:1fr auto;margin:0}
+.monitor dt,.monitor dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0;font-size:.92rem}
+.monitor dt{color:var(--muted)}
+.monitor dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.monitor dt:nth-last-child(-n+2){border-bottom:0}
+.monitor dd:nth-last-child(1){border-bottom:0}
+
+/* ---------- Panels ---------- */
+section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:36px 40px;box-shadow:var(--shadow);min-height:360px;scroll-margin-top:80px}
+section>h2{padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.note{background:var(--sage-soft);border:1px solid color-mix(in srgb,var(--sage) 28%,transparent);border-radius:10px;padding:10px 16px;margin:0 0 18px;font-size:.9rem}
+section .note{margin:12px 0}
 .muted{color:var(--muted);font-size:.92em}
-.status{min-height:1.4em;margin:8px 0;overflow-wrap:anywhere}
+.status{min-height:1.4em;margin:8px 0;overflow-wrap:anywhere;font-size:.94rem}
 .status.error{color:var(--alert);font-weight:600}
 
-.site-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.site-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--stone);color:var(--bark);font-weight:400;border:1px solid var(--line);border-radius:14px}
-.site-btn:hover:not(:disabled){background:var(--sage);color:#fff}
-.site-btn[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+/* ---------- Controls ---------- */
+button,select,input,textarea{font:600 .92rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);background:#fff;border:1px solid var(--line-strong);border-radius:10px;padding:11px 18px;max-width:100%}
+textarea{width:100%;min-height:240px;resize:vertical;padding:14px 16px;font-weight:400;line-height:1.55}
+input[type=text],input[type=url],input[type=file]{width:100%}
+input[type=file]{background:var(--stone);border-style:dashed;padding:14px 16px}
+input[type=file]::file-selector-button{font:600 .85rem Figtree,sans-serif;background:var(--bark);color:var(--stone);border:0;border-radius:8px;padding:8px 14px;margin-right:12px;cursor:pointer}
+select{width:100%;padding:11px 14px}
+label{display:block;margin:12px 0 6px}
+button{background:var(--bark);color:var(--stone);border-color:var(--bark);cursor:pointer;transition:background .2s,color .2s,transform .2s}
+button:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
+button.secondary{background:transparent;color:var(--bark);border-color:var(--line-strong)}
+button.secondary:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 
-.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
-.badge{display:inline-block;padding:2px 12px;border-radius:999px;font-size:.85em;font-weight:600;border:1px solid currentColor}
+.site-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.site-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--surface);color:var(--bark);font-weight:600;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.site-btn span:last-child{font-size:.82rem;font-weight:600;color:var(--muted)}
+.site-btn:hover:not(:disabled){background:var(--sage-soft);color:var(--bark);border-color:var(--sage)}
+.site-btn[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.site-btn[aria-pressed=true] span:last-child{color:#fff}
+
+.box{background:var(--stone);border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+.box h3{margin-top:0}
+.badge{display:inline-block;padding:2px 12px;border-radius:999px;font-size:.8em;font-weight:600;border:1px solid currentColor}
 .badge.alert{color:var(--alert)}
 .badge.ok{color:var(--muted)}
+.badge.open{color:var(--sage)}
 
-.bars{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.bar-row{display:grid;grid-template-columns:minmax(80px,140px) 1fr;gap:8px;align-items:center}
-.bar-track{background:var(--line);border-radius:6px;height:14px;overflow:hidden;margin:2px 0}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr;gap:10px;align-items:center;font-size:.92rem}
+.bar-track{background:var(--stone);border-radius:6px;height:12px;overflow:hidden;margin:3px 0}
 .bar-fill{height:100%;border-radius:6px}
-.bar-before{background:var(--muted)}
+.bar-before{background:#9a9d98}
 .bar-now{background:var(--sage)}
 .bar-now.flagged{background:var(--alert)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9em;margin-top:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.86em;margin-top:10px;color:var(--muted)}
 
-iframe.map{width:100%;height:280px;border:1px solid var(--line);border-radius:14px}
+iframe.map{width:100%;height:380px;border:1px solid var(--line);border-radius:12px}
+.agency{border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:12px;padding:16px 18px;margin:12px 0;background:var(--surface)}
+.agency h3{margin-top:0}
+details{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--surface)}
+details[open]{background:var(--stone)}
+summary{font-family:Marcellus,Georgia,serif;font-size:1.1rem;cursor:pointer}
+details p{margin:10px 0 0}
+pre.report{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.95rem;background:var(--stone);border:1px solid var(--line);padding:18px;border-radius:12px;max-height:380px;overflow:auto}
 
-.agency{border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:14px;padding:16px;margin:10px 0;background:var(--stone)}
-
-details{margin-bottom:8px}
-summary{font-family:Marcellus,Georgia,serif;font-size:1.2rem;cursor:pointer}
-
-pre.report{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--stone);padding:16px;border-radius:14px;max-height:360px;overflow:auto}
-
-input[type=file]{width:100%}
-label{display:block}
-
-.badge.open{color:var(--sage)}
-.gmail-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:transparent;color:var(--bark);border:1px solid var(--bark);font:600 .95rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;max-width:100%;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.gmail-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:10px;background:transparent;color:var(--bark);border:1px solid var(--line-strong);font:600 .92rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;max-width:100%;cursor:pointer;transition:background .2s,color .2s,transform .2s}
 .gmail-pill:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
 .gmail-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
 .gmail-pill[aria-disabled=true]{opacity:.45;pointer-events:none}
@@ -91,68 +171,124 @@ label{display:block}
 .gmail-icon::before{content:"";position:absolute;inset:0;background:#EA4335;clip-path:polygon(0 0,14% 0,50% 42%,86% 0,100% 0,100% 100%,80% 100%,80% 28%,50% 55%,20% 28%,20% 100%,0 100%)}
 .gmail-icon::after{content:"";position:absolute;left:14%;right:14%;top:0;height:42%;background:#FBBC05;clip-path:polygon(0 0,100% 0,50% 100%);opacity:.9}
 
-.back-pill{position:absolute;top:16px;left:20px;display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:transparent;color:var(--stone);border:1px solid var(--stone);font:600 .95rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
-.back-pill:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
-.back-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
-.back-icon{position:relative;display:inline-block;width:16px;height:12px;flex:0 0 auto}
-.back-icon::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
-.back-icon::after{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
-@media (max-width:700px){section{padding:18px}header{padding:104px 18px 40px}.back-pill{left:18px}}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-
-.dash{max-width:1392px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-main{min-width:0;padding:0;margin:0;width:100%;max-width:900px}
-.tabs{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--stone);padding:8px 0}
-.tabs button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--paper);color:var(--bark);border-radius:14px;padding:12px 18px;text-align:left}
-.tabs small{opacity:.7;font-weight:400}
-.tabs button[aria-selected=true]{background:var(--sage);border-color:var(--sage);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.stats div{background:var(--bark);color:var(--stone);border-radius:14px;padding:12px 16px;font-size:.85rem}
-.stats b{display:block;font:2rem/1.2 Marcellus,Georgia,serif}
-section{margin:0;min-height:380px;padding:52px 56px}
-@media (max-width:700px){section{padding:28px 22px}}
-.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
-.pager #prev,.pager #next{background:transparent;color:var(--bark);border:none;border-radius:0;padding:8px 0;box-shadow:none;transform:none}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px}
+.pager #prev,.pager #next{background:transparent;color:var(--bark);border:0;border-radius:8px;padding:8px 4px;box-shadow:none;transform:none}
 .pager #prev:hover:not(:disabled),.pager #next:hover:not(:disabled){background:transparent;color:var(--sage);transform:none}
-.pager #prev:focus-visible,.pager #next:focus-visible{outline:3px solid var(--sage);outline-offset:4px}
-@media (min-width:900px){
-  .dash{grid-template-columns:220px minmax(0,1fr);align-items:start}
-  .tabs{flex-direction:column;top:16px;overflow:visible;padding:0}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:899px){
+  .sidebar{position:static;width:auto;padding:12px 14px;flex-direction:column}
+  .brand{padding:0 4px 10px;margin-bottom:8px;border-bottom:0}
+  .nav-label,.side-foot{display:none}
+  nav.nav{display:flex;flex-direction:row;overflow-x:auto;gap:12px}
+  .nav-group{margin:0;flex:0 0 auto}
+  .tabs{flex-direction:row;gap:4px}
+  .tabs button{width:auto;white-space:nowrap}
+  .content{margin-left:0}
+  .topbar{padding:0 16px;top:0}
+  main{padding:20px 16px 40px}
+  section{padding:26px 20px}
+  .ov-grid{grid-template-columns:1fr}
 }
+@media (max-width:560px){.chip{display:none}.stats{gap:10px}.stat b{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 
 <body>
 
-<header>
+<aside class="sidebar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#5C7A67"/><circle cx="16" cy="12.5" r="4.5" fill="#EAE7E1"/><path d="M16 19v3M11 26c0-3 2-4 5-4s5 1 5 4M9 23c2-1 4-1 7-1M23 23c-2-1-4-1-7-1" stroke="#EAE7E1" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <span><span class="brand-name">Mangrove Light Watch</span><span class="brand-sub">Monitoring</span></span>
+  </div>
+  <nav class="nav" aria-label="Dashboard sections">
+    <div class="nav-group">
+      <div class="nav-label" id="grp-overview">Overview</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-overview">
+        <button type="button" role="tab" id="tab-overview" aria-controls="overview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="nav-text">Overview</span></button>
+        <button type="button" role="tab" id="tab-readings" aria-controls="readings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span class="nav-text">Readings</span></button>
+        <button type="button" role="tab" id="tab-map" aria-controls="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg><span class="nav-text">Map</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-monitoring">Monitoring</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-monitoring">
+        <button type="button" role="tab" id="tab-scan" aria-controls="scan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-text">Threat scan</span></button>
+        <button type="button" role="tab" id="tab-sources" aria-controls="sources"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="nav-text">Source check</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-intelligence">Intelligence</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-intelligence">
+        <button type="button" role="tab" id="tab-agencies" aria-controls="agencies"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg><span class="nav-text">Agencies</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-reports">Reports</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-reports">
+        <button type="button" role="tab" id="tab-report" aria-controls="report"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg><span class="nav-text">AI report</span></button>
+        <button type="button" role="tab" id="tab-email" aria-controls="email"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span class="nav-text">Email draft</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-settings">Settings</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-settings">
+        <button type="button" role="tab" id="tab-about" aria-controls="about"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="nav-text">About</span></button>
+      </div>
+    </div>
+  </nav>
+  <div class="side-foot">Student prototype. Readings are examples, not live satellite data. Nothing is sent automatically.</div>
+</aside>
+
+<div class="content">
+<header class="topbar">
+  <div class="crumbs"><span class="muted">Mangrove Light Watch</span><span class="muted" aria-hidden="true">/</span><b id="crumb">Overview</b></div>
+  <div class="top-spacer"></div>
+  <span class="chip" id="site-chip" title="Selected site"><span id="site-chip-text">—</span></span>
   <a class="back-pill" href="/"><span class="back-icon" aria-hidden="true"></span>Back to site</a>
-  <h1>Mangrove Light Watch</h1>
-  <p>Spot new night-time light near mangrove coasts, check it, and prepare a report for the right agency before wildlife pays the price.</p>
 </header>
 
-<div class="dash">
-<nav class="tabs" role="tablist" aria-label="Dashboard sections">
-  <button type="button" role="tab" id="tab-readings" aria-controls="readings"><small>01</small>Readings</button>
-  <button type="button" role="tab" id="tab-map" aria-controls="map"><small>02</small>Map</button>
-  <button type="button" role="tab" id="tab-scan" aria-controls="scan"><small>03</small>Threat scan</button>
-  <button type="button" role="tab" id="tab-sources" aria-controls="sources"><small>04</small>Source check</button>
-  <button type="button" role="tab" id="tab-report" aria-controls="report"><small>05</small>AI report</button>
-  <button type="button" role="tab" id="tab-agencies" aria-controls="agencies"><small>06</small>Agencies</button>
-  <button type="button" role="tab" id="tab-email" aria-controls="email"><small>07</small>Email draft</button>
-  <button type="button" role="tab" id="tab-about" aria-controls="about"><small>08</small>About</button>
-</nav>
-
 <main>
-<div class="stats">
-  <div><b id="stat-sites">0</b>Sites</div>
-  <div><b id="stat-flagged">0</b>Flagged</div>
-  <div><b id="stat-checked">0</b>Colour checked</div>
+<div class="page-head">
+  <div class="eyebrow">Environmental monitoring</div>
+  <h1>Mangrove Light Watch</h1>
+  <p>Spot new night-time light near mangrove coasts, check it, and prepare a report for the right agency before wildlife pays the price.</p>
 </div>
 
 <p class="note">
 Student prototype. The sites and readings below are made-up examples, not live satellite data. Nothing is sent to any agency automatically.
 </p>
 
+<section id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <h2 id="overview-title">Overview</h2>
+  <p class="muted">A live summary of the readings, checks and reports in this session. Every value updates from the data.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-label">Total sites</span><b id="stat-sites">0</b><small>in current dataset</small></div>
+    <div class="stat warn" id="stat-flagged-card"><span class="stat-label">Flagged sites</span><b id="stat-flagged">0</b><small>under prototype rule</small></div>
+    <div class="stat"><span class="stat-label">Colour checked</span><b id="stat-checked">0</b><small>observed by a person</small></div>
+    <div class="stat"><span class="stat-label">Generated reports</span><b id="stat-reports">0</b><small>this session</small></div>
+  </div>
+
+  <div class="ov-grid">
+    <div class="ov-card">
+      <h3>Recent site activity</h3>
+      <ol id="activity-list" class="activity"></ol>
+    </div>
+    <div class="ov-card">
+      <h3>Brightness comparison</h3>
+      <div id="preview"></div>
+      <div class="btn-row"><button type="button" class="secondary" id="go-readings">Open full comparison</button></div>
+    </div>
+  </div>
+
+  <div class="ov-card">
+    <h3>Monitoring summary</h3>
+    <dl id="monitor" class="monitor"></dl>
+  </div>
+</section>
 
 <section id="readings" role="tabpanel" aria-labelledby="tab-readings">
   <h2 id="readings-title">Night-light readings</h2>
@@ -176,7 +312,6 @@ Student prototype. The sites and readings below are made-up examples, not live s
   <h2 id="map-title">Location</h2>
   <div id="map-box"></div>
 </section>
-
 
 <section id="scan" role="tabpanel" aria-labelledby="tab-scan">
   <h2 id="scan-title">Threat scan</h2>
@@ -215,6 +350,11 @@ Student prototype. The sites and readings below are made-up examples, not live s
   </div>
 </section>
 
+<section id="agencies" role="tabpanel" aria-labelledby="tab-agencies">
+  <h2 id="agencies-title">Nearby agencies</h2>
+  <p class="muted">Based on the selected site's coordinates. Confirm the right office before you contact it.</p>
+  <div id="agency-list"></div>
+</section>
 
 <section id="report" role="tabpanel" aria-labelledby="tab-report">
   <h2 id="report-title">AI report</h2>
@@ -236,12 +376,6 @@ Student prototype. The sites and readings below are made-up examples, not live s
     <p id="download-status" class="status" role="status" aria-live="polite"></p>
     <p class="note">Written by AI from the readings above. Review before sending.</p>
   </div>
-</section>
-
-<section id="agencies" role="tabpanel" aria-labelledby="tab-agencies">
-  <h2 id="agencies-title">Nearby agencies</h2>
-  <p class="muted">Based on the selected site's coordinates. Confirm the right office before you contact it.</p>
-  <div id="agency-list"></div>
 </section>
 
 <section id="email" role="tabpanel" aria-labelledby="tab-email">
@@ -401,6 +535,13 @@ let lastScan = null;      // { rev, siteName, report, sources }
 let lastSources = null;   // { rev, siteName, text, sources }
 let emailEdited = false;
 
+// Session counters and activity log (all values are derived from real actions)
+let reportCount = 0;
+let scanCount = 0;
+let sourceCount = 0;
+let lastUpdated = null;
+let activity = [];        // { t: Date, text: string }
+
 // ========================================
 // HELPERS
 // ========================================
@@ -425,10 +566,20 @@ function el(tag, props = {}, ...kids) {
 
 const flag = s => s.c >= 1 && s.c >= s.b * 1.3;
 
+function percentChange(s) {
+  return s.b > 0 ? Math.round(((s.c - s.b) / s.b) * 100) : null;
+}
+
 function colourText(colour) {
   if (colour === "white") return "White or blue-white light observed";
   if (colour === "warm") return "Yellow or amber light observed";
   return "Not checked";
+}
+
+function colourLabel(colour) {
+  if (colour === "white") return "white or blue-white";
+  if (colour === "warm") return "yellow or amber";
+  return "not checked";
 }
 
 function statusText(s) {
@@ -445,6 +596,21 @@ function validCoordinates(lat, lon) {
 
 function hasCoords(s) {
   return s.lat !== null && s.lon !== null && validCoordinates(s.lat, s.lon);
+}
+
+function fmtTime(d) {
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function logActivity(text) {
+  lastUpdated = new Date();
+  activity.push({ t: lastUpdated, text });
+  if (activity.length > 30) activity.shift();
+  renderOverview();
+}
+
+function tabIndex(id) {
+  return tabButtons.findIndex(t => t.id === id);
 }
 
 function setStatus(id, message, isError = false) {
@@ -512,6 +678,97 @@ function validHttpsUrl(value) {
 }
 
 // ========================================
+// OVERVIEW RENDERING (all values derived from current data)
+// ========================================
+
+function renderOverview() {
+  const flagged = sites.filter(flag).length;
+  $("stat-sites").textContent = sites.length;
+  $("stat-flagged").textContent = flagged;
+  $("stat-flagged").classList.toggle("on", flagged > 0);
+  $("stat-checked").textContent = sites.filter(s => s.colour).length;
+  $("stat-reports").textContent = reportCount;
+
+  const cur = sites[selected];
+  const chip = $("site-chip");
+  $("site-chip-text").textContent = cur.n;
+  chip.classList.toggle("flagged", flag(cur));
+  chip.title = "Selected site: " + cur.n;
+
+  renderActivity();
+  renderPreview();
+  renderMonitor();
+}
+
+function renderActivity() {
+  const list = $("activity-list");
+  list.textContent = "";
+
+  if (!activity.length) {
+    list.append(el("li", { class: "empty", text: "No activity yet." }));
+    return;
+  }
+
+  activity.slice(-6).reverse().forEach(a => {
+    list.append(el("li", {},
+      el("time", { text: fmtTime(a.t) }),
+      el("span", { text: a.text })
+    ));
+  });
+}
+
+function renderPreview() {
+  const box = $("preview");
+  box.textContent = "";
+
+  const max = Math.max(1, ...sites.flatMap(s => [s.b, s.c]));
+  const rank = r => (r.p === null ? -Infinity : r.p);
+  const rows = sites
+    .map(s => ({ s, p: percentChange(s) }))
+    .sort((x, y) => (rank(y) > rank(x) ? 1 : rank(y) < rank(x) ? -1 : 0))
+    .slice(0, 4);
+
+  rows.forEach(({ s, p }) => {
+    box.append(el("div", { class: "preview-row" },
+      el("span", { text: s.n }),
+      el("div", { class: "bar-track", role: "img", "aria-label": `${s.n}: before ${s.b}, now ${s.c}` },
+        el("div", {
+          class: "bar-fill " + (flag(s) ? "bar-now flagged" : "bar-now"),
+          style: `width:${Math.max(2, (s.c / max) * 100)}%`
+        })),
+      el("span", { class: "chg", text: p === null ? "n/a" : (p > 0 ? "+" : "") + p + "%" })
+    ));
+  });
+
+  if (sites.length > rows.length) {
+    box.append(el("p", { class: "muted", text: `Showing top ${rows.length} of ${sites.length} sites by change.` }));
+  }
+}
+
+function renderMonitor() {
+  const dl = $("monitor");
+  dl.textContent = "";
+
+  let peak = null;
+  sites.forEach(s => {
+    const p = percentChange(s);
+    if (p !== null && (!peak || p > peak.p)) peak = { p, n: s.n };
+  });
+
+  const awaiting = sites.filter(s => flag(s) && !s.colour).length;
+
+  const items = [
+    ["Largest increase", peak ? `${peak.p > 0 ? "+" : ""}${peak.p}% (${peak.n})` : "No baseline data"],
+    ["Flagged, awaiting colour check", String(awaiting)],
+    ["Threat scans run", String(scanCount)],
+    ["Source checks run", String(sourceCount)],
+    ["Last data update", lastUpdated ? fmtTime(lastUpdated) : "None yet"]
+  ];
+
+  items.forEach(([k, v]) => dl.append(el("dt", { text: k }), el("dd", { text: v })));
+}
+
+// ========================================
 // RENDERING
 // ========================================
 
@@ -548,6 +805,7 @@ function renderDetail() {
     onchange: e => {
       s.colour = e.target.value;
       markChanged();
+      logActivity(`${s.n}: colour set to ${colourLabel(s.colour)}`);
       renderAll();
     }
   },
@@ -557,7 +815,8 @@ function renderDetail() {
   );
   select.value = s.colour || "";
 
-  const change = s.b > 0 ? Math.round(((s.c - s.b) / s.b) * 100) + "%" : "n/a (baseline is zero)";
+  const change = percentChange(s);
+  const changeText = change === null ? "n/a (baseline is zero)" : change + "%";
 
   box.append(
     el("div", { class: "box" },
@@ -570,7 +829,7 @@ function renderDetail() {
       ),
       el("p", { text: `Before: ${s.b} nW/cm²/sr` }),
       el("p", { text: `Now: ${s.c} nW/cm²/sr` }),
-      el("p", { text: `Change: ${change}` }),
+      el("p", { text: `Change: ${changeText}` }),
       el("p", { text: hasCoords(s) ? `Location: ${s.lat}, ${s.lon}` : "Location: not provided" }),
       el("label", { for: "colour", class: "muted" }, "Observed light colour (from a night photo or field visit)"),
       select,
@@ -735,9 +994,7 @@ function renderAll() {
   renderChart();
   renderMap();
   renderAgencies();
-  $("stat-sites").textContent = sites.length;
-  $("stat-flagged").textContent = sites.filter(flag).length;
-  $("stat-checked").textContent = sites.filter(s => s.colour).length;
+  renderOverview();
   if (!emailEdited) buildEmailDraft();
 }
 
@@ -862,6 +1119,7 @@ $("file").addEventListener("change", async event => {
     emailEdited = false;
 
     markChanged();
+    logActivity(`Loaded ${rows.length} site(s) from ${file.name}`);
     renderAll();
 
     setStatus("msg", `Loaded ${rows.length} site(s) from ${file.name}.`);
@@ -1001,6 +1259,9 @@ $("scan-btn").addEventListener("click", async () => {
       ? "Scan completed with warnings: " + warnings.join(" ")
       : "Scan completed. Review the findings and sources.");
 
+    scanCount++;
+    logActivity(`Threat scan completed for ${site.n}`);
+
     emailEdited = false;
     buildEmailDraft();
   } catch (error) {
@@ -1050,6 +1311,9 @@ $("sources-btn").addEventListener("click", async () => {
     renderSourceItems("sources-list", sources);
     $("sources-output").classList.remove("hidden");
     setStatus("sources-status", "Source check completed. Verify sources before relying on them.");
+
+    sourceCount++;
+    logActivity(`Source check completed for ${site.n}`);
   } catch (error) {
     console.error("Source check failed:", error);
     setStatus("sources-status", error.message || "The source check failed.", true);
@@ -1109,6 +1373,9 @@ $("report-btn").addEventListener("click", async () => {
     setStatus("report-status",
       "Report generated. Review it, then download or use it in the email draft." +
       (data.saveWarning ? " Note: " + data.saveWarning : ""));
+
+    reportCount++;
+    logActivity("AI report generated for all sites");
 
     emailEdited = false;
     buildEmailDraft();
@@ -1397,6 +1664,8 @@ function buildEmailDraft() {
   $("email-subject").value =
     `Possible artificial light increase near mangrove coast: ${s.n} (${localDate()})`;
 
+  const change = percentChange(s);
+
   const lines = [
     "To: " + toLine,
     "Agency contact: [add official email address]",
@@ -1411,7 +1680,7 @@ function buildEmailDraft() {
     "Readings (nW/cm²/sr):",
     `- Before: ${s.b}`,
     `- Now: ${s.c}`,
-    `- Change: ${s.b > 0 ? Math.round(((s.c - s.b) / s.b) * 100) + "%" : "n/a"}`,
+    `- Change: ${change === null ? "n/a" : change + "%"}`,
     "",
     "Prototype rule: flagged when at least 30% brighter and at least 1 nW/cm²/sr. This is an experimental rule, not a scientific standard.",
     "Status: " + statusText(s),
@@ -1503,6 +1772,8 @@ $("email-open").addEventListener("click", () => {
 // INIT
 // ========================================
 
+activity.push({ t: new Date(), text: "Sample sites loaded" });
+lastUpdated = activity[0].t;
 renderAll();
 
 // ========================================
@@ -1524,6 +1795,7 @@ function showTab(n) {
   $("prev").disabled = current === 0;
   $("next").disabled = current === tabButtons.length - 1;
   $("page").textContent = `${current + 1} of ${tabButtons.length}`;
+  $("crumb").textContent = tabButtons[current].querySelector(".nav-text").textContent;
 }
 
 tabButtons.forEach((tab, k) => {
@@ -1538,6 +1810,7 @@ tabButtons.forEach((tab, k) => {
 });
 $("prev").addEventListener("click", () => showTab(current - 1));
 $("next").addEventListener("click", () => showTab(current + 1));
+$("go-readings").addEventListener("click", () => showTab(tabIndex("tab-readings")));
 showTab(0);
 
 </script>
