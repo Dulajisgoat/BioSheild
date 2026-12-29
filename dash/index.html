@@ -14,7 +14,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <style>
 :root{
@@ -451,24 +450,62 @@ body.modal-open{overflow:hidden}
 #about details[open]>summary::after,#about details.is-open>summary::after{transform:translateY(2px) rotate(225deg)}
 #about details.closing>summary::after{transform:translateY(-2px) rotate(45deg)}
 #about details[open]{border-color:color-mix(in srgb,var(--sage) 40%,transparent)}
-.fluid-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;border-radius:inherit;display:block}
+/* CSS-drawn "i" icon */
+.info-icon{position:relative;display:block;width:16px;height:16px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+.info-icon::before{content:"";position:absolute;left:50%;top:1px;width:2px;height:2px;background:currentColor;border-radius:50%;transform:translateX(-50%)}
+.info-icon::after{content:"";position:absolute;left:50%;top:4px;width:2px;height:6px;background:currentColor;transform:translateX(-50%)}
+/* ---------- Readings: normal page flow, compact buttons only in this section ---------- */
+#readings{background:transparent;border:0;box-shadow:none;padding:0}
+#readings .sec-row{margin:0 0 14px}
+#readings .block{margin-top:0}
+#readings .block+.block{margin-top:14px}
+#readings .btn-row button,
+#readings .ov-ai button{padding:5px 10px;font-size:.78rem;min-height:0;border-radius:6px}
+#readings .ov-ai .btn-row{gap:6px}
+#readings .graph-actions{margin:0 0 0 auto;align-items:center;flex-wrap:nowrap}
+#readings .info-btn{width:32px;height:32px;border-radius:8px}
+/* Bar graph section only: no inner scrolling */
+#graph-block,#graph-block .ov3d,#graph-block .ov-ai,#graph-block .ov-ai-text{max-height:none!important;overflow:visible!important}
+@media (pointer:coarse){
+  #readings .btn-row button,
+  #readings .ov-ai button{min-height:0}
+}
+/* Readings section: fits the screen on tablet and desktop, no scrolling */
+@media (min-width:768px){
+  #readings{height:calc(100dvh - 200px);min-height:480px;display:flex;flex-direction:column;overflow:hidden}
+}
+@media (min-width:1024px){
+  #readings{height:calc(100dvh - 176px);min-height:520px}
+  #readings #graph-block{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #readings .ov3d{flex:1 1 auto;min-height:0}
+  #readings .ov3d svg{flex:1 1 auto;min-height:0;height:100%;aspect-ratio:auto}
+  #readings #graph-block .ov-ai,#readings #graph-block .ov-ai-text{max-height:none;overflow:hidden}
+  #readings #csv-ai pre.report{max-height:90px;overflow:hidden}
+}
+/* Remove the Back / page count / Next navigation from every section */
+.pager{display:none!important}
+/* Readings fills the screen now that the navigation is gone */
+@media (min-width:768px){
+  #readings{height:calc(100dvh - 140px)}
+}
+@media (min-width:1024px){
+  #readings{height:calc(100dvh - 120px)}
+}
+/* Section info buttons and popup */
+section{position:relative}
+.sec-info{position:absolute;top:16px;right:16px;z-index:2;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--bark);border:1px solid var(--line-strong);border-radius:10px}
+.sec-info:hover:not(:disabled){background:var(--sage-soft);border-color:var(--sage);color:var(--bark)}
+@media (max-width:640px){.sec-info{top:12px;right:12px}}
+#section-modal .modal-card p{margin:0;white-space:pre-line}
+/* Plain circle "i" icons: no box */
+.sec-info,.sec-info:hover:not(:disabled),.sec-info:focus-visible{background:none;border:0;box-shadow:none;padding:0;width:20px;height:20px;color:var(--bark);opacity:.75}
+.sec-info:hover:not(:disabled){opacity:1}
+#readings #readings-info,#readings #readings-info:hover:not(:disabled),#readings #readings-info:focus-visible{background:none;border:0;box-shadow:none;padding:0;width:20px;height:20px;min-height:0;border-radius:0;color:var(--bark);opacity:.75}
+#readings #readings-info:hover:not(:disabled){opacity:1}
 </style>
 </head>
 
 <body>
-
-<div id="info-modal" class="modal" hidden>
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
-    <div class="modal-head">
-      <h2 id="info-title">Night-light readings</h2>
-      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
-    </div>
-    <p>Upload a CSV file with the columns <b>site,before,now</b>. Brightness is in nW/cm²/sr. Add <b>lat,lon</b> to enable the map, threat scan and agency lookup.</p>
-    <p>After you upload, the AI checks the file for problems and summarises it. The bar graph is drawn from your readings. A site is flagged when it is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr.</p>
-    <p>Choose a bar group to select that site across the dashboard.</p>
-  </div>
-</div>
 
 <div class="nav-backdrop" id="nav-backdrop"></div>
 <aside class="sidebar" id="sidebar">
@@ -490,7 +527,7 @@ body.modal-open{overflow:hidden}
       <div class="nav-label" id="grp-monitoring">Monitoring</div>
       <div class="tabs" role="tablist" aria-labelledby="grp-monitoring">
         <button type="button" role="tab" id="tab-scan" aria-controls="scan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-text">Threat scan</span></button>
-        <button type="button" role="tab" id="tab-sources" aria-controls="sources"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="nav-text">Source check</span></button>
+        
       </div>
     </div>
     <div class="nav-group">
@@ -556,30 +593,22 @@ body.modal-open{overflow:hidden}
 </section>
 
 <section id="readings" role="tabpanel" aria-labelledby="tab-readings">
-  <div class="sec-head sec-row">
-    <h2 id="readings-title" hidden>Night-light readings</h2>
-    <button type="button" class="info-btn" id="readings-info" aria-haspopup="dialog" aria-controls="info-modal" aria-label="About night-light readings" title="About night-light readings"><span class="book-icon" aria-hidden="true"></span></button>
-  </div>
-
   <div class="block" id="graph-block">
-    <div class="block-title"><h3>Bar graph</h3><span id="ov-tag" class="ov-tag">Example data</span></div>
+    <div class="block-title"><h3>Bar graph</h3><div class="btn-row graph-actions">
+      <button type="button" class="secondary" onclick="document.getElementById('file').click()">Upload CSV</button>
+      <button type="button" onclick="document.getElementById('tab-report').click()">Open AI report</button>
+      <button type="button" class="info-btn" id="readings-info" aria-haspopup="dialog" aria-label="About this section: Readings" title="About this section"><span class="info-icon" aria-hidden="true"></span></button>
+    </div><span id="ov-tag" class="ov-tag">Example data</span></div>
     <div id="ov3d" class="ov3d">
       <div class="ov-key"><span><i class="k-before"></i>Before</span><span><i class="k-now"></i>Now</span><span><i class="k-flag"></i>Now, flagged</span></div>
     </div>
-    <p id="ov3d-readout" class="ov3d-readout" aria-live="polite"></p>
+    <p id="ov3d-readout" class="ov3d-readout" aria-live="polite" hidden></p>
     <div id="ov-ai" class="ov-ai"></div>
-    <p class="disclaimer">Prototype rule: flagged when a site is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr. This is an experimental starting rule, not a scientific standard.</p>
+    
   </div>
 
-  <div class="block">
-    <div class="block-title"><h3>Upload data</h3><small>CSV file</small></div>
-    <div class="panel">
-      <label for="file" class="field-label">Choose a CSV file</label>
-      <input type="file" id="file" accept=".csv,text/csv">
-      <p class="field-hint">Columns: <code>site,before,now</code> and optionally <code>lat,lon</code>. Brightness in nW/cm²/sr.</p>
-      <p id="msg" class="status" role="status" aria-live="polite"></p>
-    </div>
-  </div>
+  <input type="file" id="file" accept=".csv,text/csv" hidden>
+  <p id="msg" class="status" role="status" aria-live="polite"></p>
 
   <div class="block" id="csv-ai-block" hidden>
     <div class="block-title"><h3>AI data check</h3><small>Runs on each upload</small></div>
@@ -656,35 +685,7 @@ body.modal-open{overflow:hidden}
   </div>
 </section>
 
-<section id="sources" role="tabpanel" aria-labelledby="tab-sources">
-  <div class="sec-head">
-    <h2 id="sources-title">Source check</h2>
-    <p>Looks for published sources about the selected site and summarises them with the existing backend.</p>
-  </div>
 
-  <div class="block">
-    <div class="panel">
-      <div class="panel-row">
-        <div class="field">
-          <span class="field-label">Selected site</span>
-          <span id="sources-site" class="muted"></span>
-        </div>
-        <div class="btn-row">
-          <button id="sources-btn" type="button">Check sources</button>
-        </div>
-      </div>
-      <p id="sources-status" class="status" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-
-  <div id="sources-output" class="out hidden">
-    <div class="out-head"><span>Summary and sources</span></div>
-    <div class="out-body">
-      <pre id="sources-text" class="report"></pre>
-      <ul id="sources-list" class="source-list"></ul>
-    </div>
-  </div>
-</section>
 
 <section id="agencies" role="tabpanel" aria-labelledby="tab-agencies">
   <div class="sec-head">
@@ -997,10 +998,8 @@ function markChanged() {
   lastSources = null;
   $("report-output").classList.add("hidden");
   $("scan-output").classList.add("hidden");
-  $("sources-output").classList.add("hidden");
   setStatus("report-status", "Data changed. Generate a new report.");
   setStatus("scan-status", "");
-  setStatus("sources-status", "");
 }
 
 function localDate() {
@@ -1401,7 +1400,6 @@ function renderAll() {
   renderMap();
   renderAgencies();
   renderOverview();
-  $("sources-site").textContent = sites[selected].n;
   if (!emailEdited) buildEmailDraft();
 }
 
@@ -1678,56 +1676,6 @@ $("scan-btn").addEventListener("click", async () => {
   } finally {
     button.disabled = false;
     button.textContent = "Run threat scan";
-  }
-});
-
-// ========================================
-// SOURCE CHECK (/api/sources)
-// ========================================
-
-$("sources-btn").addEventListener("click", async () => {
-  const button = $("sources-btn");
-  const site = sites[selected];
-  const rev = dataRevision;
-  const siteIndex = selected;
-
-  button.disabled = true;
-  button.textContent = "Checking…";
-  $("sources-output").classList.add("hidden");
-  setStatus("sources-status", "Looking for published sources about this site. This may take a little while.");
-
-  try {
-    const data = await postJSON(SOURCES_URL, { site: siteForServer(site) });
-
-    const text = typeof data.report === "string" ? data.report.trim() : "";
-    const sources = Array.isArray(data.sources) ? data.sources : [];
-
-    if (!text && !sources.length) {
-      throw new Error("The server responded, but no sources were returned.");
-    }
-
-    if (dataRevision !== rev || selected !== siteIndex) {
-      setStatus("sources-status", "Your data changed during the check. Run it again.", true);
-      return;
-    }
-
-    lastSources = { rev, siteName: site.n, text, sources };
-
-    const sourcesText = $("sources-text");
-    sourcesText.textContent = text || "Sources found. See the list below.";
-    sourcesText.hidden = !text;
-    renderSourceItems("sources-list", sources);
-    $("sources-output").classList.remove("hidden");
-    setStatus("sources-status", "Source check completed. Verify sources before relying on them.");
-
-    sourceCount++;
-    logActivity(`Source check completed for ${site.n}`);
-  } catch (error) {
-    console.error("Source check failed:", error);
-    setStatus("sources-status", error.message || "The source check failed.", true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Check sources";
   }
 });
 
@@ -2310,13 +2258,7 @@ navMq.addEventListener("change", e => { if (!e.matches) closeNav(false); });
         el("h3", { text: "AI summary (check it before using)" }),
         el("div", { class: "ov-ai-text", tabindex: "0", text: lastReport.text }));
     } else {
-      panel.append(
-        el("p", { text: csvName
-          ? "Your readings are plotted. Generate an AI report to see its summary here."
-          : "This chart shows example sites. Upload your CSV to plot your own, then generate an AI report." }),
-        el("div", { class: "btn-row" },
-          el("button", { type: "button", class: "secondary", onclick: goTo("tab-readings") }, "Upload CSV"),
-          el("button", { type: "button", onclick: goTo("tab-report") }, "Open AI report")));
+      
     }
     if (lastScan && lastScan.rev === dataRevision) {
       panel.append(el("p", { text: `Threat scan completed for ${lastScan.siteName}.` }));
@@ -2402,31 +2344,6 @@ navMq.addEventListener("change", e => { if (!e.matches) closeNav(false); });
 </script>
 <script>
 "use strict";
-// Readings popup: opens from the book icon, closes with ×, backdrop or Escape.
-(function () {
-  const infoBtn = $("readings-info"), modal = $("info-modal");
-  const closeBtn = modal.querySelector(".modal-x");
-
-  function openInfo() {
-    modal.hidden = false;
-    document.body.classList.add("modal-open");
-    closeBtn.focus();
-  }
-  function closeInfo() {
-    if (modal.hidden) return;
-    modal.hidden = true;
-    document.body.classList.remove("modal-open");
-    infoBtn.focus();
-  }
-
-  infoBtn.addEventListener("click", openInfo);
-  modal.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeInfo));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeInfo(); });
-  modal.addEventListener("keydown", e => {
-    if (e.key === "Tab") { e.preventDefault(); closeBtn.focus(); }
-  });
-})();
-
 // AI check of an uploaded CSV. Uses the existing report endpoint.
 let csvCheckToken = 0;
 const CSV_CHECK_QUESTION =
@@ -2459,131 +2376,12 @@ async function checkCsvWithAI() {
 </script>
 <script>
 "use strict";
-// About dropdowns: smooth height slide plus a Three.js liquid drop that fills each panel.
+// About dropdowns: normal height slide animation.
 (function () {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;                                    // native dropdowns for reduced motion
 
   const items = [...document.querySelectorAll("#about details")];
-  const fluids = new WeakMap();
-  const easeOut = k => 1 - Math.pow(1 - k, 3);
-  const easeIn = k => k * k * k;
-
-  const VERT = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
-  const FRAG = `
-    precision mediump float;
-    varying vec2 vUv;
-    uniform float uTime, uProgress, uSettle, uAspect;
-    uniform vec3 uSage, uStone;
-    void main() {
-      vec2 uv = vUv;
-      float t = uTime;
-      float front = 1.0 - uProgress * 1.2;
-      float wob = sin(uv.x * uAspect * 4.0 + t * 2.4) * 0.03
-                + sin(uv.x * uAspect * 9.0 - t * 1.7) * 0.014;
-      float edge = uv.y - (front + wob);
-      float fluid = smoothstep(-0.015, 0.015, edge);
-      float rim = smoothstep(0.06, 0.0, abs(edge));
-      float on = smoothstep(0.0, 0.04, uProgress);
-      vec2 p = vec2((uv.x - 0.5) * uAspect, uv.y - 1.0);
-      float d = length(p);
-      float ring = sin(d * 18.0 - t * 4.5) * exp(-d * 1.6) * (1.0 - uSettle);
-      float flow = 0.5 + 0.5 * sin(uv.y * 3.2 + uv.x * 2.0 + t * 0.9 + ring * 1.5);
-      vec3 col = mix(uSage, uStone, flow * 0.55) + ring * 0.18 + rim * 0.2;
-      float a = on * (fluid * mix(0.42, 0.13, uSettle) + rim * (1.0 - uSettle) * 0.3);
-      gl_FragColor = vec4(col, a);
-    }`;
-
-  function createFluid(host) {
-    if (typeof THREE === "undefined") return null;
-    let renderer;
-    try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false }); }
-    catch (error) { return null; }
-
-    renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    const canvas = renderer.domElement;
-    canvas.className = "fluid-canvas";
-    canvas.setAttribute("aria-hidden", "true");
-    host.prepend(canvas);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const uniforms = {
-      uTime: { value: 0 }, uProgress: { value: 0 }, uSettle: { value: 0 }, uAspect: { value: 1 },
-      uSage: { value: new THREE.Color(0x5C7A67) }, uStone: { value: new THREE.Color(0xEAE7E1) }
-    };
-    const material = new THREE.ShaderMaterial({
-      uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false
-    });
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    scene.add(new THREE.Mesh(geometry, material));
-
-    const f = { progress: 0, settle: 0, mode: "open", t0: performance.now(), from: 0, fromSettle: 0, last: 0, raf: 0, dead: false };
-
-    function resize() {
-      const w = host.clientWidth, h = host.clientHeight;
-      if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      uniforms.uAspect.value = w / h;
-    }
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
-    resize();
-
-    function destroy() {
-      if (f.dead) return;
-      f.dead = true;
-      cancelAnimationFrame(f.raf);
-      observer.disconnect();
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
-      canvas.remove();
-    }
-
-    function tick(now) {
-      if (f.dead) return;
-      const age = now - f.t0;
-
-      if (f.mode === "open") {
-        f.progress = easeOut(Math.min(1, age / 800));
-        f.settle = Math.min(1, Math.max(0, (age - 450) / 600));
-      } else {
-        const k = Math.min(1, age / 360);
-        f.progress = f.from * (1 - easeIn(k));
-        f.settle = f.fromSettle * (1 - k);
-        if (k >= 1) { destroy(); return; }
-      }
-
-      const idle = f.mode === "open" && age > 1400;       // gentle shimmer at about 30fps once settled
-      if (host.offsetParent !== null && !(idle && now - f.last < 33)) {
-        f.last = now;
-        uniforms.uProgress.value = f.progress;
-        uniforms.uSettle.value = f.settle;
-        uniforms.uTime.value = now / 1000;
-        renderer.render(scene, camera);
-      }
-      f.raf = requestAnimationFrame(tick);
-    }
-    f.raf = requestAnimationFrame(tick);
-
-    f.close = () => {
-      f.mode = "close";
-      f.from = f.progress;
-      f.fromSettle = f.settle;
-      f.t0 = performance.now();
-    };
-    f.destroy = destroy;
-    return f;
-  }
-
-  function startFluid(host) {
-    fluids.get(host)?.destroy();
-    const f = createFluid(host);
-    if (f) fluids.set(host, f);
-  }
 
   function slide(details, opening) {
     const body = details.querySelector(":scope > p");
@@ -2600,7 +2398,6 @@ async function checkCsvWithAI() {
         [{ height: "0px", opacity: 0, marginTop: "0px" }, { height: h + "px", opacity: 1, marginTop }],
         { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
       anim.onfinish = anim.oncancel = () => { body.style.overflow = ""; delete details.dataset.busy; };
-      startFluid(details);
     } else {
       details.classList.add("closing");
       details.classList.remove("is-open");
@@ -2614,7 +2411,6 @@ async function checkCsvWithAI() {
         body.style.overflow = "";
         delete details.dataset.busy;
       };
-      fluids.get(details)?.close();
     }
   }
 
@@ -2625,6 +2421,105 @@ async function checkCsvWithAI() {
       if (details.dataset.busy) return;
       slide(details, !details.open);
     });
+  });
+})();
+</script>
+<div id="section-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+    <div class="modal-head">
+      <h2 id="section-modal-title"></h2>
+      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    </div>
+    <p id="section-modal-text"></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+// Section info popups: one "i" button per section, opens a blurred popup with that section's details.
+(function () {
+  const INFO = {
+    readings: {
+      title: "Readings",
+      text: "Upload a CSV with the columns site,before,now. Add lat,lon to show the map, threat scan and agencies. The bar graph compares before and now brightness in nW/cm²/sr. A site is flagged when it is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr. Choose a bar group to select that site across the dashboard. Generate the AI report, then review it before sending it to anyone."
+    },
+    overview: {
+      title: "Overview",
+      text: "Shows the totals for the current dataset: how many sites there are, how many are flagged by the prototype rule, how many have had a colour check, and how many AI reports were generated this session. Use it to see the overall state at a glance."
+    },
+    map: {
+      title: "Map",
+      text: "Shows the selected site on OpenStreetMap. A map appears only when the site has valid latitude and longitude. Choose a site in Readings to change the location shown here."
+    },
+    scan: {
+      title: "Threat scan",
+      text: "Searches environmental sources and analyses them with AI. If the selected site has coordinates, it also checks NASA FIRMS fire and hotspot data nearby. You can paste one https page to include. NASA FIRMS shows fire and heat hotspots, not light pollution. Check the sources before acting on any finding."
+    },
+    agencies: {
+      title: "Agencies",
+      text: "Lists environment agencies near the selected site, ranked by distance, with whether each is open now. The email draft is addressed to the nearest open agency. Confirm the right office and its contact details before you reach out."
+    },
+    report: {
+      title: "AI report",
+      text: "Generates a short report covering all sites from the current readings. Each flagged site is explained against the prototype rule, and observations are kept separate from assumptions. Review the report before sending it to anyone. You can download it as Word, PowerPoint or PDF."
+    },
+    email: {
+      title: "Email draft",
+      text: "A draft message to the nearest open agency, built from the selected site and its readings. Review and edit it, then send it yourself. The app never submits anything."
+    },
+    about: {
+      title: "About this prototype",
+      text: "Explains how the monitoring works, what the satellite readings can and cannot show, and where the data sources are. A flag means investigate, not proven damage."
+    }
+  };
+
+  const modal = document.getElementById("section-modal");
+  const titleEl = document.getElementById("section-modal-title");
+  const textEl = document.getElementById("section-modal-text");
+  const closeBtn = modal.querySelector(".modal-x");
+  let opener = null;
+
+  function openFor(id, btn) {
+    titleEl.textContent = INFO[id].title;
+    textEl.textContent = INFO[id].text;
+    opener = btn;
+    modal.hidden = false;
+    document.body.classList.add("modal-open");
+    closeBtn.focus();
+  }
+
+  function closePopup() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("modal-open");
+    if (opener) opener.focus();
+  }
+
+  Object.keys(INFO).forEach(id => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    let btn = document.getElementById(id + "-info");     // Readings already has its own button
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "info-btn sec-info";
+      btn.title = "About this section";
+      btn.setAttribute("aria-haspopup", "dialog");
+      const icon = document.createElement("span");
+      icon.className = "info-icon";
+      icon.setAttribute("aria-hidden", "true");
+      btn.append(icon);
+      section.append(btn);
+    }
+    btn.setAttribute("aria-label", "About this section: " + INFO[id].title);
+    btn.addEventListener("click", () => openFor(id, btn));
+  });
+
+  modal.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closePopup));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePopup(); });
+  modal.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); closeBtn.focus(); }
   });
 })();
 </script>
