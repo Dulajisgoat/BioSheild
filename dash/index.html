@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#262926">
 <link rel="icon" type="image/png" sizes="64x64" href="images/icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-<title>BioSheild | App</title>
+<title>BioSheild | dash</title>
 <meta name="description" content="Monitor possible artificial light increases near mangrove coasts and prepare reports for relevant agencies.">
 
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
@@ -16,254 +16,759 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
 
 <style>
-:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 70%,transparent);color-scheme:light}
+:root{
+  --stone:#EAE7E1;--paper:#F6F4F0;--bark:#262926;--sage:#5C7A67;--sage-deep:#4A6353;--alert:#8a3b2e;
+  --surface:#fff;
+  --sage-soft:color-mix(in srgb,var(--sage) 10%,#fff);
+  --line:color-mix(in srgb,var(--bark) 11%,transparent);
+  --line-strong:color-mix(in srgb,var(--bark) 20%,transparent);
+  --muted:color-mix(in srgb,var(--bark) 64%,transparent);
+  --side-w:224px;--top-h:60px;--radius:10px;
+  --shadow:0 1px 2px #2629260a;
+  color-scheme:light
+}
 *{box-sizing:border-box}
 [hidden],.hidden{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--stone);color:var(--bark);font:17px/1.65 Figtree,system-ui,sans-serif}
-h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;margin:0 0 12px;overflow-wrap:break-word}
-h1{font-size:clamp(2.2rem,6vw,3.6rem)}
-h2{font-size:clamp(1.6rem,4vw,2.2rem)}
-h3{font-size:1.3rem}
+body{margin:0;background:var(--stone);color:var(--bark);font:15px/1.6 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.15;margin:0 0 10px;overflow-wrap:break-word;letter-spacing:.005em}
+h1{font-size:clamp(1.9rem,3.6vw,2.5rem)}
+h2{font-size:clamp(1.45rem,2.4vw,1.75rem)}
+h3{font-size:1.08rem;margin:0 0 8px}
 p{margin:0 0 10px}
 a{color:inherit;text-underline-offset:3px;font-weight:600}
-li{margin-bottom:10px}
+li{margin-bottom:8px}
 
-header{position:relative;background:var(--bark);color:var(--stone);padding:124px max(20px,calc(50% - 680px)) 56px;border-bottom:8px solid var(--sage)}
-header p{color:var(--stone);opacity:.85;max-width:70ch;margin:0}
+/* ---------- Shell ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side-w);background:var(--bark);color:var(--stone);display:flex;flex-direction:column;padding:20px 12px 16px;z-index:30;overflow-y:auto;border-right:1px solid #eae7e114}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;border-bottom:1px solid #eae7e11f;margin-bottom:16px}
+.brand-mark{width:30px;height:30px;flex:0 0 auto;display:block}
+.brand-name{font:1rem/1.2 Marcellus,Georgia,serif;display:block}
+.brand-sub{display:block;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;opacity:.5;margin-top:3px}
+.nav-group{margin-bottom:18px}
+.nav-label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;opacity:.45;font-weight:600;padding:0 10px;margin:0 0 6px}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tabs button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--stone);border:0;border-radius:8px;padding:8px 10px;font:600 .88rem/1.2 Figtree,system-ui,sans-serif;text-align:left;cursor:pointer;opacity:.8;transition:background .15s,color .15s,opacity .15s}
+.tabs button .ico{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{background:#eae7e10f;color:var(--stone);opacity:1}
+.tabs button[aria-selected=true]{background:var(--sage);color:#fff;opacity:1}
+.tabs button:focus-visible{outline:2px solid #9fc0ac;outline-offset:2px}
+.side-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid #eae7e11f;font-size:.72rem;line-height:1.5;opacity:.55}
 
-main{max-width:1100px;margin:0 auto;padding:16px}
-section{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 24px 48px -36px #26292680;scroll-margin-top:60px}
+.content{margin-left:var(--side-w);min-width:0}
+.topbar{position:sticky;top:0;z-index:20;height:var(--top-h);display:flex;align-items:center;gap:14px;padding:0 32px;background:color-mix(in srgb,var(--stone) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:.86rem;min-width:0;white-space:nowrap}
+.crumbs b{overflow:hidden;text-overflow:ellipsis}
+.top-spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.8rem;font-weight:600;max-width:260px;white-space:nowrap}
+.chip span{overflow:hidden;text-overflow:ellipsis}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sage);flex:0 0 auto}
+.chip.flagged::before{background:var(--alert)}
+.back-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--bark);color:var(--bark);font-size:.8rem;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.back-pill:hover{background:var(--bark);color:var(--stone)}
+.back-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.back-icon{position:relative;display:inline-block;width:14px;height:10px}
+.back-icon::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
+.back-icon::after{content:"";position:absolute;left:1px;top:50%;width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
 
-button,select,input,textarea{font:600 .95rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);background:#fff;border:1px solid var(--line);border-radius:999px;padding:12px 22px;max-width:100%}
-textarea{width:100%;min-height:220px;resize:vertical;border-radius:14px;padding:14px 18px;font-weight:400}
-input[type=text],input[type=url],input[type=file]{width:100%}
-button{background:var(--bark);color:var(--stone);cursor:pointer;transition:background .2s,color .2s,transform .2s}
-button:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
-button.secondary{background:transparent;color:var(--bark);border-color:var(--bark)}
-button.secondary:hover:not(:disabled){background:var(--sage);border-color:var(--sage);color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
-.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+main{max-width:1120px;margin:0 auto;padding:32px 32px 56px;min-width:0}
+.page-head{margin-bottom:20px}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-deep);font-weight:600;margin-bottom:8px}
+.page-head p{max-width:66ch;color:var(--muted);margin:0}
 
-.note{border-left:3px solid var(--sage);padding:4px 16px;margin:10px 0;font-size:.95rem}
-.muted{color:var(--muted);font-size:.92em}
-.status{min-height:1.4em;margin:8px 0;overflow-wrap:anywhere}
+/* ---------- Stat cards ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sage)}
+.stat.warn::before{background:var(--alert)}
+.stat-label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stat b{display:block;font:1.8rem/1.15 Marcellus,Georgia,serif;margin-top:4px;font-weight:400}
+.stat.warn b.on{color:var(--alert)}
+.stat small{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
+
+/* ---------- Overview ---------- */
+.ov-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.ov-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px}
+.ov-grid .ov-card{margin-bottom:0}
+.ov-card h3{margin:0 0 12px;font-size:1rem}
+.activity{list-style:none;margin:0;padding:0}
+.activity li{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem;margin:0}
+.activity li:last-child{border-bottom:0}
+.activity li.empty{display:block;color:var(--muted)}
+.activity time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem;font-weight:600;padding-top:1px}
+.preview-row{display:grid;grid-template-columns:minmax(80px,130px) 1fr 58px;gap:10px;align-items:center;font-size:.86rem;margin-bottom:10px}
+.preview-row .chg{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.monitor{display:grid;grid-template-columns:1fr auto;margin:0}
+.monitor dt,.monitor dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0;font-size:.9rem}
+.monitor dt{color:var(--muted)}
+.monitor dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.monitor dt:nth-last-child(-n+2){border-bottom:0}
+.monitor dd:nth-last-child(1){border-bottom:0}
+
+/* ---------- Section panels ---------- */
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 34px 34px;box-shadow:var(--shadow);scroll-margin-top:80px}
+
+.sec-head{display:grid;gap:6px;padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.sec-head h2{margin:0}
+.sec-head p{color:var(--muted);margin:0;max-width:66ch;font-size:.92rem}
+
+.block{margin-top:24px}
+.block:first-of-type{margin-top:0}
+.block-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.block-title h3{margin:0}
+.block-title small{color:var(--muted);font-size:.8rem}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.panel-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.field{display:grid;gap:6px;flex:1 1 260px;min-width:0}
+.field-label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field-hint{font-size:.78rem;color:var(--muted)}
+
+.note{background:var(--sage-soft);border:1px solid color-mix(in srgb,var(--sage) 24%,transparent);border-radius:8px;padding:9px 14px;margin:0 0 16px;font-size:.86rem}
+.muted{color:var(--muted);font-size:.9em}
+.status{min-height:1.4em;margin:10px 0 0;overflow-wrap:anywhere;font-size:.88rem;color:var(--muted)}
 .status.error{color:var(--alert);font-weight:600}
 
-.site-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.site-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--stone);color:var(--bark);font-weight:400;border:1px solid var(--line);border-radius:14px}
-.site-btn:hover:not(:disabled){background:var(--sage);color:#fff}
-.site-btn[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+/* ---------- Controls ---------- */
+button,select,input,textarea{font:600 .86rem/1.2 Figtree,system-ui,sans-serif;color:var(--bark);background:#fff;border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;max-width:100%}
+textarea{width:100%;min-height:220px;resize:vertical;padding:12px 14px;font-weight:400;font-size:.9rem;line-height:1.55;font-family:Figtree,system-ui,sans-serif}
+input[type=text],input[type=url]{width:100%}
+input[type=text]:focus,input[type=url]:focus,select:focus,textarea:focus{border-color:var(--sage);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 18%,transparent)}
+input[type=file]{width:100%;background:#fff;border-style:dashed;padding:12px 14px;font-weight:400}
+input[type=file]::file-selector-button{font:600 .8rem Figtree,sans-serif;background:var(--bark);color:var(--stone);border:0;border-radius:6px;padding:7px 12px;margin-right:12px;cursor:pointer}
+select{width:100%;padding:9px 12px;font-weight:400}
+label{display:block}
+button{background:var(--bark);color:var(--stone);border-color:var(--bark);cursor:pointer;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+button:hover:not(:disabled){background:var(--sage-deep);border-color:var(--sage-deep);color:#fff}
+button.secondary{background:#fff;color:var(--bark);border-color:var(--line-strong)}
+button.secondary:hover:not(:disabled){background:var(--sage-soft);border-color:var(--sage);color:var(--bark)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.btn-row.tight{margin-top:12px}
 
-.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
-.badge{display:inline-block;padding:2px 12px;border-radius:999px;font-size:.85em;font-weight:600;border:1px solid currentColor}
+.site-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0}
+.site-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;color:var(--bark);font-weight:600;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.site-btn span:last-child{font-size:.76rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.site-btn:hover:not(:disabled){background:var(--sage-soft);color:var(--bark);border-color:var(--sage)}
+.site-btn[aria-pressed=true]{background:var(--sage-deep);border-color:var(--sage-deep);color:#fff}
+.site-btn[aria-pressed=true] span:last-child{color:#fff}
+
+.box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0}
+.box h3{margin-top:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:12px 0;font-size:.9rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:600;border:1px solid currentColor}
 .badge.alert{color:var(--alert)}
 .badge.ok{color:var(--muted)}
+.badge.open{color:var(--sage-deep)}
 
-.bars{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.bar-row{display:grid;grid-template-columns:minmax(80px,140px) 1fr;gap:8px;align-items:center}
-.bar-track{background:var(--line);border-radius:6px;height:14px;overflow:hidden;margin:2px 0}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr;gap:12px;align-items:center;font-size:.88rem}
+.bar-track{background:var(--stone);border-radius:6px;height:10px;overflow:hidden;margin:3px 0}
 .bar-fill{height:100%;border-radius:6px}
-.bar-before{background:var(--muted)}
+.bar-before{background:#9a9d98}
 .bar-now{background:var(--sage)}
 .bar-now.flagged{background:var(--alert)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9em;margin-top:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;margin-top:12px;color:var(--muted)}
 
-iframe.map{width:100%;height:280px;border:1px solid var(--line);border-radius:14px}
+iframe.map{width:100%;height:360px;border:1px solid var(--line);border-radius:var(--radius);display:block}
+.map-foot{margin:10px 0 0;font-size:.84rem}
 
-.agency{border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:14px;padding:16px;margin:10px 0;background:var(--stone)}
+.agency{border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:var(--radius);padding:14px 16px;margin:10px 0 0;background:#fff}
+.agency h3{font-size:1rem;margin-bottom:6px}
+.agency .meta{margin:6px 0 0}
 
-details{margin-bottom:8px}
-summary{font-family:Marcellus,Georgia,serif;font-size:1.2rem;cursor:pointer}
+details{margin-bottom:8px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#fff}
+details[open]{background:var(--paper)}
+summary{font-family:Marcellus,Georgia,serif;font-size:1.02rem;cursor:pointer}
+details p{margin:8px 0 0}
 
-pre.report{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--stone);padding:16px;border-radius:14px;max-height:360px;overflow:auto}
+/* Output areas */
+.out{margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+.out-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
+.out-head span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.out-body{padding:16px}
+.out-body h3{margin:16px 0 8px}
+.out-body h3:first-child{margin-top:0}
+pre.report{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.9rem;line-height:1.6;background:#fff;border:1px solid var(--line);padding:16px;border-radius:8px;margin:0;max-height:380px;overflow:auto}
+.source-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.source-list li{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;font-size:.88rem}
+.source-list p{margin:4px 0 0}
+.disclaimer{font-size:.8rem;color:var(--muted);margin:12px 0 0}
 
-input[type=file]{width:100%}
-label{display:block}
-
-.badge.open{color:var(--sage)}
-.gmail-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:transparent;color:var(--bark);border:1px solid var(--bark);font:600 .95rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;max-width:100%;cursor:pointer;transition:background .2s,color .2s,transform .2s}
-.gmail-pill:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
+.gmail-pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:9px 16px;border-radius:8px;background:#fff;color:var(--bark);border:1px solid var(--line-strong);font:600 .86rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;max-width:100%;cursor:pointer;transition:background .2s,border-color .2s}
+.gmail-pill:hover{background:var(--sage-soft);border-color:var(--sage)}
 .gmail-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
 .gmail-pill[aria-disabled=true]{opacity:.45;pointer-events:none}
-.gmail-icon{position:relative;display:inline-block;width:20px;height:15px;flex:0 0 auto}
+.gmail-icon{position:relative;display:inline-block;width:18px;height:13px;flex:0 0 auto}
 .gmail-icon::before{content:"";position:absolute;inset:0;background:#EA4335;clip-path:polygon(0 0,14% 0,50% 42%,86% 0,100% 0,100% 100%,80% 100%,80% 28%,50% 55%,20% 28%,20% 100%,0 100%)}
 .gmail-icon::after{content:"";position:absolute;left:14%;right:14%;top:0;height:42%;background:#FBBC05;clip-path:polygon(0 0,100% 0,50% 100%);opacity:.9}
 
-.back-pill{position:absolute;top:16px;left:20px;display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:transparent;color:var(--stone);border:1px solid var(--stone);font:600 .95rem/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
-.back-pill:hover{background:var(--sage);border-color:var(--sage);color:#fff;transform:translateY(-1px)}
-.back-pill:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
-.back-icon{position:relative;display:inline-block;width:16px;height:12px;flex:0 0 auto}
-.back-icon::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:currentColor;transform:translateY(-50%)}
-.back-icon::after{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
-@media (max-width:700px){section{padding:18px}header{padding:104px 18px 40px}.back-pill{left:18px}}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px}
+.pager #prev,.pager #next{background:transparent;color:var(--bark);border:0;border-radius:8px;padding:8px 4px;transform:none}
+.pager #prev:hover:not(:disabled),.pager #next:hover:not(:disabled){background:transparent;color:var(--sage-deep)}
+
+/* ---------- Responsive components ---------- */
+.menu-btn,.nav-close{display:none}
+.nav-backdrop{display:none}
+.topbar{height:calc(var(--top-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);padding-left:max(32px,env(safe-area-inset-left));padding-right:max(32px,env(safe-area-inset-right))}
+button.menu-btn{width:40px;height:40px;padding:0;align-items:center;justify-content:center;background:#fff;color:var(--bark);border:1px solid var(--line-strong);border-radius:8px;flex:0 0 auto}
+button.menu-btn:hover:not(:disabled){background:var(--sage-soft);border-color:var(--sage);color:var(--bark)}
+.menu-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+button.nav-close{margin-left:auto;width:34px;height:34px;padding:0;align-items:center;justify-content:center;background:transparent;color:var(--stone);border:1px solid #eae7e133;border-radius:8px;font-size:1.3rem;line-height:1}
+button.nav-close:hover:not(:disabled){background:#eae7e11a;border-color:#eae7e155;color:#fff}
+.back-text{white-space:nowrap}
+.block-title{flex-wrap:wrap}
+.btn-row>*{min-width:0}
+input[type=file]::file-selector-button{min-height:34px}
+p.field-hint{margin:8px 0 0}
+code{font:500 .82em ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.scroll-hint{display:none;margin:0 0 8px}
+
+/* Data table: scrolls sideways inside its own container */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;max-width:100%;border:1px solid var(--line);border-radius:var(--radius);
+  background:
+    linear-gradient(to right,#fff 30%,transparent) left center/28px 100% no-repeat local,
+    linear-gradient(to left,#fff 30%,transparent) right center/28px 100% no-repeat local,
+    linear-gradient(to right,#26292624,transparent) left center/12px 100% no-repeat scroll,
+    linear-gradient(to left,#26292624,transparent) right center/12px 100% no-repeat scroll,
+    #fff}
+.table-wrap:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+table.data{border-collapse:separate;border-spacing:0;width:100%;min-width:660px;font-size:.86rem}
+table.data th,table.data td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+table.data thead th{background:var(--paper);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.data tbody th{font-weight:600;background:#fff}
+table.data .num{text-align:right;font-variant-numeric:tabular-nums}
+table.data tbody tr:last-child>*{border-bottom:0}
+table.data tr.sel>*{background:var(--sage-soft)}
+
+/* Tablet and up: agency cards in a grid */
+#agency-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+#agency-list>p{grid-column:1/-1;margin:0}
+#agency-list .agency{margin:0}
+
+/* Output areas */
+.out-head{flex-wrap:wrap}
+#report-filename{overflow-wrap:anywhere;text-transform:none;letter-spacing:0}
+iframe.map{height:clamp(260px,52vh,440px)}
+
+/* ---------- Responsive breakpoints ---------- */
+/* Desktop with sidebar but narrow content */
+@media (min-width:1024px) and (max-width:1180px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Tablet and below: sidebar becomes a slide-out drawer */
+@media (max-width:1023px){
+  .content{margin-left:0}
+  .menu-btn,.nav-close{display:inline-flex}
+  .sidebar{width:min(86vw,300px);z-index:50;transform:translateX(-100%);visibility:hidden;
+    transition:transform .25s ease,visibility 0s linear .25s;
+    padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  body.nav-open .sidebar{transform:none;visibility:visible;transition:transform .25s ease;box-shadow:14px 0 36px -14px #000000aa}
+  .nav-backdrop{display:block;position:fixed;inset:0;z-index:40;background:#262926a6;opacity:0;visibility:hidden;
+    transition:opacity .25s ease,visibility 0s linear .25s}
+  body.nav-open .nav-backdrop{opacity:1;visibility:visible;transition:opacity .25s ease}
+  body.nav-open{overflow:hidden}
+  .tabs button{padding:11px 12px}
+  .topbar{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  main{padding:24px max(20px,env(safe-area-inset-left)) 48px max(20px,env(safe-area-inset-right))}
+  section{padding:28px 28px 32px}
+}
+
+/* Large phones and small tablets */
+@media (max-width:767px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ov-grid{grid-template-columns:1fr}
+  .scroll-hint{display:block}
+  table.data th:first-child,table.data td:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--line)}
+  table.data thead th:first-child{z-index:2}
+}
+
+/* Phones */
+@media (max-width:640px){
+  body{font-size:15px}
+  h1{font-size:1.75rem}
+  .topbar{gap:10px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .crumbs .muted{display:none}
+  .chip{max-width:130px;padding:5px 10px}
+  .back-pill{padding:0;width:36px;height:36px;justify-content:center}
+  .back-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  main{padding:16px max(12px,env(safe-area-inset-left)) 40px max(12px,env(safe-area-inset-right))}
+  section{padding:20px 16px 24px;border-radius:12px}
+  .sec-head{padding-bottom:14px;margin-bottom:18px}
+  .block{margin-top:20px}
+  .panel{padding:14px}
+  .box{padding:14px}
+  .ov-card{padding:14px 16px}
+  .out-body{padding:12px}
+  .out-head{padding:10px 12px}
+  input[type=text],input[type=url],input[type=file],select,textarea{font-size:16px}
+  .panel-row{flex-direction:column;align-items:stretch}
+  .field{flex:1 1 auto;width:100%}
+  .panel-row>.btn-row{width:100%}
+  .panel-row>.btn-row>button{flex:1 1 100%}
+  #dl-docx,#dl-pptx,#dl-pdf,#email-rebuild,#email-copy,.gmail-pill{flex:1 1 100%}
+  textarea{min-height:300px}
+  pre.report{font-size:.85rem;padding:12px;max-height:60vh}
+  .bar-row{grid-template-columns:1fr;gap:4px}
+  .preview-row{grid-template-columns:minmax(70px,100px) 1fr 48px;gap:8px}
+  .activity li{grid-template-columns:50px 1fr}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv dd{margin-bottom:8px}
+  .monitor{grid-template-columns:1fr auto;column-gap:12px}
+  .legend{gap:6px 14px}
+  iframe.map{height:300px}
+  .map-foot a{display:inline-block;padding:8px 0}
+  .pager button{min-height:44px;padding-left:10px;padding-right:10px}
+  .agency{padding:12px 14px}
+}
+
+@media (max-width:400px){.chip{display:none}}
+@media (max-width:340px){.stats{grid-template-columns:1fr}}
+
+/* Touch devices: comfortable tap targets */
+@media (pointer:coarse){
+  button,select,input[type=text],input[type=url]{min-height:44px}
+  button.nav-close{min-height:34px}
+  .site-btn{min-height:48px}
+  .gmail-pill{min-height:44px}
+  summary{padding:6px 0}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.dash{max-width:1392px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-main{min-width:0;padding:0;margin:0;width:100%;max-width:900px}
-.tabs{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--stone);padding:8px 0}
-.tabs button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--paper);color:var(--bark);border-radius:14px;padding:12px 18px;text-align:left}
-.tabs small{opacity:.7;font-weight:400}
-.tabs button[aria-selected=true]{background:var(--sage);border-color:var(--sage);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.stats div{background:var(--bark);color:var(--stone);border-radius:14px;padding:12px 16px;font-size:.85rem}
-.stats b{display:block;font:2rem/1.2 Marcellus,Georgia,serif}
-section{margin:0;min-height:380px;padding:52px 56px}
-@media (max-width:700px){section{padding:28px 22px}}
-.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
-.pager #prev,.pager #next{background:transparent;color:var(--bark);border:none;border-radius:0;padding:8px 0;box-shadow:none;transform:none}
-.pager #prev:hover:not(:disabled),.pager #next:hover:not(:disabled){background:transparent;color:var(--sage);transform:none}
-.pager #prev:focus-visible,.pager #next:focus-visible{outline:3px solid var(--sage);outline-offset:4px}
-@media (min-width:900px){
-  .dash{grid-template-columns:220px minmax(0,1fr);align-items:start}
-  .tabs{flex-direction:column;top:16px;overflow:visible;padding:0}
+/* ---------- Overview: fits one screen on desktop ---------- */
+#overview{display:flex;flex-direction:column;gap:14px;padding:22px 24px}
+#overview .sec-head{padding-bottom:0;margin-bottom:0;border-bottom:0}
+#overview .stats{margin:0}
+#overview .stat{padding:12px 14px 10px}
+#overview .stat b{font-size:1.5rem}
+#overview .ov-grid{margin:0;flex:1 1 auto;min-height:0}
+#overview .ov-card{margin:0;display:flex;flex-direction:column;min-height:0;padding:16px 18px}
+#overview .ov-card h3{flex:0 0 auto;margin-bottom:10px}
+#overview #activity-list,#overview #preview,#overview #monitor{min-height:0;overflow:auto}
+#overview .btn-row{margin-top:auto;padding-top:10px}
+#overview .btn-row button{width:100%}
+#overview .activity li:first-child{padding-top:0}
+#overview .preview-row{margin-bottom:8px}
+#overview .monitor dt,#overview .monitor dd{padding:7px 0}
+
+@media (min-width:1024px){
+  main{padding-bottom:24px}
+  #overview{height:calc(100dvh - 176px);min-height:440px}
+  #overview .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #overview .ov-grid{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:1023px){
+  #overview .ov-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:767px){
+  #overview{padding:0;background:none;border:0;box-shadow:none}
+  #overview .sec-head{display:none}
+  #overview .ov-grid{grid-template-columns:1fr}
+  #overview .ov-grid>.ov-card:last-child{grid-column:auto}
+  #overview #activity-list,#overview #preview,#overview #monitor{overflow:visible}
+}
+
+/* ---------- Brand and hidden elements ---------- */
+.brand{gap:10px}
+.brand-mark{border-radius:9px;object-fit:cover}
+.brand .brand-name{color:#fff;font:1.05rem/1.2 Marcellus,Georgia,serif;white-space:nowrap}
+.brand .nav-close{margin-left:auto}
+#site-chip[hidden],.ov-card[hidden]{display:none!important}
+
+/* ---------- 2D overview chart (palette colours) ---------- */
+#overview .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ov-tag{font-size:.76rem;font-weight:600;color:var(--sage-deep);border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;overflow-wrap:anywhere}
+.ov3d{flex:1 1 auto;min-height:240px;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.ov-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--muted)}
+.ov-key span{display:inline-flex;align-items:center}
+.ov-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.k-before{background:color-mix(in srgb,var(--bark) 28%,transparent)}
+.k-now{background:var(--sage)}
+.k-flag{background:var(--alert)}
+.ov3d svg{flex:1 1 auto;min-height:0;width:100%;height:100%;display:block}
+.ov3d .grid-line{stroke:var(--line);stroke-width:1}
+.ov3d .axis-label{fill:var(--muted);font-size:11px;font-family:Figtree,system-ui,sans-serif}
+.ov3d .site-label{fill:var(--bark);font-size:12px;font-weight:600;font-family:Figtree,system-ui,sans-serif}
+.ov3d .value-label{fill:var(--bark);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;font-family:Figtree,system-ui,sans-serif}
+.ov3d .bar-before{fill:color-mix(in srgb,var(--bark) 28%,transparent)}
+.ov3d .bar-now{fill:var(--sage)}
+.ov3d .bar-now.flagged{fill:var(--alert)}
+.ov3d .slot{fill:transparent;cursor:pointer}
+.ov3d .slot:hover{fill:color-mix(in srgb,var(--stone) 60%,transparent)}
+.ov3d .slot.sel{fill:var(--stone)}
+.ov3d .slot:focus{outline:none}
+.ov3d .slot:focus-visible{stroke:var(--sage);stroke-width:2}
+.ov3d-readout{margin:0;font-size:.86rem}
+.ov-ai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;border-top:1px solid var(--line);padding-top:12px}
+.ov-ai p{margin:0;flex:1 1 260px;font-size:.86rem;color:var(--muted)}
+.ov-ai h3{flex-basis:100%;margin:0;font-size:1rem}
+.ov-ai-text{flex-basis:100%;max-height:100px;overflow:auto;white-space:pre-wrap;font-size:.86rem}
+#overview .ov-ai .btn-row{margin:0;padding:0}
+#overview .ov-ai .btn-row button{width:auto}
+@media (max-width:767px){.ov3d{min-height:0}.ov3d svg{height:auto;aspect-ratio:4/3}}
+
+/* ---------- Readings header, info button and book icon ---------- */
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec-row h2{margin:0}
+.info-btn{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:#fff;color:var(--bark);border:1px solid var(--line-strong);border-radius:10px}
+.info-btn:hover:not(:disabled){background:var(--sage-soft);border-color:var(--sage);color:var(--bark)}
+.book-icon{position:relative;display:block;width:20px;height:15px}
+.book-icon::before,.book-icon::after{content:"";position:absolute;top:0;width:9px;height:15px;border:2px solid currentColor;box-sizing:border-box}
+.book-icon::before{left:0;border-right:0;border-radius:3px 0 0 3px}
+.book-icon::after{right:0;border-left:0;border-radius:0 3px 3px 0}
+
+/* ---------- Popup with blurred background ---------- */
+.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+.modal-backdrop{position:absolute;inset:0;background:color-mix(in srgb,var(--bark) 30%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fade-in .2s ease}
+.modal-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px -20px #26292666;max-width:520px;width:100%;max-height:85dvh;overflow:auto;padding:22px 24px;animation:pop-in .2s ease}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.modal-head h2{margin:0}
+.modal-x{width:34px;height:34px;padding:0;font-size:1.2rem;line-height:1;background:#fff;color:var(--bark);border:1px solid var(--line-strong)}
+.modal-card p{font-size:.92rem}
+@keyframes fade-in{from{opacity:0}}
+@keyframes pop-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.modal-backdrop,.modal-card{animation:none}}
+body.modal-open{overflow:hidden}
+
+/* ---------- AI check and graph placement ---------- */
+.csv-ai pre.report{max-height:260px}
+@media (min-width:1024px){#overview{height:auto;min-height:0}}
+.ov3d svg{height:auto;flex:none;aspect-ratio:640/340}
+@media (max-width:767px){.ov3d svg{aspect-ratio:4/3}}
+
+/* ---------- About: fluid dropdowns ---------- */
+#about details{position:relative;overflow:hidden;transition:border-color .3s}
+#about details>summary,#about details>p{position:relative;z-index:1}
+#about details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+#about details>summary::-webkit-details-marker{display:none}
+#about details>summary::after{content:"";flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--sage-deep);border-bottom:2px solid var(--sage-deep);transform:translateY(-2px) rotate(45deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#about details[open]>summary::after,#about details.is-open>summary::after{transform:translateY(2px) rotate(225deg)}
+#about details.closing>summary::after{transform:translateY(-2px) rotate(45deg)}
+#about details[open]{border-color:color-mix(in srgb,var(--sage) 40%,transparent)}
+/* CSS-drawn "i" icon */
+.info-icon{position:relative;display:block;width:16px;height:16px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+.info-icon::before{content:"";position:absolute;left:50%;top:1px;width:2px;height:2px;background:currentColor;border-radius:50%;transform:translateX(-50%)}
+.info-icon::after{content:"";position:absolute;left:50%;top:4px;width:2px;height:6px;background:currentColor;transform:translateX(-50%)}
+/* ---------- Readings: normal page flow, compact buttons only in this section ---------- */
+#readings{background:transparent;border:0;box-shadow:none;padding:0}
+#readings .sec-row{margin:0 0 14px}
+#readings .block{margin-top:0}
+#readings .block+.block{margin-top:14px}
+#readings .btn-row button,
+#readings .ov-ai button{padding:5px 10px;font-size:.78rem;min-height:0;border-radius:6px}
+#readings .ov-ai .btn-row{gap:6px}
+#readings .graph-actions{margin:0 0 0 auto;align-items:center;flex-wrap:nowrap}
+#readings .info-btn{width:32px;height:32px;border-radius:8px}
+/* Bar graph section only: no inner scrolling */
+#graph-block,#graph-block .ov3d,#graph-block .ov-ai,#graph-block .ov-ai-text{max-height:none!important;overflow:visible!important}
+@media (pointer:coarse){
+  #readings .btn-row button,
+  #readings .ov-ai button{min-height:0}
+}
+/* Readings section: fits the screen on tablet and desktop, no scrolling */
+@media (min-width:768px){
+  #readings{height:calc(100dvh - 200px);min-height:480px;display:flex;flex-direction:column;overflow:hidden}
+}
+@media (min-width:1024px){
+  #readings{height:calc(100dvh - 176px);min-height:520px}
+  #readings #graph-block{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #readings .ov3d{flex:1 1 auto;min-height:0}
+  #readings .ov3d svg{flex:1 1 auto;min-height:0;height:100%;aspect-ratio:auto}
+  #readings #graph-block .ov-ai,#readings #graph-block .ov-ai-text{max-height:none;overflow:hidden}
+  #readings #csv-ai pre.report{max-height:90px;overflow:hidden}
+}
+/* Remove the Back / page count / Next navigation from every section */
+.pager{display:none!important}
+/* Readings fills the screen now that the navigation is gone */
+@media (min-width:768px){
+  #readings{height:calc(100dvh - 140px)}
+}
+@media (min-width:1024px){
+  #readings{height:calc(100dvh - 120px)}
+}
+/* Section info buttons and popup */
+section{position:relative}
+.sec-info{position:absolute;top:16px;right:16px;z-index:2;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--bark);border:1px solid var(--line-strong);border-radius:10px}
+.sec-info:hover:not(:disabled){background:var(--sage-soft);border-color:var(--sage);color:var(--bark)}
+@media (max-width:640px){.sec-info{top:12px;right:12px}}
+#section-modal .modal-card p{margin:0;white-space:pre-line}
+/* Plain circle "i" icons: no box */
+.sec-info,.sec-info:hover:not(:disabled),.sec-info:focus-visible{background:none;border:0;box-shadow:none;padding:0;width:20px;height:20px;color:var(--bark);opacity:.75}
+.sec-info:hover:not(:disabled){opacity:1}
+#readings #readings-info,#readings #readings-info:hover:not(:disabled),#readings #readings-info:focus-visible{background:none;border:0;box-shadow:none;padding:0;width:20px;height:20px;min-height:0;border-radius:0;color:var(--bark);opacity:.75}
+#readings #readings-info:hover:not(:disabled){opacity:1}
 </style>
 </head>
 
 <body>
 
-<header>
-  <a class="back-pill" href="/"><span class="back-icon" aria-hidden="true"></span>Back to site</a>
-  <h1>Mangrove Light Watch</h1>
-  <p>Spot new night-time light near mangrove coasts, check it, and prepare a report for the right agency before wildlife pays the price.</p>
+<div class="nav-backdrop" id="nav-backdrop"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="brand-name">BioSheild</span>
+    <img class="brand-mark" src="images/icon.png" alt="BioSheild logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false" hidden><rect width="32" height="32" rx="9" fill="#5C7A67"/><circle cx="16" cy="12.5" r="4.5" fill="#EAE7E1"/><path d="M16 19v3M11 26c0-3 2-4 5-4s5 1 5 4M9 23c2-1 4-1 7-1M23 23c-2-1-4-1-7-1" stroke="#EAE7E1" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <button type="button" class="nav-close" id="nav-close" aria-label="Close menu">×</button>
+  </div>
+  <nav class="nav" aria-label="Dashboard sections">
+    <div class="nav-group">
+      <div class="nav-label" id="grp-overview">Overview</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-overview">
+        <button type="button" role="tab" id="tab-overview" aria-controls="overview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="nav-text">Overview</span></button>
+        <button type="button" role="tab" id="tab-readings" aria-controls="readings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span class="nav-text">Readings</span></button>
+        <button type="button" role="tab" id="tab-map" aria-controls="map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg><span class="nav-text">Map</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-monitoring">Monitoring</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-monitoring">
+        <button type="button" role="tab" id="tab-scan" aria-controls="scan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-text">Threat scan</span></button>
+        
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-intelligence">Intelligence</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-intelligence">
+        <button type="button" role="tab" id="tab-agencies" aria-controls="agencies"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg><span class="nav-text">Agencies</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-reports">Reports</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-reports">
+        <button type="button" role="tab" id="tab-report" aria-controls="report"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg><span class="nav-text">AI report</span></button>
+        <button type="button" role="tab" id="tab-email" aria-controls="email"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span class="nav-text">Email draft</span></button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" id="grp-settings">Settings</div>
+      <div class="tabs" role="tablist" aria-labelledby="grp-settings">
+        <button type="button" role="tab" id="tab-about" aria-controls="about"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="nav-text">About</span></button>
+      </div>
+    </div>
+  </nav>
+  <div class="side-foot">Student prototype. Readings are examples, not live satellite data. Nothing is sent automatically.</div>
+</aside>
+
+<div class="content">
+<header class="topbar">
+  <button type="button" class="menu-btn" id="nav-toggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="crumbs"><b id="crumb">Overview</b></div>
+  <div class="top-spacer"></div>
+  <span class="chip" id="site-chip" hidden title="Selected site"><span id="site-chip-text">—</span></span>
+  <a class="back-pill" href="/" aria-label="Back to site"><span class="back-icon" aria-hidden="true"></span><span class="back-text">Back to site</span></a>
 </header>
 
-<div class="dash">
-<nav class="tabs" role="tablist" aria-label="Dashboard sections">
-  <button type="button" role="tab" id="tab-readings" aria-controls="readings"><small>01</small>Readings</button>
-  <button type="button" role="tab" id="tab-map" aria-controls="map"><small>02</small>Map</button>
-  <button type="button" role="tab" id="tab-scan" aria-controls="scan"><small>03</small>Threat scan</button>
-  <button type="button" role="tab" id="tab-sources" aria-controls="sources"><small>04</small>Source check</button>
-  <button type="button" role="tab" id="tab-report" aria-controls="report"><small>05</small>AI report</button>
-  <button type="button" role="tab" id="tab-agencies" aria-controls="agencies"><small>06</small>Agencies</button>
-  <button type="button" role="tab" id="tab-email" aria-controls="email"><small>07</small>Email draft</button>
-  <button type="button" role="tab" id="tab-about" aria-controls="about"><small>08</small>About</button>
-</nav>
-
 <main>
-<div class="stats">
-  <div><b id="stat-sites">0</b>Sites</div>
-  <div><b id="stat-flagged">0</b>Flagged</div>
-  <div><b id="stat-checked">0</b>Colour checked</div>
-</div>
+<section id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="sec-head">
+    <h2 id="overview-title">Overview</h2>
+  </div>
 
-<p class="note">
-Student prototype. The sites and readings below are made-up examples, not live satellite data. Nothing is sent to any agency automatically.
-</p>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">Total sites</span><b id="stat-sites">0</b><small>in current dataset</small></div>
+    <div class="stat warn" id="stat-flagged-card"><span class="stat-label">Flagged sites</span><b id="stat-flagged">0</b><small>under prototype rule</small></div>
+    <div class="stat"><span class="stat-label">Colour checked</span><b id="stat-checked">0</b><small>observed by a person</small></div>
+    <div class="stat"><span class="stat-label">Generated reports</span><b id="stat-reports">0</b><small>this session</small></div>
+  </div>
 
+  <div class="ov-grid" hidden>
+    <div class="ov-card" hidden>
+      <h3>Recent activity</h3>
+      <ol id="activity-list" class="activity"></ol>
+    </div>
+    <div class="ov-card">
+      <h3>Brightness change</h3>
+      <div id="preview"></div>
+      <div class="btn-row"><button type="button" class="secondary" id="go-readings">Open full comparison</button></div>
+    </div>
+    <div class="ov-card" hidden>
+      <h3>Monitoring summary</h3>
+      <dl id="monitor" class="monitor"></dl>
+    </div>
+  </div>
+</section>
 
 <section id="readings" role="tabpanel" aria-labelledby="tab-readings">
-  <h2 id="readings-title">Night-light readings</h2>
-  <p>Upload a CSV with the columns <b>site,before,now</b> (brightness in nW/cm²/sr). Optional: <b>lat,lon</b> for the map, threat scan and agency lookup.</p>
+  <div class="block" id="graph-block">
+    <div class="block-title"><h3>Bar graph</h3><div class="btn-row graph-actions">
+      <button type="button" class="secondary" onclick="document.getElementById('file').click()">Upload CSV</button>
+      <button type="button" onclick="document.getElementById('tab-report').click()">Open AI report</button>
+      <button type="button" class="info-btn" id="readings-info" aria-haspopup="dialog" aria-label="About this section: Readings" title="About this section"><span class="info-icon" aria-hidden="true"></span></button>
+    </div><span id="ov-tag" class="ov-tag">Example data</span></div>
+    <div id="ov3d" class="ov3d">
+      <div class="ov-key"><span><i class="k-before"></i>Before</span><span><i class="k-now"></i>Now</span><span><i class="k-flag"></i>Now, flagged</span></div>
+    </div>
+    <p id="ov3d-readout" class="ov3d-readout" aria-live="polite" hidden></p>
+    <div id="ov-ai" class="ov-ai"></div>
+    
+  </div>
 
-  <label for="file" class="muted">Upload CSV</label>
-  <input type="file" id="file" accept=".csv,text/csv">
+  <input type="file" id="file" accept=".csv,text/csv" hidden>
   <p id="msg" class="status" role="status" aria-live="polite"></p>
 
-  <h3>Sites</h3>
-  <div id="site-list" class="site-list"></div>
+  <div class="block" id="csv-ai-block" hidden>
+    <div class="block-title"><h3>AI data check</h3><small>Runs on each upload</small></div>
+    <div id="csv-ai" class="csv-ai"></div>
+  </div>
 
-  <div id="detail"></div>
+  <div hidden>
+  <div class="block">
+    <div class="block-title"><h3>Sites</h3><small>Select a site to inspect it</small></div>
+    <div id="site-list" class="site-list"></div>
+  </div>
+  </div>
 
-  <h3>Brightness comparison</h3>
-  <div id="chart"></div>
-  <p class="muted">Prototype rule: flagged when a site is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr. This is an experimental starting rule, not a scientific standard.</p>
+  <div hidden>
+  <div class="block">
+    <div class="block-title"><h3>Selected site</h3><small>Colour is recorded by a person</small></div>
+    <div id="detail"></div>
+  </div>
+
+  <div class="block">
+    <div class="block-title"><h3>All readings</h3><small>Every site in the current dataset</small></div>
+    <p class="field-hint scroll-hint">Swipe sideways to see every column.</p>
+    <div id="data-table" class="table-wrap" role="region" aria-label="All site readings, scrollable table" tabindex="0"></div>
+  </div>
+
+  <div class="block" hidden>
+    <div class="block-title"><h3>Brightness comparison</h3><small>Grey = before, green = now, red = flagged</small></div>
+    <div id="chart"></div>
+    <p class="disclaimer">Prototype rule: flagged when a site is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr. This is an experimental starting rule, not a scientific standard.</p>
+  </div>
+  </div>
 </section>
 
 <section id="map" role="tabpanel" aria-labelledby="tab-map">
-  <h2 id="map-title">Location</h2>
+  <div class="sec-head">
+    <h2 id="map-title">Location</h2>
+    <p>Shows the selected site on OpenStreetMap. A map appears only when the site has valid coordinates.</p>
+  </div>
   <div id="map-box"></div>
 </section>
 
-
 <section id="scan" role="tabpanel" aria-labelledby="tab-scan">
-  <h2 id="scan-title">Threat scan</h2>
-  <p>Searches environmental sources (Tavily) and analyses them (Groq AI). If the selected site has coordinates, it also checks NASA FIRMS fire and thermal hotspot data nearby.</p>
+  <div class="sec-head">
+    <h2 id="scan-title">Threat scan</h2>
+    <p>Searches environmental sources (Tavily) and analyses them (Groq AI). If the selected site has coordinates, it also checks NASA FIRMS fire and thermal hotspot data nearby.</p>
+  </div>
   <p class="note">NASA FIRMS detects fire and thermal hotspots. It does not measure light pollution.</p>
 
-  <label for="scan-url" class="muted">Optional specific page (https only)</label>
-  <input type="url" id="scan-url" placeholder="https://example.com/page" autocomplete="url">
-
-  <div class="btn-row">
-    <button id="scan-btn" type="button">Run threat scan</button>
-  </div>
-  <p id="scan-status" class="status" role="status" aria-live="polite"></p>
-
-  <div id="scan-output" class="hidden">
-    <h3>Findings</h3>
-    <pre id="scan-text" class="report"></pre>
-    <h3>Sources</h3>
-    <ul id="scan-sources"></ul>
-    <p class="muted">AI-generated from search results and hotspot data. Check the sources before acting.</p>
-  </div>
-</section>
-
-<section id="sources" role="tabpanel" aria-labelledby="tab-sources">
-  <h2 id="sources-title">Source check</h2>
-  <p>Looks for published sources about the selected site and summarises them with the existing backend.</p>
-
-  <div class="btn-row">
-    <button id="sources-btn" type="button">Check sources</button>
-  </div>
-  <p id="sources-status" class="status" role="status" aria-live="polite"></p>
-
-  <div id="sources-output" class="hidden">
-    <pre id="sources-text" class="report"></pre>
-    <ul id="sources-list"></ul>
-  </div>
-</section>
-
-
-<section id="report" role="tabpanel" aria-labelledby="tab-report">
-  <h2 id="report-title">AI report</h2>
-  <p>Generate a short report covering all sites. Review it before sending it to anyone.</p>
-
-  <div class="btn-row">
-    <button id="report-btn" type="button">Generate report</button>
-  </div>
-  <p id="report-status" class="status" role="status" aria-live="polite"></p>
-
-  <div id="report-output" class="hidden">
-    <pre id="report-text" class="report"></pre>
-    <p class="muted" id="report-filename"></p>
-    <div class="btn-row">
-      <button id="dl-docx" type="button" class="secondary">Download Word (.docx)</button>
-      <button id="dl-pptx" type="button" class="secondary">Download PowerPoint (.pptx)</button>
-      <button id="dl-pdf" type="button" class="secondary">Download PDF</button>
+  <div class="block">
+    <div class="block-title"><h3>Scan settings</h3><small>Optional</small></div>
+    <div class="panel">
+      <div class="panel-row">
+        <div class="field">
+          <label for="scan-url" class="field-label">Specific page</label>
+          <input type="url" id="scan-url" placeholder="https://example.com/page" autocomplete="url">
+          <span class="field-hint">https only. Leave empty to search broadly.</span>
+        </div>
+        <div class="btn-row">
+          <button id="scan-btn" type="button">Run threat scan</button>
+        </div>
+      </div>
+      <p id="scan-status" class="status" role="status" aria-live="polite"></p>
     </div>
-    <p id="download-status" class="status" role="status" aria-live="polite"></p>
-    <p class="note">Written by AI from the readings above. Review before sending.</p>
+  </div>
+
+  <div id="scan-output" class="out hidden">
+    <div class="out-head"><span>Findings</span></div>
+    <div class="out-body">
+      <pre id="scan-text" class="report"></pre>
+      <h3>Sources</h3>
+      <ul id="scan-sources" class="source-list"></ul>
+      <p class="disclaimer">AI-generated from search results and hotspot data. Check the sources before acting.</p>
+    </div>
   </div>
 </section>
+
+
 
 <section id="agencies" role="tabpanel" aria-labelledby="tab-agencies">
-  <h2 id="agencies-title">Nearby agencies</h2>
-  <p class="muted">Based on the selected site's coordinates. Confirm the right office before you contact it.</p>
+  <div class="sec-head">
+    <h2 id="agencies-title">Nearby agencies</h2>
+    <p>Ranked by distance from the selected site's coordinates. Confirm the right office before you contact it.</p>
+  </div>
   <div id="agency-list"></div>
 </section>
 
-<section id="email" role="tabpanel" aria-labelledby="tab-email">
-  <h2 id="email-title">Agency email draft</h2>
-  <p>This draft is for you to review, edit and send yourself. The app never submits anything.</p>
-
-  <label for="email-subject" class="muted">Subject</label>
-  <input type="text" id="email-subject">
-
-  <label for="email-body" class="muted">Message</label>
-  <textarea id="email-body" aria-label="Email message"></textarea>
-
-  <div class="btn-row">
-    <button id="email-rebuild" type="button" class="secondary">Rebuild draft from current data</button>
-    <button id="email-copy" type="button" class="secondary">Copy draft</button>
-    <a id="email-open" class="gmail-pill" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open from Gmail App" title="Open from Gmail App"><span class="gmail-icon" aria-hidden="true"></span></a>
+<section id="report" role="tabpanel" aria-labelledby="tab-report">
+  <div class="sec-head">
+    <h2 id="report-title">AI report</h2>
+    <p>Generate a short report covering all sites. Review it before sending it to anyone.</p>
   </div>
-  <p id="email-status" class="status" role="status" aria-live="polite"></p>
+
+  <div class="block">
+    <div class="panel">
+      <div class="panel-row">
+        <div class="field">
+          <span class="field-label">Scope</span>
+          <span class="muted">All sites in the current dataset</span>
+        </div>
+        <div class="btn-row">
+          <button id="report-btn" type="button">Generate report</button>
+        </div>
+      </div>
+      <p id="report-status" class="status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="report-output" class="out hidden">
+    <div class="out-head"><span>Draft report</span><span id="report-filename" class="muted"></span></div>
+    <div class="out-body">
+      <pre id="report-text" class="report"></pre>
+      <div class="block">
+        <div class="block-title"><h3>Download</h3><small>Saved to your device</small></div>
+        <div class="btn-row">
+          <button id="dl-docx" type="button" class="secondary">Word (.docx)</button>
+          <button id="dl-pptx" type="button" class="secondary">PowerPoint (.pptx)</button>
+          <button id="dl-pdf" type="button" class="secondary">PDF</button>
+        </div>
+        <p id="download-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="disclaimer">Written by AI from the readings above. Review before sending.</p>
+    </div>
+  </div>
+</section>
+
+<section id="email" role="tabpanel" aria-labelledby="tab-email">
+  <div class="sec-head">
+    <h2 id="email-title">Agency email draft</h2>
+    <p>This draft is for you to review, edit and send yourself. The app never submits anything.</p>
+  </div>
+
+  <div class="block">
+    <div class="panel">
+      <div class="field">
+        <label for="email-subject" class="field-label">Subject</label>
+        <input type="text" id="email-subject">
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-title"><h3>Message</h3><small>Edit freely before sending</small></div>
+    <textarea id="email-body" aria-label="Email message"></textarea>
+  </div>
+
+  <div class="block">
+    <div class="btn-row">
+      <button id="email-rebuild" type="button" class="secondary">Rebuild from current data</button>
+      <button id="email-copy" type="button" class="secondary">Copy draft</button>
+      <a id="email-open" class="gmail-pill" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open from Gmail App" title="Open from Gmail App"><span class="gmail-icon" aria-hidden="true"></span></a>
+    </div>
+    <p id="email-status" class="status" role="status" aria-live="polite"></p>
+  </div>
 </section>
 
 <section id="about" role="tabpanel" aria-labelledby="tab-about">
-  <h2 id="about-title">About this prototype</h2>
+  <div class="sec-head">
+    <h2 id="about-title">About this prototype</h2>
+    <p>How the monitoring works, and what the readings can and cannot show.</p>
+  </div>
   <ol>
     <li><b>Collect.</b> Load night-light readings for a mangrove area, from an earlier period and a recent one.</li>
     <li><b>Compare.</b> Sites are flagged by the prototype rule above.</li>
@@ -401,6 +906,13 @@ let lastScan = null;      // { rev, siteName, report, sources }
 let lastSources = null;   // { rev, siteName, text, sources }
 let emailEdited = false;
 
+// Session counters and activity log (all values are derived from real actions)
+let reportCount = 0;
+let scanCount = 0;
+let sourceCount = 0;
+let lastUpdated = null;
+let activity = [];        // { t: Date, text: string }
+
 // ========================================
 // HELPERS
 // ========================================
@@ -425,10 +937,20 @@ function el(tag, props = {}, ...kids) {
 
 const flag = s => s.c >= 1 && s.c >= s.b * 1.3;
 
+function percentChange(s) {
+  return s.b > 0 ? Math.round(((s.c - s.b) / s.b) * 100) : null;
+}
+
 function colourText(colour) {
   if (colour === "white") return "White or blue-white light observed";
   if (colour === "warm") return "Yellow or amber light observed";
   return "Not checked";
+}
+
+function colourLabel(colour) {
+  if (colour === "white") return "white or blue-white";
+  if (colour === "warm") return "yellow or amber";
+  return "not checked";
 }
 
 function statusText(s) {
@@ -447,6 +969,21 @@ function hasCoords(s) {
   return s.lat !== null && s.lon !== null && validCoordinates(s.lat, s.lon);
 }
 
+function fmtTime(d) {
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function logActivity(text) {
+  lastUpdated = new Date();
+  activity.push({ t: lastUpdated, text });
+  if (activity.length > 30) activity.shift();
+  renderOverview();
+}
+
+function tabIndex(id) {
+  return tabButtons.findIndex(t => t.id === id);
+}
+
 function setStatus(id, message, isError = false) {
   const p = $(id);
   p.textContent = message;
@@ -461,10 +998,8 @@ function markChanged() {
   lastSources = null;
   $("report-output").classList.add("hidden");
   $("scan-output").classList.add("hidden");
-  $("sources-output").classList.add("hidden");
   setStatus("report-status", "Data changed. Generate a new report.");
   setStatus("scan-status", "");
-  setStatus("sources-status", "");
 }
 
 function localDate() {
@@ -512,6 +1047,98 @@ function validHttpsUrl(value) {
 }
 
 // ========================================
+// OVERVIEW RENDERING (all values derived from current data)
+// ========================================
+
+function renderOverview() {
+  const flagged = sites.filter(flag).length;
+  $("stat-sites").textContent = sites.length;
+  $("stat-flagged").textContent = flagged;
+  $("stat-flagged").classList.toggle("on", flagged > 0);
+  $("stat-checked").textContent = sites.filter(s => s.colour).length;
+  $("stat-reports").textContent = reportCount;
+
+  const cur = sites[selected];
+  const chip = $("site-chip");
+  $("site-chip-text").textContent = cur.n;
+  chip.classList.toggle("flagged", flag(cur));
+  chip.title = "Selected site: " + cur.n;
+
+  renderActivity();
+  renderPreview();
+  renderMonitor();
+  if (window.update3D) window.update3D();
+}
+
+function renderActivity() {
+  const list = $("activity-list");
+  list.textContent = "";
+
+  if (!activity.length) {
+    list.append(el("li", { class: "empty", text: "No activity yet." }));
+    return;
+  }
+
+  activity.slice(-6).reverse().forEach(a => {
+    list.append(el("li", {},
+      el("time", { text: fmtTime(a.t) }),
+      el("span", { text: a.text })
+    ));
+  });
+}
+
+function renderPreview() {
+  const box = $("preview");
+  box.textContent = "";
+
+  const max = Math.max(1, ...sites.flatMap(s => [s.b, s.c]));
+  const rank = r => (r.p === null ? -Infinity : r.p);
+  const rows = sites
+    .map(s => ({ s, p: percentChange(s) }))
+    .sort((x, y) => (rank(y) > rank(x) ? 1 : rank(y) < rank(x) ? -1 : 0))
+    .slice(0, 4);
+
+  rows.forEach(({ s, p }) => {
+    box.append(el("div", { class: "preview-row" },
+      el("span", { text: s.n }),
+      el("div", { class: "bar-track", role: "img", "aria-label": `${s.n}: before ${s.b}, now ${s.c}` },
+        el("div", {
+          class: "bar-fill " + (flag(s) ? "bar-now flagged" : "bar-now"),
+          style: `width:${Math.max(2, (s.c / max) * 100)}%`
+        })),
+      el("span", { class: "chg", text: p === null ? "n/a" : (p > 0 ? "+" : "") + p + "%" })
+    ));
+  });
+
+  if (sites.length > rows.length) {
+    box.append(el("p", { class: "muted", text: `Showing top ${rows.length} of ${sites.length} sites by change.` }));
+  }
+}
+
+function renderMonitor() {
+  const dl = $("monitor");
+  dl.textContent = "";
+
+  let peak = null;
+  sites.forEach(s => {
+    const p = percentChange(s);
+    if (p !== null && (!peak || p > peak.p)) peak = { p, n: s.n };
+  });
+
+  const awaiting = sites.filter(s => flag(s) && !s.colour).length;
+
+  const items = [
+    ["Largest increase", peak ? `${peak.p > 0 ? "+" : ""}${peak.p}% (${peak.n})` : "No baseline data"],
+    ["Flagged, awaiting colour check", String(awaiting)],
+    ["Threat scans run", String(scanCount)],
+    ["Source checks run", String(sourceCount)],
+    ["Last data update", lastUpdated ? fmtTime(lastUpdated) : "None yet"]
+  ];
+
+  items.forEach(([k, v]) => dl.append(el("dt", { text: k }), el("dd", { text: v })));
+}
+
+// ========================================
 // RENDERING
 // ========================================
 
@@ -548,6 +1175,7 @@ function renderDetail() {
     onchange: e => {
       s.colour = e.target.value;
       markChanged();
+      logActivity(`${s.n}: colour set to ${colourLabel(s.colour)}`);
       renderAll();
     }
   },
@@ -557,7 +1185,8 @@ function renderDetail() {
   );
   select.value = s.colour || "";
 
-  const change = s.b > 0 ? Math.round(((s.c - s.b) / s.b) * 100) + "%" : "n/a (baseline is zero)";
+  const change = percentChange(s);
+  const changeText = change === null ? "n/a (baseline is zero)" : change + "%";
 
   box.append(
     el("div", { class: "box" },
@@ -568,11 +1197,13 @@ function renderDetail() {
           text: flag(s) ? "Flagged (prototype rule)" : "Not flagged"
         })
       ),
-      el("p", { text: `Before: ${s.b} nW/cm²/sr` }),
-      el("p", { text: `Now: ${s.c} nW/cm²/sr` }),
-      el("p", { text: `Change: ${change}` }),
-      el("p", { text: hasCoords(s) ? `Location: ${s.lat}, ${s.lon}` : "Location: not provided" }),
-      el("label", { for: "colour", class: "muted" }, "Observed light colour (from a night photo or field visit)"),
+      el("dl", { class: "kv" },
+        el("dt", { text: "Before" }), el("dd", { text: `${s.b} nW/cm²/sr` }),
+        el("dt", { text: "Now" }), el("dd", { text: `${s.c} nW/cm²/sr` }),
+        el("dt", { text: "Change" }), el("dd", { text: changeText }),
+        el("dt", { text: "Location" }), el("dd", { text: hasCoords(s) ? `${s.lat}, ${s.lon}` : "Not provided" })
+      ),
+      el("label", { for: "colour", class: "field-label" }, "Observed light colour (from a night photo or field visit)"),
       select,
       el("p", { class: "muted", text: statusText(s) })
     )
@@ -630,7 +1261,7 @@ function renderMap() {
       loading: "lazy",
       referrerpolicy: "no-referrer"
     }),
-    el("p", { class: "muted" },
+    el("p", { class: "muted map-foot" },
       el("a", {
         href: `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=12/${s.lat}/${s.lon}`,
         target: "_blank",
@@ -712,7 +1343,7 @@ function renderAgencies() {
   ranked.forEach(({ agency: a, km, status }) => {
     box.append(el("div", { class: "agency" },
       el("h3", { text: a.name }),
-      el("p", {},
+      el("p", { class: "meta" },
         el("span", { class: status.open ? "badge open" : "badge alert",
           text: status.open ? "Open now" : "Closed now" }),
         " ",
@@ -720,24 +1351,55 @@ function renderAgencies() {
       ),
       el("p", { class: "muted", text: a.note }),
       a.url
-        ? el("p", {}, el("a", { href: a.url, target: "_blank", rel: "noopener noreferrer" }, "Official website"))
-        : el("p", { class: "muted", text: "Official link not yet added. Verify before use." })
+        ? el("p", { class: "meta" }, el("a", { href: a.url, target: "_blank", rel: "noopener noreferrer" }, "Official website"))
+        : el("p", { class: "muted meta", text: "Official link not yet added. Verify before use." })
     ));
   });
 
-  box.append(el("p", { class: "muted",
+  box.append(el("p", { class: "disclaimer",
     text: "Working hours and office locations are assumed standard values for review. Confirm them on the official website." }));
+}
+
+function renderTable() {
+  const box = $("data-table");
+  box.textContent = "";
+
+  const heads = [
+    ["Site", ""], ["Before", "num"], ["Now", "num"], ["Change", "num"],
+    ["Status", ""], ["Colour", ""], ["Location", ""]
+  ];
+
+  const table = el("table", { class: "data" },
+    el("thead", {}, el("tr", {},
+      heads.map(([label, cls]) => el("th", { scope: "col", class: cls || null, text: label })))),
+    el("tbody", {}, sites.map((s, k) => {
+      const p = percentChange(s);
+      return el("tr", { class: k === selected ? "sel" : null },
+        el("th", { scope: "row", text: s.n }),
+        el("td", { class: "num", text: String(s.b) }),
+        el("td", { class: "num", text: String(s.c) }),
+        el("td", { class: "num", text: p === null ? "n/a" : (p > 0 ? "+" : "") + p + "%" }),
+        el("td", {}, el("span", {
+          class: flag(s) ? "badge alert" : "badge ok",
+          text: flag(s) ? "Flagged" : "Not flagged"
+        })),
+        el("td", { text: colourLabel(s.colour) }),
+        el("td", { text: hasCoords(s) ? `${s.lat}, ${s.lon}` : "Not provided" })
+      );
+    }))
+  );
+
+  box.append(table);
 }
 
 function renderAll() {
   renderSiteList();
+  renderTable();
   renderDetail();
   renderChart();
   renderMap();
   renderAgencies();
-  $("stat-sites").textContent = sites.length;
-  $("stat-flagged").textContent = sites.filter(flag).length;
-  $("stat-checked").textContent = sites.filter(s => s.colour).length;
+  renderOverview();
   if (!emailEdited) buildEmailDraft();
 }
 
@@ -862,9 +1524,11 @@ $("file").addEventListener("change", async event => {
     emailEdited = false;
 
     markChanged();
+    logActivity(`Loaded ${rows.length} site(s) from ${file.name}`);
     renderAll();
 
     setStatus("msg", `Loaded ${rows.length} site(s) from ${file.name}.`);
+    checkCsvWithAI();
   } catch (error) {
     setStatus("msg", error.message || "Could not read the CSV file.", true);
   }
@@ -1001,6 +1665,9 @@ $("scan-btn").addEventListener("click", async () => {
       ? "Scan completed with warnings: " + warnings.join(" ")
       : "Scan completed. Review the findings and sources.");
 
+    scanCount++;
+    logActivity(`Threat scan completed for ${site.n}`);
+
     emailEdited = false;
     buildEmailDraft();
   } catch (error) {
@@ -1009,53 +1676,6 @@ $("scan-btn").addEventListener("click", async () => {
   } finally {
     button.disabled = false;
     button.textContent = "Run threat scan";
-  }
-});
-
-// ========================================
-// SOURCE CHECK (/api/sources)
-// ========================================
-
-$("sources-btn").addEventListener("click", async () => {
-  const button = $("sources-btn");
-  const site = sites[selected];
-  const rev = dataRevision;
-  const siteIndex = selected;
-
-  button.disabled = true;
-  button.textContent = "Checking…";
-  $("sources-output").classList.add("hidden");
-  setStatus("sources-status", "Looking for published sources about this site. This may take a little while.");
-
-  try {
-    const data = await postJSON(SOURCES_URL, { site: siteForServer(site) });
-
-    const text = typeof data.report === "string" ? data.report.trim() : "";
-    const sources = Array.isArray(data.sources) ? data.sources : [];
-
-    if (!text && !sources.length) {
-      throw new Error("The server responded, but no sources were returned.");
-    }
-
-    if (dataRevision !== rev || selected !== siteIndex) {
-      setStatus("sources-status", "Your data changed during the check. Run it again.", true);
-      return;
-    }
-
-    lastSources = { rev, siteName: site.n, text, sources };
-
-    const sourcesText = $("sources-text");
-    sourcesText.textContent = text || "Sources found. See the list below.";
-    sourcesText.hidden = !text;
-    renderSourceItems("sources-list", sources);
-    $("sources-output").classList.remove("hidden");
-    setStatus("sources-status", "Source check completed. Verify sources before relying on them.");
-  } catch (error) {
-    console.error("Source check failed:", error);
-    setStatus("sources-status", error.message || "The source check failed.", true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Check sources";
   }
 });
 
@@ -1109,6 +1729,9 @@ $("report-btn").addEventListener("click", async () => {
     setStatus("report-status",
       "Report generated. Review it, then download or use it in the email draft." +
       (data.saveWarning ? " Note: " + data.saveWarning : ""));
+
+    reportCount++;
+    logActivity("AI report generated for all sites");
 
     emailEdited = false;
     buildEmailDraft();
@@ -1397,6 +2020,8 @@ function buildEmailDraft() {
   $("email-subject").value =
     `Possible artificial light increase near mangrove coast: ${s.n} (${localDate()})`;
 
+  const change = percentChange(s);
+
   const lines = [
     "To: " + toLine,
     "Agency contact: [add official email address]",
@@ -1411,7 +2036,7 @@ function buildEmailDraft() {
     "Readings (nW/cm²/sr):",
     `- Before: ${s.b}`,
     `- Now: ${s.c}`,
-    `- Change: ${s.b > 0 ? Math.round(((s.c - s.b) / s.b) * 100) + "%" : "n/a"}`,
+    `- Change: ${change === null ? "n/a" : change + "%"}`,
     "",
     "Prototype rule: flagged when at least 30% brighter and at least 1 nW/cm²/sr. This is an experimental rule, not a scientific standard.",
     "Status: " + statusText(s),
@@ -1503,6 +2128,8 @@ $("email-open").addEventListener("click", () => {
 // INIT
 // ========================================
 
+activity.push({ t: new Date(), text: "Sample sites loaded" });
+lastUpdated = activity[0].t;
 renderAll();
 
 // ========================================
@@ -1524,6 +2151,7 @@ function showTab(n) {
   $("prev").disabled = current === 0;
   $("next").disabled = current === tabButtons.length - 1;
   $("page").textContent = `${current + 1} of ${tabButtons.length}`;
+  $("crumb").textContent = tabButtons[current].querySelector(".nav-text").textContent;
 }
 
 tabButtons.forEach((tab, k) => {
@@ -1538,8 +2166,362 @@ tabButtons.forEach((tab, k) => {
 });
 $("prev").addEventListener("click", () => showTab(current - 1));
 $("next").addEventListener("click", () => showTab(current + 1));
+$("go-readings").addEventListener("click", () => showTab(tabIndex("tab-readings")));
 showTab(0);
 
+// ========================================
+// RESPONSIVE NAVIGATION (drawer below 1024px)
+// ========================================
+
+const navMq = window.matchMedia("(max-width: 1023px)");
+const navToggle = $("nav-toggle");
+const navClose = $("nav-close");
+const sidebarEl = $("sidebar");
+
+function navIsOpen() {
+  return document.body.classList.contains("nav-open");
+}
+
+function openNav() {
+  if (!navMq.matches || navIsOpen()) return;
+  document.body.classList.add("nav-open");
+  navToggle.setAttribute("aria-expanded", "true");
+  navClose.focus({ preventScroll: true });
+}
+
+function closeNav(restoreFocus = true) {
+  if (!navIsOpen()) return;
+  document.body.classList.remove("nav-open");
+  navToggle.setAttribute("aria-expanded", "false");
+  if (restoreFocus && navMq.matches) navToggle.focus({ preventScroll: true });
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0 });
+}
+
+navToggle.addEventListener("click", () => (navIsOpen() ? closeNav() : openNav()));
+navClose.addEventListener("click", () => closeNav());
+$("nav-backdrop").addEventListener("click", () => closeNav());
+
+// Choosing a section closes the drawer and returns to the top of the page.
+tabButtons.forEach(tab => tab.addEventListener("click", () => {
+  closeNav();
+  if (navMq.matches) scrollToTop();
+}));
+[$("prev"), $("next"), $("go-readings")].forEach(btn => btn.addEventListener("click", scrollToTop));
+
+document.addEventListener("keydown", e => {
+  if (!navIsOpen()) return;
+
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeNav();
+    return;
+  }
+
+  // Keep keyboard focus inside the open drawer.
+  if (e.key === "Tab") {
+    const items = [...sidebarEl.querySelectorAll("button")].filter(b => !b.disabled && b.tabIndex >= 0);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+navMq.addEventListener("change", e => { if (!e.matches) closeNav(false); });
+
+</script>
+<script>
+"use strict";
+// 2D overview chart: redraws from the same data as the rest of the dashboard.
+(function () {
+  const stage = $("ov3d"), panel = $("ov-ai"), NS = "http://www.w3.org/2000/svg";
+  const LIMIT = 8, W = 640, H = 340, PL = 46, PR = 12, PT = 16, PB = 56;
+
+  function svgEl(tag, attrs = {}, ...kids) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+    kids.flat().forEach(k => { if (k) n.append(k); });
+    return n;
+  }
+
+  function renderAI() {
+    $("ov-tag").textContent = csvName ? "Your data: " + csvName : "Example data";
+    panel.textContent = "";
+    const goTo = id => () => { showTab(tabIndex(id)); window.scrollTo({ top: 0 }); };
+
+    if (lastReport && lastReport.rev === dataRevision) {
+      panel.append(
+        el("h3", { text: "AI summary (check it before using)" }),
+        el("div", { class: "ov-ai-text", tabindex: "0", text: lastReport.text }));
+    } else {
+      
+    }
+    if (lastScan && lastScan.rev === dataRevision) {
+      panel.append(el("p", { text: `Threat scan completed for ${lastScan.siteName}.` }));
+    }
+  }
+
+  function shownSites() {
+    const all = sites.map((s, k) => ({ s, k, p: percentChange(s) ?? -1e12 }));
+    if (all.length <= LIMIT) return all;
+    const top = [...all].sort((a, b) => b.p - a.p).slice(0, LIMIT);
+    if (!top.some(r => r.k === selected)) top[LIMIT - 1] = all[selected];
+    return top.sort((a, b) => a.k - b.k);
+  }
+
+  function draw(rows) {
+    stage.querySelector("svg")?.remove();
+    const max = Math.max(1, ...rows.flatMap(r => [r.s.b, r.s.c])) * 1.1;
+    const plotW = W - PL - PR, plotH = H - PT - PB, base = PT + plotH;
+    const slotW = plotW / rows.length, barW = Math.min(34, slotW * 0.32);
+    const y = v => base - (v / max) * plotH;
+    const short = t => (t.length > 16 ? t.slice(0, 15) + "…" : t);
+
+    const svg = svgEl("svg", {
+      viewBox: `0 0 ${W} ${H}`, role: "img", preserveAspectRatio: "xMidYMid meet",
+      "aria-label": `Bar chart of brightness before and now for ${rows.length} site(s). Select a bar group to choose a site.`
+    });
+
+    [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+      const v = max * f / 1.1, yy = base - f * plotH * (1 / 1.1);
+      svg.append(
+        svgEl("line", { class: "grid-line", x1: PL, x2: W - PR, y1: yy, y2: yy }),
+        svgEl("text", { class: "axis-label", x: PL - 8, y: yy + 4, "text-anchor": "end" }, String(+v.toFixed(1))));
+    });
+    svg.append(svgEl("line", { x1: PL, x2: W - PR, y1: base, y2: base, stroke: "var(--bark)", "stroke-opacity": ".35" }));
+
+    rows.forEach((r, i) => {
+      const cx = PL + slotW * (i + 0.5), isSel = r.k === selected;
+      const name = r.s.n;
+      const group = svgEl("g", { tabindex: "0", role: "button", "aria-pressed": isSel ? "true" : "false",
+        "aria-label": `${name}: before ${r.s.b}, now ${r.s.c}` });
+      group.append(svgEl("title", {}, `${name}: before ${r.s.b}, now ${r.s.c} nW/cm²/sr`));
+      group.append(svgEl("rect", { class: "slot" + (isSel ? " sel" : ""), x: PL + slotW * i + 2, y: PT - 4,
+        width: slotW - 4, height: plotH + PB - 6, rx: 8 }));
+      group.append(svgEl("rect", { class: "bar-before", x: cx - barW - 3, y: y(r.s.b), width: barW,
+        height: Math.max(1, base - y(r.s.b)), rx: 3 }));
+      group.append(svgEl("rect", { class: "bar-now" + (flag(r.s) ? " flagged" : ""), x: cx + 3, y: y(r.s.c),
+        width: barW, height: Math.max(1, base - y(r.s.c)), rx: 3 }));
+      group.append(svgEl("text", { class: "value-label", x: cx + 3 + barW / 2, y: y(r.s.c) - 6, "text-anchor": "middle" },
+        String(r.s.c)));
+      group.append(svgEl("text", { class: "site-label", x: cx, y: base + 20, "text-anchor": "middle" }, short(name)));
+      const pct = percentChange(r.s);
+      group.append(svgEl("text", { class: "axis-label", x: cx, y: base + 36, "text-anchor": "middle" },
+        pct === null ? "n/a" : (pct > 0 ? "+" : "") + pct + "%"));
+
+      const choose = () => {
+        if (selected === r.k) return;
+        selected = r.k;
+        emailEdited = false;
+        renderAll();
+      };
+      group.addEventListener("click", choose);
+      group.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); }
+      });
+      svg.append(group);
+    });
+
+    stage.append(svg);
+  }
+
+  window.update3D = function () {
+    renderAI();
+    const rows = shownSites();
+    draw(rows);
+    const s = sites[selected], p = percentChange(s);
+    $("ov3d-readout").textContent =
+      `${s.n}: before ${s.b}, now ${s.c} nW/cm²/sr, change ${p === null ? "n/a" : p + "%"}. ${statusText(s)}` +
+      (sites.length > rows.length ? ` Showing ${rows.length} of ${sites.length} sites.` : "");
+  };
+
+  window.update3D();
+})();
+</script>
+<script>
+"use strict";
+// AI check of an uploaded CSV. Uses the existing report endpoint.
+let csvCheckToken = 0;
+const CSV_CHECK_QUESTION =
+  "Check this night-light CSV data for problems: missing or odd values, unclear or duplicate site names, " +
+  "brightness readings that look wrong, and missing coordinates. Then summarise the readings in plain language. " +
+  "Keep it short and say which points are observations and which are assumptions.";
+
+async function checkCsvWithAI() {
+  const token = ++csvCheckToken;
+  const block = $("csv-ai-block"), box = $("csv-ai");
+  block.hidden = false;
+  box.textContent = "";
+  box.append(el("p", { class: "muted", text: "AI is checking your CSV…" }));
+
+  try {
+    const data = await postJSON(REPORT_URL, { sites: sites.map(siteForServer), question: CSV_CHECK_QUESTION });
+    if (token !== csvCheckToken) return;
+    if (typeof data.report !== "string" || !data.report.trim()) {
+      throw new Error("No check was returned.");
+    }
+    box.textContent = "";
+    box.append(el("pre", { class: "report", text: data.report }));
+  } catch (error) {
+    if (token !== csvCheckToken) return;
+    box.textContent = "";
+    box.append(el("p", { class: "status error",
+      text: "AI check failed: " + (error.message || "unknown error") + ". The bar graph still uses your readings." }));
+  }
+}
+</script>
+<script>
+"use strict";
+// About dropdowns: normal height slide animation.
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;                                    // native dropdowns for reduced motion
+
+  const items = [...document.querySelectorAll("#about details")];
+
+  function slide(details, opening) {
+    const body = details.querySelector(":scope > p");
+    const marginTop = getComputedStyle(body).marginTop;
+    details.dataset.busy = "1";
+    body.style.overflow = "hidden";
+
+    if (opening) {
+      details.open = true;
+      details.classList.add("is-open");
+      details.classList.remove("closing");
+      const h = body.scrollHeight;
+      const anim = body.animate(
+        [{ height: "0px", opacity: 0, marginTop: "0px" }, { height: h + "px", opacity: 1, marginTop }],
+        { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+      anim.onfinish = anim.oncancel = () => { body.style.overflow = ""; delete details.dataset.busy; };
+    } else {
+      details.classList.add("closing");
+      details.classList.remove("is-open");
+      const h = body.offsetHeight;
+      const anim = body.animate(
+        [{ height: h + "px", opacity: 1, marginTop }, { height: "0px", opacity: 0, marginTop: "0px" }],
+        { duration: 320, easing: "ease-in" });
+      anim.onfinish = anim.oncancel = () => {
+        details.open = false;
+        details.classList.remove("closing");
+        body.style.overflow = "";
+        delete details.dataset.busy;
+      };
+    }
+  }
+
+  items.forEach(details => {
+    const summary = details.querySelector(":scope > summary");
+    summary.addEventListener("click", event => {
+      event.preventDefault();
+      if (details.dataset.busy) return;
+      slide(details, !details.open);
+    });
+  });
+})();
+</script>
+<div id="section-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+    <div class="modal-head">
+      <h2 id="section-modal-title"></h2>
+      <button type="button" class="modal-x" data-close aria-label="Close">×</button>
+    </div>
+    <p id="section-modal-text"></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+// Section info popups: one "i" button per section, opens a blurred popup with that section's details.
+(function () {
+  const INFO = {
+    readings: {
+      title: "Readings",
+      text: "Upload a CSV with the columns site,before,now. Add lat,lon to show the map, threat scan and agencies. The bar graph compares before and now brightness in nW/cm²/sr. A site is flagged when it is at least 30% brighter than before and its current reading is at least 1 nW/cm²/sr. Choose a bar group to select that site across the dashboard. Generate the AI report, then review it before sending it to anyone."
+    },
+    overview: {
+      title: "Overview",
+      text: "Shows the totals for the current dataset: how many sites there are, how many are flagged by the prototype rule, how many have had a colour check, and how many AI reports were generated this session. Use it to see the overall state at a glance."
+    },
+    map: {
+      title: "Map",
+      text: "Shows the selected site on OpenStreetMap. A map appears only when the site has valid latitude and longitude. Choose a site in Readings to change the location shown here."
+    },
+    scan: {
+      title: "Threat scan",
+      text: "Searches environmental sources and analyses them with AI. If the selected site has coordinates, it also checks NASA FIRMS fire and hotspot data nearby. You can paste one https page to include. NASA FIRMS shows fire and heat hotspots, not light pollution. Check the sources before acting on any finding."
+    },
+    agencies: {
+      title: "Agencies",
+      text: "Lists environment agencies near the selected site, ranked by distance, with whether each is open now. The email draft is addressed to the nearest open agency. Confirm the right office and its contact details before you reach out."
+    },
+    report: {
+      title: "AI report",
+      text: "Generates a short report covering all sites from the current readings. Each flagged site is explained against the prototype rule, and observations are kept separate from assumptions. Review the report before sending it to anyone. You can download it as Word, PowerPoint or PDF."
+    },
+    email: {
+      title: "Email draft",
+      text: "A draft message to the nearest open agency, built from the selected site and its readings. Review and edit it, then send it yourself. The app never submits anything."
+    },
+    about: {
+      title: "About this prototype",
+      text: "Explains how the monitoring works, what the satellite readings can and cannot show, and where the data sources are. A flag means investigate, not proven damage."
+    }
+  };
+
+  const modal = document.getElementById("section-modal");
+  const titleEl = document.getElementById("section-modal-title");
+  const textEl = document.getElementById("section-modal-text");
+  const closeBtn = modal.querySelector(".modal-x");
+  let opener = null;
+
+  function openFor(id, btn) {
+    titleEl.textContent = INFO[id].title;
+    textEl.textContent = INFO[id].text;
+    opener = btn;
+    modal.hidden = false;
+    document.body.classList.add("modal-open");
+    closeBtn.focus();
+  }
+
+  function closePopup() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("modal-open");
+    if (opener) opener.focus();
+  }
+
+  Object.keys(INFO).forEach(id => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    let btn = document.getElementById(id + "-info");     // Readings already has its own button
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "info-btn sec-info";
+      btn.title = "About this section";
+      btn.setAttribute("aria-haspopup", "dialog");
+      const icon = document.createElement("span");
+      icon.className = "info-icon";
+      icon.setAttribute("aria-hidden", "true");
+      btn.append(icon);
+      section.append(btn);
+    }
+    btn.setAttribute("aria-label", "About this section: " + INFO[id].title);
+    btn.addEventListener("click", () => openFor(id, btn));
+  });
+
+  modal.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closePopup));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePopup(); });
+  modal.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); closeBtn.focus(); }
+  });
+})();
 </script>
 </body>
 </html>
