@@ -479,18 +479,6 @@ body.modal-open{overflow:hidden}
 </div>
 </section>
 
-<!-- Screen: About the chatbot -->
-<section id="about-chatbot" class="about-mid">
-<div class="w about-inner">
-<a class="img-placeholder" href="/images/icon.png" aria-label="Open icon image">
-<img src="images/icon.png" alt="BioShield icon">
-</a>
-<h2>BioShield Chatbot</h2>
-<p>A new assistant for night-time light near mangrove coasts. Ask about satellite readings or how Dash works, and every answer lists the sources it used.</p>
-<a class="app-pill" href="#chatbot">Explore the new chatbot</a>
-</div>
-</section>
-
 <!-- Screen: Chatbot for BioShield -->
 <section id="chatbot">
 <div class="w">
@@ -712,6 +700,14 @@ body.modal-open{overflow:hidden}
 <details class="faq-item"><summary><span>What does the source check do?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Paste a public HTTPS webpage. Tavily retrieves its content and Groq AI summarises the relevant findings, including limitations. Always open the original page to verify the summary.</p></div></details>
 <details class="faq-item"><summary><span>Why is a colour check needed?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>The main night-light sensor cannot tell white light from other colours. A person checks the colour from a night photo or field visit before anyone acts on a brightness reading alone.</p></div></details>
 <details class="faq-item"><summary><span>Does the chatbot save my chats?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Chats are saved only in your own browser. They are not sent to an agency. You can delete any chat from its three-dot menu, and a deleted chat cannot be recovered.</p></div></details>
+<details class="faq-item"><summary><span>What file does Dash need?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>A CSV file with three columns: site, before and now. Each row is one site, and the readings are in nW/cm²/sr. Add lat and lon columns if you want the map, the nearby hotspot check and the agency list to work.</p></div></details>
+<details class="faq-item"><summary><span>How does Dash decide a site is flagged?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>A site is flagged when its current reading is at least 30% higher than the earlier one and it reads at least 1 nW/cm²/sr. This is a working rule, not a scientific standard.</p></div></details>
+<details class="faq-item"><summary><span>Can I compare sites in Dash?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Yes. The bar graph shows the before and now readings for each site side by side, and the percentage change is printed under each site name. The AI report uses the same readings, so every figure traces back to your data.</p></div></details>
+<details class="faq-item"><summary><span>Does Dash send my data anywhere?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Your file is read in your browser. Readings go to the AI service when you upload a file, run a threat scan or generate a report. The app never sends an email for you.</p></div></details>
+<details class="faq-item"><summary><span>Why does a site show no map or agencies?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Both need valid latitude and longitude values for the site. Without them the map shows a message, and the agency list is not shown.</p></div></details>
+<details class="faq-item"><summary><span>Why is an agency marked as closed?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Each agency is shown with standard working hours in its local time zone. These are assumed values, so confirm the hours and the office on the official website before you make contact.</p></div></details>
+<details class="faq-item"><summary><span>What does the threat scan look for?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>It searches public environmental sources and analyses them with AI. If the site has coordinates, it also checks NASA FIRMS for nearby fire and heat hotspots. FIRMS does not measure light, so treat its results as context.</p></div></details>
+<details class="faq-item"><summary><span>Can I rely on the AI report?</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-body"><p>Not without checking it. The report is an AI draft written from your readings. Check it against the numbers and the colour check before you share it. You can download it as Word, PowerPoint or PDF and edit it there.</p></div></details>
 </div>
 </div>
 </section>
