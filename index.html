@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
 
 <style>
-:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);color-scheme:light}
+:root{--stone:#EAE7E1;--bark:#262926;--sage:#5C7A67;--paper:color-mix(in srgb,var(--stone) 45%,#fff);--line:color-mix(in srgb,var(--bark) 14%,transparent);--alert:#8a3b2e;--muted:color-mix(in srgb,var(--bark) 64%,transparent);color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--stone);color:var(--bark);font:18px/1.7 Figtree,system-ui,sans-serif}
@@ -265,6 +265,26 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 .about-inner{display:flex;flex-direction:column;align-items:center}
 .about-inner p{margin-left:auto;margin-right:auto}
 .about-inner .app-pill{margin:clamp(14px,2.6vh,24px) 0 0}
+#dash-about{background:var(--stone);min-height:100vh;min-height:100svh;padding-top:clamp(12px,3vh,28px);padding-bottom:clamp(12px,3vh,28px)}
+#dash-about h2{margin-bottom:clamp(6px,1.2vh,12px)}
+#dash-about .app-pill{margin-top:clamp(10px,2vh,18px)}
+.dash-lede{max-width:96ch;font-size:clamp(.9rem,1.9vh,1.05rem);line-height:1.55;margin:0 0 clamp(10px,2vh,18px)}
+.dash-chart{--ch:min(32vh,340px);width:min(640px,calc(var(--ch) * 1.882),100%);margin:0 auto;text-align:left;background:#fff;border:1px solid color-mix(in srgb,var(--bark) 11%,transparent);border-radius:10px;padding:12px 14px;box-shadow:0 1px 2px #2629260a}
+.dash-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.dash-key span{display:inline-flex;align-items:center}
+.dash-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.dash-key .k-before{background:color-mix(in srgb,var(--bark) 28%,transparent)}
+.dash-key .k-now{background:var(--sage)}
+.dash-key .k-flag{background:var(--alert)}
+.dash-chart svg{display:block;width:100%;height:auto}
+.dash-chart .grid-line{stroke:color-mix(in srgb,var(--bark) 11%,transparent);stroke-width:1}
+.dash-chart .baseline{stroke:var(--bark);stroke-opacity:.35;stroke-width:1}
+.dash-chart .axis-label{fill:var(--muted);font-size:11px;font-family:Figtree,system-ui,sans-serif}
+.dash-chart .site-label{fill:var(--bark);font-size:12px;font-weight:600;font-family:Figtree,system-ui,sans-serif}
+.dash-chart .value-label{fill:var(--bark);font-size:11px;font-weight:600;font-family:Figtree,system-ui,sans-serif}
+.dash-chart .bar-before{fill:color-mix(in srgb,var(--bark) 28%,transparent)}
+.dash-chart .bar-now{fill:var(--sage)}
+.dash-chart .bar-now.flagged{fill:var(--alert)}
 .img-placeholder{display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;margin:0 0 clamp(12px,2vh,20px)}
 .img-placeholder:hover img{opacity:.85}
 .img-placeholder:focus-visible{outline:3px solid var(--sage);outline-offset:8px;border-radius:24px}
@@ -313,6 +333,22 @@ button.deck-arrow svg{display:block;width:22px;height:22px;fill:none;stroke:curr
 <h2>BioShield Chatbot</h2>
 <p>A new assistant for night-time light near mangrove coasts. Ask about satellite readings or how Dash works, and every answer lists the sources it used.</p>
 <a class="app-pill" href="#chatbot">Explore the new chatbot</a>
+</div>
+</section>
+
+<!-- Screen: BioShield Dash -->
+<section id="dash-about" class="about-mid">
+<div class="w about-inner">
+<a class="img-placeholder" href="images/icon.png" aria-label="Open dash icon image">
+<img src="images/icon.png" alt="BioShield Dash icon">
+</a>
+<h2>BioShield Dash</h2>
+<p class="dash-lede">Built with HTML, CSS and JavaScript, a Cloudflare Worker, Groq AI, Tavily, NASA FIRMS and OpenStreetMap. An incoming feature will let you talk to the chatbot in a popup while you write a report, and the AI will collect data and send it to nearby agencies. You and the AI can compare readings in Dash, so every figure traces back to the same data.</p>
+<div class="dash-chart">
+<div class="dash-key"><span><i class="k-before"></i>Before</span><span><i class="k-now"></i>Now</span><span><i class="k-flag"></i>Now, flagged</span></div>
+<svg viewBox="0 0 640 340" role="img" aria-label="Bar chart of brightness before and now for four example sites. Example Bay A and Example Ras Al Khor D are flagged."><line class="grid-line" x1="46" x2="628" y1="223.09" y2="223.09"/><line class="grid-line" x1="46" x2="628" y1="162.18" y2="162.18"/><line class="grid-line" x1="46" x2="628" y1="101.27" y2="101.27"/><line class="grid-line" x1="46" x2="628" y1="40.36" y2="40.36"/><line class="baseline" x1="46" x2="628" y1="284" y2="284"/><text class="axis-label" x="38" y="288" text-anchor="end">0</text><text class="axis-label" x="38" y="227.09" text-anchor="end">1.2</text><text class="axis-label" x="38" y="166.18" text-anchor="end">2.4</text><text class="axis-label" x="38" y="105.27" text-anchor="end">3.6</text><text class="axis-label" x="38" y="44.36" text-anchor="end">4.8</text><rect class="bar-before" x="81.75" y="177.41" width="34" height="106.59" rx="3"/><rect class="bar-now flagged" x="121.75" y="40.36" width="34" height="243.64" rx="3"/><text class="value-label" x="138.75" y="34.36" text-anchor="middle">4.8</text><text class="site-label" x="118.75" y="304" text-anchor="middle">Example Bay A</text><text class="axis-label" x="118.75" y="320" text-anchor="middle">+129%</text><rect class="bar-before" x="227.25" y="131.73" width="34" height="152.27" rx="3"/><rect class="bar-now" x="267.25" y="121.58" width="34" height="162.42" rx="3"/><text class="value-label" x="284.25" y="115.58" text-anchor="middle">3.2</text><text class="site-label" x="264.25" y="304" text-anchor="middle">Example Estuary…</text><text class="axis-label" x="264.25" y="320" text-anchor="middle">+7%</text><rect class="bar-before" x="372.75" y="263.70" width="34" height="20.30" rx="3"/><rect class="bar-now" x="412.75" y="248.47" width="34" height="35.53" rx="3"/><text class="value-label" x="429.75" y="242.47" text-anchor="middle">0.7</text><text class="site-label" x="409.75" y="304" text-anchor="middle">Example Island C</text><text class="axis-label" x="409.75" y="320" text-anchor="middle">+75%</text><rect class="bar-before" x="518.25" y="223.09" width="34" height="60.91" rx="3"/><rect class="bar-now flagged" x="558.25" y="182.48" width="34" height="101.52" rx="3"/><text class="value-label" x="575.25" y="176.48" text-anchor="middle">2</text><text class="site-label" x="555.25" y="304" text-anchor="middle">Example Ras Al …</text><text class="axis-label" x="555.25" y="320" text-anchor="middle">+67%</text></svg>
+</div>
+<a class="app-pill" href="/dash">Open BioShield Dash</a>
 </div>
 </section>
 
